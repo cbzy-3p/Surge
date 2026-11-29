@@ -34,11 +34,29 @@ class SurgeRuleTests(unittest.TestCase):
             with patch.object(UPDATE_RULES, "OUT", root), \
                  patch.object(UPDATE_RULES, "SNAPSHOT", snapshot), \
                  patch.object(UPDATE_RULES, "TARGETS", {"Kingsoft": {}}), \
-                 patch.object(UPDATE_RULES, "fetch_category", side_effect=RuntimeError("checksum mismatch")):
+                 patch.object(UPDATE_RULES, "fetch_category", side_effect=RuntimeError("checksum mismatch")), \
+                 patch.object(UPDATE_RULES, "fetch", side_effect=RuntimeError("github unavailable")), \
+                 patch("builtins.print"):
                 with self.assertRaises(RuntimeError):
                     UPDATE_RULES.main()
             self.assertEqual(target.read_text(), "old rules")
             self.assertEqual(snapshot.read_text(), "old snapshot")
+
+    def test_magicrule_failure_falls_back_to_blackmatrix7_github(self):
+        fetched = []
+        def fetch(url):
+            fetched.append(url)
+            return "DOMAIN-SUFFIX,example.com\n"
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(UPDATE_RULES, "OUT", Path(directory)), \
+             patch.object(UPDATE_RULES, "fetch_category", side_effect=KeyError("manifest")), \
+             patch.object(UPDATE_RULES, "fetch", side_effect=fetch), \
+             patch("builtins.print"):
+            (Path(directory) / "Claude.list").write_text("DOMAIN-SUFFIX,claude.com\n")
+            text, url = UPDATE_RULES.fetch_magicrule_or_bm7("Claude")
+        self.assertEqual(text, "DOMAIN-SUFFIX,example.com\nDOMAIN-SUFFIX,claude.com\n")
+        self.assertEqual(url, f"{UPDATE_RULES.BM7_BASE}/Anthropic/Anthropic.list")
+        self.assertEqual(fetched, [url])
 
     def test_update_log_reports_each_files_own_source_counts(self):
         mapping = {"rabbit": None, "conners": None, "loyal": None, "yuu": None}

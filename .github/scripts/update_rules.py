@@ -452,6 +452,31 @@ def validate_change(name: str, target: Path, output: str) -> None:
             raise RuntimeError(f"output rule count grew too much for {name}: {previous} -> {current}")
 
 
+def fetch_magicrule_or_bm7(name: str) -> tuple[str, str]:
+    """Prefer MagicRule; fall back to the same blackmatrix7 category on GitHub.
+
+    MagicRule artifacts were verified identical to the blackmatrix7 GitHub
+    files when the categories migrated. Its index format and access rules have
+    since changed without notice, so an unavailable or unreadable MagicRule
+    index must not stop the whole daily update while the GitHub copy exists.
+    Integrity and count checks on whichever text is used still apply.
+    """
+    category = "Anthropic" if name == "Claude" else name
+    try:
+        return fetch_category(category, fetch)
+    except (RuntimeError, KeyError, ValueError, TypeError) as error:
+        url = f"{BM7_BASE}/{category}/{category}.list"
+        print(f"::warning::MagicRule {category} unavailable ({error}); using {url}")
+        text = fetch(url)
+        if name == "Claude":
+            # The GitHub Anthropic list is much thinner than MagicRule's, so
+            # keep the published Claude rules as part of the baseline.
+            published = OUT / f"{name}.list"
+            if published.exists():
+                text = text.rstrip("\n") + "\n" + published.read_text(encoding="utf-8")
+        return text, url
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     outputs: dict[str, str] = {}
@@ -460,7 +485,7 @@ def main() -> None:
     for name, mapping in TARGETS.items():
         bm7_url = f"{BM7_BASE}/{name}/{name}.list"
         if name in MAGICRULE_TARGETS:
-            baseline_text, bm7_url = fetch_category("Anthropic" if name == "Claude" else name, fetch)
+            baseline_text, bm7_url = fetch_magicrule_or_bm7(name)
         else:
             baseline_text = fetch(bm7_url)
         lines, _ = parse_bm7(baseline_text)
