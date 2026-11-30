@@ -80,10 +80,12 @@ DOMAIN-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/CN-Addition
 # 5. 代理总集，最后才是 IP 类规则与兜底
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/Proxy.list,Proxy,extended-matching,no-resolve
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/NonCN.list,Proxy,extended-matching,no-resolve
-RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/ChinaCIDR.list,DIRECT,extended-matching,no-resolve
+RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/ChinaCIDR.list,DIRECT
 GEOIP,CN,DIRECT
 FINAL,Proxy,dns-failed
 ```
+
+`no-resolve` 的用法：域名类规则集和服务类 IP 规则集（WeChat、Telegram、XiaoHongShu 等，规则行已带 `no-resolve`）在引用行加 `no-resolve`，避免为每个请求提前做 DNS 解析。`ChinaCIDR.list` 相反，它的作用是按解析后的 IP 判断是否国内，规则行不带 `no-resolve`（与 SukkaW `china_ip.conf` 一致），引用行也不要加，并放在所有域名规则之后、`GEOIP,CN` 之前；加了 `no-resolve` 就只能匹配直接用 IP 发起的连接，对域名请求几乎不起作用。不订阅 ChinaCIDR 时，`GEOIP,CN,DIRECT` 会承担同样的作用。
 
 示例中 iCloud 走 `DIRECT`。国区 iCloud 由云上贵州运营，不经过 Google；但在中国大陆使用非国区 Apple ID 时，iCloud 照片、云盘、备份与 iMessage 图片会经由 `content-storage-upload/download.googleapis.com` 传输，直连可能失败。遇到上传卡住或 iMessage 发图失败，把 `iCloud.list` 的策略改为代理，或在它前面单独为这两个域名指定代理：
 

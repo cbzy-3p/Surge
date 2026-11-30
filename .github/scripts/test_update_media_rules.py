@@ -46,7 +46,7 @@ class MediaRuleTests(unittest.TestCase):
             china = (root / "ChinaCIDR.list").read_text()
             other = (root / "GlobalMedia.list").read_text()
             self.assertNotIn("IP-CIDR,14.167.176.0/20", china)
-            self.assertIn("IP-CIDR,192.0.2.0/24,no-resolve", china)
+            self.assertIn("IP-CIDR,192.0.2.0/24\n", china)
             self.assertIn("IP-CIDR,14.167.176.0/20,no-resolve", other)
             counts = json.loads((root / "snapshot.json").read_text())["counts"]
             self.assertEqual(counts["ChinaCIDR/test"], 2)
@@ -202,6 +202,16 @@ class SharedInfrastructureTests(unittest.TestCase):
             self.assertFalse(shared(value), value)
         self.assertFalse(MEDIA.is_shared_infrastructure("Netflix", ("DOMAIN-SUFFIX", "amazonaws.com")))
         self.assertTrue(MEDIA.is_shared_infrastructure("GlobalMedia", ("DOMAIN", "s3-ap-southeast-1.amazonaws.com")))
+
+
+class ResolutionOptionTests(unittest.TestCase):
+    def test_chinacidr_lines_leave_resolution_to_the_rule_set(self):
+        rules = {("IP-CIDR", "1.0.1.0/24"), ("IP-CIDR6", "2400:3200::/32")}
+        china = MEDIA.render("ChinaCIDR", rules, [], "2026-01-01 00:00:00 UTC")
+        self.assertIn("IP-CIDR,1.0.1.0/24\n", china)
+        self.assertNotIn("no-resolve", china)
+        media = MEDIA.render("GlobalMedia", rules, [], "2026-01-01 00:00:00 UTC")
+        self.assertIn("IP-CIDR,1.0.1.0/24,no-resolve\n", media)
 
 
 if __name__ == "__main__":

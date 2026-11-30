@@ -433,7 +433,12 @@ def render(name: str, rules: set[tuple[str, str]], sources: list[str], updated: 
     ]
     body = []
     for rule_type, value in sorted(rules, key=lambda rule: (order[rule[0]], rule[1].lower(), rule[1])):
-        option = ",no-resolve" if rule_type in {"IP-CIDR", "IP-CIDR6", "IP-ASN"} else ""
+        # Service IP sets match connections made by IP, so their lines carry
+        # no-resolve. ChinaCIDR exists to classify a domain by its resolved
+        # address, so like SukkaW's china_ip.conf it leaves resolution to the
+        # RULE-SET line; per-line no-resolve made it match IP literals only.
+        resolve_by_ip = name == "ChinaCIDR"
+        option = ",no-resolve" if rule_type in {"IP-CIDR", "IP-CIDR6", "IP-ASN"} and not resolve_by_ip else ""
         body.append(f"{rule_type},{value}{option}")
     return "\n".join(header + body) + "\n"
 
