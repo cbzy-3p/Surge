@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from source_health import record_source, record_validation_failure
+from skk_watermark import is_skk_watermark
 import ipaddress
 import re
 import sys
@@ -38,7 +39,7 @@ RULE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 DOMAIN_VALUE_PATTERN = re.compile(r"^(?:\*\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*$")
-BLOCKED_EXACT_DOMAINS = {"7h15.ru1353t.1s.m4d3.by.5ukk4w.skk.moe"}
+BLOCKED_EXACT_DOMAINS = {"7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"}
 
 
 @record_source
@@ -64,7 +65,7 @@ def normalize_rule(line: str) -> str | None:
 
     if rule_type in {"DOMAIN", "DOMAIN-SUFFIX"}:
         value = value.lower().rstrip(".")
-        if not DOMAIN_VALUE_PATTERN.match(value) or value in BLOCKED_EXACT_DOMAINS:
+        if not DOMAIN_VALUE_PATTERN.match(value) or is_skk_watermark(value):
             return None
         return f"{rule_type},{value}"
 

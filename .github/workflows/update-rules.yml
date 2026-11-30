@@ -78,6 +78,7 @@ jobs:
           python .github/scripts/test_workflow_policy.py
           python .github/scripts/test_check_rule_changes.py
           python .github/scripts/test_source_health.py
+          python .github/scripts/test_skk_watermark.py
           python .github/scripts/test_supplemental_sources.py
           python .github/scripts/test_audit_classification.py
       - name: Validate generated rule files
@@ -183,6 +184,7 @@ jobs:
           python .github/scripts/test_workflow_policy.py
           python .github/scripts/test_check_rule_changes.py
           python .github/scripts/test_source_health.py
+          python .github/scripts/test_skk_watermark.py
           python .github/scripts/test_supplemental_sources.py
           python .github/scripts/test_audit_classification.py
       - name: Validate committed rules before fetching

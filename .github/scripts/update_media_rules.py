@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from rabbit_spec_exclusions import filter_reviewed_rules
+from skk_watermark import is_skk_watermark
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -83,7 +84,7 @@ DOMAIN_RE = re.compile(
     r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
 )
 DOMAIN_LABEL_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
-BLOCKED_EXACT_DOMAINS = {"7h15.ru1353t.1s.m4d3.by.5ukk4w.skk.moe"}
+BLOCKED_EXACT_DOMAINS = {"7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"}
 # Whole shared clouds and CDNs that blackmatrix7 GlobalMedia lists as bare
 # suffixes. Matching them sends every site and app hosted on AWS, CloudFront,
 # Akamai, Firebase, Limelight or BootstrapCDN to the media policy. Only the
@@ -238,7 +239,7 @@ def normalize_rule(rule_type: str, value: str) -> tuple[str, str] | None:
         return None
     if rule_type in {"DOMAIN", "DOMAIN-SUFFIX"}:
         domain = normalize_domain(value, allow_tld=rule_type == "DOMAIN-SUFFIX")
-        return (rule_type, domain) if domain and domain not in BLOCKED_EXACT_DOMAINS else None
+        return (rule_type, domain) if domain and not is_skk_watermark(domain) else None
     if rule_type == "DOMAIN-WILDCARD":
         wildcard = value.lower().rstrip(".")
         return (rule_type, wildcard) if wildcard.startswith("*.") and normalize_domain(wildcard) else None

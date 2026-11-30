@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from rabbit_spec_exclusions import filter_reviewed_rules
+from skk_watermark import is_skk_watermark
 
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "Rule" / "Apple.list"
@@ -42,7 +43,7 @@ DOMAIN_RE = re.compile(
     r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
 )
 DOMAIN_LABEL_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
-SKK_WATERMARK = "7h15.ru1353t.1s.m4d3.by.5ukk4w.skk.moe"
+SKK_WATERMARK = "7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"
 
 
 @record_source
@@ -91,7 +92,7 @@ def normalize_rule(rule_type: str, value: str) -> tuple[str, str] | None:
         return None
     if rule_type in {"DOMAIN", "DOMAIN-SUFFIX"}:
         domain = normalize_domain(value, allow_tld=rule_type == "DOMAIN-SUFFIX")
-        if not domain or domain == SKK_WATERMARK:
+        if not domain or is_skk_watermark(domain):
             return None
         return rule_type, domain
     if rule_type == "DOMAIN-WILDCARD":

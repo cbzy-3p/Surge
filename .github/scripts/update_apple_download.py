@@ -45,7 +45,7 @@ def parse_source(name: str, text: str) -> set[tuple[str, str]]:
     rules = set()
     for raw in text.splitlines():
         line = apple.strip_comment(raw)
-        if not line or line == apple.SKK_WATERMARK:
+        if not line or apple.is_skk_watermark(line):
             continue
         kind = "DOMAIN-SUFFIX" if line.startswith(".") else "DOMAIN"
         domain = apple.normalize_domain(line.lstrip("."))
