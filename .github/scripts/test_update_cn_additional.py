@@ -84,5 +84,17 @@ class CNAdditionalTests(unittest.TestCase):
         )
 
 
+class FreshnessTests(unittest.TestCase):
+    def test_stale_single_source_warns_without_failing(self):
+        from datetime import date
+        with patch("builtins.print") as output:
+            age = UPDATE.warn_if_stale("# Total Lines: 1 | Updated: 2026-11-01 00:00:00\na.cn\n", date(2026, 11, 30))
+        self.assertEqual(age, 29)
+        self.assertIn("single source last updated 2026-11-01", output.call_args[0][0])
+        with patch("builtins.print") as output:
+            self.assertEqual(UPDATE.warn_if_stale("# Updated: 2026-11-29\na.cn\n", date(2026, 11, 30)), 1)
+        output.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

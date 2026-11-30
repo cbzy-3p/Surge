@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from source_health import body_lines, record_source
+from source_health import body_lines, declared_update_date, record_source
+from datetime import date, datetime, timezone
 import json
 import re
 import time
@@ -13,6 +14,8 @@ OUTPUT_PATH = ROOT / "Rule" / "CN-Additional.list"
 SNAPSHOT_PATH = ROOT / ".github" / "cn-additional-source-snapshot.json"
 SNAPSHOT_VERSION = 1
 MINIMUM_OUTPUT = 40_000
+# Single active source: warn early if it stops refreshing. Published rules stay usable.
+STALE_WARNING_DAYS = 14
 DOMAIN_RE = re.compile(r"^[a-z0-9-]+(?:\.[a-z0-9-]+)+$")
 
 
@@ -139,11 +142,25 @@ def render_output(domains: list[str]) -> str:
     return "\n".join(f".{domain}" for domain in domains) + "\n"
 
 
+def warn_if_stale(source: str, today: date | None = None) -> int | None:
+    """Warn when the only CN-Additional source states an old update date."""
+    stated = declared_update_date(source)
+    if not stated:
+        print("::warning::CN-Additional source states no update date; freshness cannot be checked")
+        return None
+    age = ((today or datetime.now(timezone.utc).date()) - date.fromisoformat(stated)).days
+    if age > STALE_WARNING_DAYS:
+        print(f"::warning::CN-Additional single source last updated {stated} ({age} days ago); "
+              "published rules are kept, consider another source if this persists")
+    return age
+
+
 def main() -> None:
     source = fetch_source()
     declared = re.search(r"^# Total Lines:\s*(\d+)(?:\s*\||\s*$)", source, re.MULTILINE)
     if declared and int(declared.group(1)) != len(body_lines(source)):
         raise RuntimeError("CN-Additional source does not match its declared line count")
+    warn_if_stale(source)
     domains, invalid = convert(source)
     if invalid:
         raise RuntimeError(f"CN-Additional source contains {len(invalid)} invalid lines; previous files retained")
