@@ -22,7 +22,8 @@ class CNAdditionalTests(unittest.TestCase):
             snapshot.write_text("old snapshot")
             with patch.object(UPDATE, "OUTPUT_PATH", target), patch.object(UPDATE, "SNAPSHOT_PATH", snapshot), \
                  patch.object(UPDATE, "MINIMUM_OUTPUT", 1), \
-                 patch.object(UPDATE, "fetch_source", return_value="example.com\n<html>\n"):
+                 patch.object(UPDATE, "fetch_source", return_value="example.com\n<html>\n"), \
+                 patch.object(UPDATE, "fetch_felix", side_effect=RuntimeError("offline")):
                 with self.assertRaises(RuntimeError):
                     UPDATE.main()
             self.assertEqual(target.read_text(), ".example.com\n")
@@ -36,7 +37,8 @@ class CNAdditionalTests(unittest.TestCase):
             target.write_text(old)
             with patch.object(UPDATE, "OUTPUT_PATH", target), patch.object(UPDATE, "SNAPSHOT_PATH", snapshot), \
                  patch.object(UPDATE, "MINIMUM_OUTPUT", 1), \
-                 patch.object(UPDATE, "fetch_source", return_value="other.example\n"):
+                 patch.object(UPDATE, "fetch_source", return_value="other.example\n"), \
+                 patch.object(UPDATE, "fetch_felix", side_effect=RuntimeError("offline")):
                 with self.assertRaises(RuntimeError):
                     UPDATE.main()
             self.assertEqual(target.read_text(), old)
@@ -46,7 +48,9 @@ class CNAdditionalTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "CN-Additional.list"
             with patch.object(UPDATE, "OUTPUT_PATH", target), \
-                 patch.object(UPDATE, "fetch_source", return_value="# Total Lines: 3 | Updated: example\nexample.com\n"):
+                 patch.object(UPDATE, "SNAPSHOT_PATH", Path(directory) / "snapshot.json"), \
+                 patch.object(UPDATE, "fetch_source", return_value="# Total Lines: 3 | Updated: example\nexample.com\n"), \
+                 patch.object(UPDATE, "fetch_felix", side_effect=RuntimeError("offline")):
                 with self.assertRaisesRegex(RuntimeError, "declared line count"):
                     UPDATE.main()
             self.assertFalse(target.exists())
@@ -82,6 +86,48 @@ class CNAdditionalTests(unittest.TestCase):
             UPDATE.render_output(["example.com", "other.example"]),
             ".example.com\n.other.example\n",
         )
+
+
+class TwoSourceTests(unittest.TestCase):
+    PRIMARY = "".join(f"p{i}.example\n" for i in range(5))
+    FELIX = "".join(f"server=/f{i}.example/114.114.114.114\n" for i in range(5))
+
+    def run_main(self, directory, primary, felix, committed=""):
+        target = Path(directory) / "CN-Additional.list"
+        snapshot = Path(directory) / "snapshot.json"
+        if committed:
+            target.write_text(committed)
+        primary_patch = ({"side_effect": primary} if isinstance(primary, Exception) else {"return_value": primary})
+        felix_patch = ({"side_effect": felix} if isinstance(felix, Exception) else {"return_value": felix})
+        with patch.object(UPDATE, "OUTPUT_PATH", target), patch.object(UPDATE, "SNAPSHOT_PATH", snapshot), \
+             patch.object(UPDATE, "MINIMUM_PRIMARY", 1), patch.object(UPDATE, "MINIMUM_FELIX", 1), \
+             patch.object(UPDATE, "MINIMUM_OUTPUT", 1), \
+             patch.object(UPDATE, "fetch_source", **primary_patch), \
+             patch.object(UPDATE, "fetch_felix", **felix_patch), patch("builtins.print"):
+            UPDATE.main()
+        return target.read_text(), snapshot
+
+    def test_both_sources_are_merged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            text, snapshot = self.run_main(directory, self.PRIMARY, self.FELIX)
+        self.assertEqual(len(text.splitlines()), 10)
+        self.assertIn(".p0.example\n", text)
+        self.assertIn(".f0.example\n", text)
+
+    def test_failed_primary_keeps_published_entries_and_adds_felix(self):
+        committed = "".join(f".p{i}.example\n" for i in range(5))
+        with tempfile.TemporaryDirectory() as directory:
+            text, snapshot = self.run_main(directory, RuntimeError("down"), self.FELIX, committed)
+            self.assertFalse(snapshot.exists())
+        for i in range(5):
+            self.assertIn(f".p{i}.example\n", text)
+            self.assertIn(f".f{i}.example\n", text)
+
+    def test_unexpected_felix_format_is_rejected(self):
+        with self.assertRaises(RuntimeError):
+            UPDATE.felix_to_plain("<html>\n")
+        self.assertEqual(UPDATE.felix_to_plain("# c\nserver=/a.cn/114.114.114.114\n"), "a.cn\n")
+        self.assertEqual(UPDATE.felix_to_plain("server=/top/114.114.114.114\nserver=/a.top/114.114.114.114\n"), "a.top\n")
 
 
 if __name__ == "__main__":
