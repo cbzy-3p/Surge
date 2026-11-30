@@ -92,6 +92,20 @@ DOMAIN-SUFFIX,content-storage-upload.googleapis.com,Proxy
 DOMAIN-SUFFIX,content-storage-download.googleapis.com,Proxy
 ```
 
+## 上游状态与优先级（2026-11-30 核对）
+
+| 上游 | 状态 | 角色 |
+|---|---|---|
+| SukkaW | 每日更新 | 有同等分类时优先采用 |
+| Yuu518（基于 v2fly） | 每日更新 | 各分类交叉补充，NonCN 主来源 |
+| Rabbit-Spec | 每日更新，转发 MagicRule 产物 | 补充；也是 blackmatrix7 新数据的实际入口 |
+| Loyalsoldier | 每日更新 | 补充与国内集合对照 |
+| ConnersHua | 正常维护 | 补充 |
+| blackmatrix7 GitHub | 2026-10-27 起停更，作者转向 MagicRule | 保留为基线，不再视为主力 |
+| MagicRule | 规则清单改为网页验证后提供，并有限流 | 失败时自动退回 blackmatrix7 GitHub |
+
+合并方式是取并集，停更的上游不会删减已有覆盖，只是不再带来新增。每次更新的 Actions 摘要会列出声明更新日期超过 30 天的上游文件，用来尽早发现整库停更。
+
 ## MagicRule 迁移与更新检查
 
 bm7 的新入口为 https://magicrule.pages.dev/#/c/Surge 。目前 Kingsoft、GoogleVoice、OKX 已改为从目录解析对应 manifest，再获取完整文本产物，检查分类、数量和 SHA-256 后合并。三项迁移前后规则正文一致。其余分类继续使用原来源，待分类差异和清单一致性核实后迁移，不直接替换成目录页面或固定带版本的产物地址。详细检查结果见 `.github/magicrule-review.json`。

@@ -77,5 +77,25 @@ class SourceHealthTests(unittest.TestCase):
             self.assertIn("No upstream calls", (Path(directory) / "source-health.md").read_text())
 
 
+class FreshnessTests(unittest.TestCase):
+    def test_declared_dates_are_read_from_leading_comments(self):
+        read = health.declared_update_date
+        self.assertEqual(read("# NAME: X\n# UPDATED: 2026-10-28 05:45:14\nDOMAIN,a.com\n"), "2026-10-28")
+        self.assertEqual(read("# Total Lines: 3 | Updated: 2026-11-30 07:12:22\na.com\n"), "2026-11-30")
+        self.assertIsNone(read("DOMAIN,a.com\n# UPDATED: 2026-10-28\n"))
+        self.assertIsNone(read("# no date here\na.com\n"))
+
+    def test_only_old_successful_sources_are_stale(self):
+        events = [
+            {"url": "https://old", "status": "success", "fetched_at": "2026-11-30T00:00:00+00:00",
+             "declared_updated": "2026-10-27"},
+            {"url": "https://new", "status": "success", "fetched_at": "2026-11-30T00:00:00+00:00",
+             "declared_updated": "2026-11-29"},
+            {"url": "https://failed", "status": "failed", "fetched_at": "2026-11-30T00:00:00+00:00",
+             "declared_updated": "2020-01-01"},
+        ]
+        self.assertEqual(health.stale_sources(events), [("https://old", "2026-10-27", 34)])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -27,6 +27,44 @@ def body_lines(text: str) -> list[str]:
             if line.strip() and not line.lstrip().startswith(("#", "//", ";", "!"))]
 
 
+STALE_DAYS = 30
+DECLARED_DATE_RE = re.compile(
+    r"(?i)(?:updated?|update\s*time|last\s*modified|generated|更新)[^0-9\n]{0,24}"
+    r"(20\d\d)[-/.](\d{1,2})[-/.](\d{1,2})"
+)
+
+
+def declared_update_date(text: str) -> str | None:
+    """Return the update date an upstream states in its leading comments."""
+    for line in text.lstrip("\ufeff").splitlines()[:40]:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if not stripped.startswith(("#", "//", ";", "!")):
+            break
+        match = DECLARED_DATE_RE.search(stripped)
+        if match:
+            year, month, day = (int(part) for part in match.groups())
+            try:
+                return datetime(year, month, day).date().isoformat()
+            except ValueError:
+                return None
+    return None
+
+
+def stale_sources(events: list[dict], days: int = STALE_DAYS) -> list[tuple[str, str, int]]:
+    stale = {}
+    for event in events:
+        declared = event.get("declared_updated")
+        if event.get("status") != "success" or not declared:
+            continue
+        fetched = datetime.fromisoformat(event["fetched_at"]).date()
+        age = (fetched - datetime.fromisoformat(declared).date()).days
+        if age > days:
+            stale[event["url"]] = (event["url"], declared, age)
+    return sorted(stale.values(), key=lambda item: (-item[2], item[0]))
+
+
 def validate_response(text: str) -> None:
     if not text.strip():
         raise ValueError("empty upstream response")
@@ -55,6 +93,9 @@ def write_event(url: str, status: str, text: str | None = None,
         body = "\n".join(sorted(set(lines))).encode("utf-8")
         event.update(sha256=digest, bytes=len(data), non_comment_lines=len(lines),
                      body_sha256=hashlib.sha256(body).hexdigest())
+        declared = declared_update_date(text)
+        if declared:
+            event["declared_updated"] = declared
         sources = root / "sources"
         sources.mkdir(parents=True, exist_ok=True)
         url_digest = hashlib.sha256(safe_url(url).encode("utf-8")).hexdigest()
@@ -123,6 +164,13 @@ def finalize(directory: Path) -> dict:
              "Identical bodies identify matching data and do not establish independent maintenance.", ""]
     for event in failures:
         lines.append(f"- {event['status']} {event['url']} ({event.get('error', 'unknown')})")
+    stale = stale_sources(successes)
+    if stale:
+        lines.extend(["", f"Upstreams whose stated update date is over {STALE_DAYS} days old", "",
+                      "A list may legitimately stay unchanged; a whole repository going quiet is the signal.", ""])
+        lines.extend(f"- {url} (stated {declared}, {age} days)" for url, declared, age in stale)
+    report["stale_sources"] = [{"url": url, "declared_updated": declared, "age_days": age}
+                               for url, declared, age in stale]
     if identical:
         lines.extend(["", "Matching bodies across URLs", ""])
         lines.extend("- " + " | ".join(urls) for urls in identical)
@@ -130,6 +178,8 @@ def finalize(directory: Path) -> dict:
         lines.append("No upstream calls were recorded for this run.")
     if failures:
         print(f"::warning::{len(failures)} upstream calls failed or returned invalid data; see source-health.json")
+    (directory / "source-health.json").write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     summary = "\n".join(lines) + "\n"
     (directory / "source-health.md").write_text(summary, encoding="utf-8")
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
