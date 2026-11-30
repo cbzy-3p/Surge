@@ -279,7 +279,11 @@ def render(rules: set[Rule]) -> str:
         f"# TOTAL: {len(rules)}",
         "",
     ]
-    return "\n".join(header + [f"{rule_type},{domain}" for rule_type, domain in sorted(rules)]) + "\n"
+    # IP-ASN lines carry no-resolve like the other service IP rules: they match
+    # connections the app opens by IP and must not trigger DNS for every request.
+    body = [f"{rule_type},{value},no-resolve" if rule_type == "IP-ASN" else f"{rule_type},{value}"
+            for rule_type, value in sorted(rules)]
+    return "\n".join(header + body) + "\n"
 
 
 def main() -> None:

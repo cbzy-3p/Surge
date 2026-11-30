@@ -1,7 +1,7 @@
 # NAME: XiaoHongShu
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-09-07 19:59:00 UTC
+# UPDATED: 2026-11-30 13:52:40 UTC
 # SOURCE: blackmatrix7/ios_rule_script XiaoHongShu.list
 # SOURCE: Yuu518/Yuu-rules surge/geosite/xiaohongshu.list
 # SOURCE: wresource/hxmy-proxy app-xiaohongshu.txt
@@ -68,5 +68,5 @@ DOMAIN-SUFFIX,yuukoo.com.cn
 DOMAIN-SUFFIX,yuukoo.info
 DOMAIN-SUFFIX,yuukoo.net
 DOMAIN-SUFFIX,yuukoo.red
-IP-ASN,151281
-IP-ASN,151282
+IP-ASN,151281,no-resolve
+IP-ASN,151282,no-resolve
