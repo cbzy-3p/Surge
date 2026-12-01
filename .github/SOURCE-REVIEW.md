@@ -401,3 +401,38 @@ shared endpoints such as aws.dev and api.msn.com. Compare the moving input
 in the daily evidence. The reviewed current AIGC hash covers one exact
 multi-source output after the IP feed changed (+33/-129 IPv4 prefixes).
 Future changes still undergo the usual review.
+
+## AIGC upstream expansion, 2026-12-01 (pending owner review)
+
+Goal: one AIGC subscription that covers Claude.list, OpenAI.list and every
+non-mainland AI rule the maintained upstreams carry.
+
+Candidates compared against the published AIGC (suffix and keyword coverage
+counted): SukkaW, Rabbit-Spec master, ConnersHua AI and GenAI, Yuu518
+category-ai-!cn and per-vendor lists, V2Fly category-ai-!cn, MetaCubeX,
+DustinWin, szkane, ACL4SSR, Repcz, Coldvvater, blackmatrix7 OpenAI, Claude,
+Gemini, BardAI and Copilot.
+
+- Yuu518's Surge category-ai-!cn has 86 rules; the V2Fly source expands to
+  220 (MetaCubeX 219, DustinWin 225). 69 of them were missing from AIGC.
+  V2Fly is now read directly with includes resolved and @cn entries dropped.
+- Rabbit-Spec master (418 rules) added about 190 rules. The pin to 74d12aa
+  existed because the moving feed carries shared endpoints. It is replaced
+  by an explicit exclusion list (AIGC_RABBIT_SHARED_HOSTS,
+  AIGC_RABBIT_SHARED_EXACT) and an IP allowlist. Excluded IP rules:
+  AS14061 (DigitalOcean), AS401518, 199.47.142.0/23, 2604:f20::/32 (owner
+  not verified; RDAP and RIPEstat were unreachable from the review host).
+- szkane was rejected: google, goog, gmail, bing keywords and youtube.com,
+  live.com, googleapis.com suffixes. Other candidates add nothing beyond
+  MSN, Bing and Microsoft telemetry hosts.
+
+Result: AIGC 643 -> 807 rules. Every rule of the previous AIGC, Claude.list
+and OpenAI.list is still matched. The three removed lines (ai.google.dev,
+claude.site, gateway.ai.cloudflare.com as DOMAIN) are now covered by
+DOMAIN-SUFFIX rules. Rabbit-Spec YouTube was compacted upstream to 14 rules
+with unchanged coverage; its minimum drops from 150 to 10 so the daily
+update does not halt.
+
+The change exceeds check_rule_changes limits (+167 vs previous, +186 vs
+baseline). It needs the owner's reviewed hash or a baseline move before the
+daily updater will publish it.

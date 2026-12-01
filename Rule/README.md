@@ -34,7 +34,14 @@ RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/XianYu.list,D
 
 `WeChat.list` 把上游写成 `DOMAIN-KEYWORD,101.91.5` 这类 IP 前缀关键词转换为对应的 `/24` `IP-CIDR`，避免子串误匹配（如 101.91.50-59 段）并减少关键词扫描。`soulapp.list` 不再使用宽泛的 `soul` 关键词，改为 `soulapp` 关键词加明确域名，避免误匹配 `mahjongsoul.com`、`soul-plus.net` 等无关域名。
 
-`AIGC.list` 是 AI 服务总集，已完整包含 `Claude.list` 与 `OpenAI.list`：每次生成都会把同一轮刚更新的这两份规则并入，另外直接合并 Yuu518 的各厂商分类（openai、anthropic、google-gemini、google-deepmind、github-copilot、perplexity、cursor、xai、groq、poe、huggingface、jetbrains-ai、windsurf、elevenlabs），补上 Yuu518 汇总分类 `category-ai-!cn` 展开时漏掉的条目（如 `crixet.com`、`poecdn.net`、Copilot 遥测端点）。Yuu518 的 `DOMAIN-REGEX` 规则 Surge 规则集不支持，简单的主机正则转换为等价或更宽的 `DOMAIN-WILDCARD`，无法安全转换的丢弃。国内 AI 分类（`category-ai-cn`、deepseek、trae 国内域名）不并入，避免国内服务被代理。所有 AI 走同一策略时只订阅 `AIGC.list` 即可，不必再同时引用 Claude 与 OpenAI。
+`AIGC.list` 是 AI 服务总集，已完整包含 `Claude.list` 与 `OpenAI.list`：每次生成都会把同一轮刚更新的这两份规则并入。上游如下：
+
+- SukkaW `ai.conf`（域名与 IP）、ConnersHua `AI.list`。
+- Yuu518 `category-ai-!cn` 及各厂商分类（openai、anthropic、google-gemini、google-deepmind、github-copilot、perplexity、cursor、xai、groq、poe、huggingface、jetbrains-ai、windsurf、elevenlabs）。
+- V2Fly `category-ai-!cn` 原始数据，递归展开全部 include。Yuu518 的 Surge 产物由它生成，但只展开了 86 条，完整展开约 220 条（与 MetaCubeX、DustinWin 的产物一致），漏掉的包括 Midjourney、Cerebras、Devin、Ollama、LM Studio、Manus、Kiro、Coze 国际版、copilot.com 等。带 `@cn` 标记的条目不收。
+- Rabbit-Spec `AIGC.list` 最新版（不再钉旧版本）。它聚合了 Replicate、Suno、Character.AI、Stability、Runway、Civitai、v0、Lovable、Replit、MCP 等服务，同时混有共享基础设施；`update_media_rules.py` 里的 `AIGC_RABBIT_SHARED_HOSTS` 会排除 AWS 账户与遥测、MSN 和微软遥测、`storage.googleapis.com`、Cloudflare API、iCloud 专用代理、字节跳动共享端点等。Rabbit 的 IP 规则只保留已核对的几条（Anthropic 的 AS399358、160.79.104.0/21、2607:6bc0::/32 和旧版已审的 4 条）；DigitalOcean 整个 AS14061，以及归属未核实的 AS401518、199.47.142.0/23、2604:f20::/32 不收。
+
+另外核对过、没有接入的上游：szkane `AiDomain.list` 混入 google、youtube、gmail、bing 等宽泛关键词和后缀；ACL4SSR、Repcz、Coldvvater、blackmatrix7 OpenAI/Gemini/Bard、ConnersHua GenAI 的内容已全部被覆盖；blackmatrix7 Copilot 多出的只有 MSN、Bing 和微软遥测。Yuu518 的 `DOMAIN-REGEX` 规则 Surge 规则集不支持，简单的主机正则转换为等价或更宽的 `DOMAIN-WILDCARD`，无法安全转换的丢弃。国内 AI 分类（`category-ai-cn`、deepseek、trae 国内域名）不并入，避免国内服务被代理。所有 AI 走同一策略时只订阅 `AIGC.list` 即可，不必再同时引用 Claude 与 OpenAI。
 
 `Claude.list` 与 `OpenAI.list` 继续每日更新，供需要给它们单独指定策略的配置使用，此时放在 `AIGC.list` 和 `Proxy.list` 前面。Claude 每日从 MagicRule、ConnersHua 和 Yuu518 的 Anthropic 分类合并：已核对的 Claude 域名和精确服务端点固定保留，上游新增的、域名标签含 claude 或 anthropic 的条目（如 `claude-code.mintlify.app`）自动并入；sentry.io、intercom.io 等共享 SaaS 依赖和宽泛关键词不进入 Claude 专项，由 AIGC 覆盖。MagicRule 目录目前不再公开清单地址，Anthropic 分类会退回 blackmatrix7 GitHub 加上一份已发布规则作为基线。适用于 Surge iOS。
 

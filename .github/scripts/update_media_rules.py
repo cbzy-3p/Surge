@@ -25,14 +25,21 @@ BM7 = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rul
 SKK = "https://ruleset.skk.moe/List"
 CONNERS = "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra"
 YUU = "https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge"
+V2FLY = "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data"
 
 CONFIGS = {
     "AIGC": [
         ("skk-non-ip", f"{SKK}/non_ip/ai.conf", "surge", 20),
         ("skk-ip", f"{SKK}/ip/ai.conf", "surge", 5),
-        ("rabbit", "https://raw.githubusercontent.com/Rabbit-Spec/Surge/74d12aa17f926c12629bb1a55e58fb9a5c477a8a/Rules/AIGC.list", "surge", 100),
+        # Moving Rabbit-Spec feed; shared infrastructure it aggregates is
+        # removed by AIGC_RABBIT_EXCLUSIONS before merging.
+        ("rabbit", f"{RABBIT}/AIGC.list", "surge", 300),
         ("conners", f"{CONNERS}/AI.list", "surge", 20),
         ("yuu", f"{YUU}/geosite/category-ai-!cn.list", "surge", 50),
+        # The V2Fly source of that category, with every include resolved.
+        # Yuu518's Surge build leaves most included vendor lists out (86 vs
+        # ~220 rules); MetaCubeX and DustinWin publish the full expansion.
+        ("v2fly", f"{V2FLY}/category-ai-!cn", "v2fly", 150),
         # Yuu518's flattened category-ai-!cn misses entries that its per-vendor
         # geosite lists carry (e.g. crixet.com, poecdn.net, Copilot
         # telemetry), so merge the vendor lists directly. Mainland-only lists
@@ -46,7 +53,9 @@ CONFIGS = {
         )],
     ],
     "YouTube": [
-        ("rabbit", f"{RABBIT}/YouTube.list", "surge", 150),
+        # Rabbit-Spec compacted this feed to 14 rules on 2026-12-01 without
+        # dropping coverage (googlevideo.com, youtube.com, ytimg.com, ...).
+        ("rabbit", f"{RABBIT}/YouTube.list", "surge", 10),
         ("bm7", f"{BM7}/YouTube/YouTube.list", "surge", 150),
         ("conners", f"{CONNERS}/Streaming/Video/YouTube.list", "surge", 10),
         ("yuu", f"{YUU}/geosite/youtube.list", "surge", 150),
@@ -95,6 +104,62 @@ DOMAIN_RE = re.compile(
     r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
 )
 DOMAIN_LABEL_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+# Shared infrastructure the moving Rabbit-Spec AIGC feed aggregates. A rule is
+# dropped when its host equals or sits under one of these; the AI-specific
+# hosts beside them (codewhisperer.us-east-1.amazonaws.com, q.*.amazonaws.com,
+# ai.cloudflare.com, ai.meta.com, trae-api-sg.mchost.guru) stay.
+AIGC_RABBIT_SHARED_HOSTS = {
+    # AWS account, console, SSO and telemetry used by every AWS product
+    "aws.dev", "awsapps.com", "awsstatic.com", "console.aws.a2z.com",
+    "sso.amazonaws.com", "cognito-identity.us-east-1.amazonaws.com",
+    "client-telemetry.us-east-1.amazonaws.com",
+    # Microsoft portal, telemetry and app-wide APIs
+    "api.msn.com", "assets.msn.com", "location.microsoft.com",
+    "self.events.data.microsoft.com", "odc.officeapps.live.com",
+    "in.appcenter.ms", "api.microsoftapp.net",
+    # Whole Google Cloud Storage, Cloudflare API, iCloud Private Relay
+    "storage.googleapis.com", "api.cloudflare.com", "apple-relay.mask.apple-dns.net",
+    # Meta corporate domain
+    "atmeta.com",
+    # ByteDance infrastructure shared with TikTok and CapCut
+    "abtestvm-sg.bytedance.com", "bytegate-sg.byteintlapi.com",
+    "lf3-static.bytednsdoc.com", "sf16-short-sg.bytedapm.com",
+    "starling.zijieapi.com", "tron-sg.bytelemon.com",
+    # Feature-flag CDN used by unrelated sites
+    "cdn.growthbook.io",
+}
+# Shared hosts excluded only as themselves; AI hosts beneath them
+# (ai.developer.meta.com, llama.developer.meta.com) stay.
+AIGC_RABBIT_SHARED_EXACT = {"developer.meta.com"}
+# Rabbit-Spec IP rules are kept only when reviewed: the four from the
+# previously pinned revision 74d12aa plus Anthropic's allocations. AS14061 is
+# all of DigitalOcean; AS401518, 199.47.142.0/23 and 2604:f20::/32 have no
+# verified owner yet. New IP rules stay out until added here.
+AIGC_RABBIT_VERIFIED_IP_RULES = {
+    ("IP-ASN", "20473"),
+    ("IP-CIDR", "129.146.3.78/32"),
+    ("IP-CIDR", "24.199.123.28/32"),
+    ("IP-CIDR", "64.23.132.171/32"),
+    ("IP-ASN", "399358"),  # Anthropic
+    ("IP-CIDR", "160.79.104.0/21"),  # Anthropic
+    ("IP-CIDR6", "2607:6bc0::/32"),  # Anthropic
+}
+AIGC_RABBIT_IP_TYPES = {"IP-CIDR", "IP-CIDR6", "IP-ASN"}
+
+
+def filter_aigc_rabbit(rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
+    def shared(rule: tuple[str, str]) -> bool:
+        kind, value = rule
+        if kind in AIGC_RABBIT_IP_TYPES:
+            return rule not in AIGC_RABBIT_VERIFIED_IP_RULES
+        if kind in {"DOMAIN", "DOMAIN-SUFFIX"}:
+            return (value in AIGC_RABBIT_SHARED_EXACT
+                    or covering_suffix(value, AIGC_RABBIT_SHARED_HOSTS) is not None)
+        return False
+
+    return {rule for rule in rules if not shared(rule)}
+
+
 # AIGC also absorbs the published Claude and OpenAI sets (rebuilt earlier in the
 # same run by update_rules.py), so one AIGC rule set never covers less than the
 # three subscriptions did together.
@@ -358,6 +423,72 @@ def parse_rabbit_domain_set(content: str) -> set[tuple[str, str]]:
     return rules
 
 
+def parse_v2fly(content: str, loader=None, seen: set[str] | None = None) -> set[tuple[str, str]]:
+    """Expand a V2Fly domain-list-community file, following include: lines.
+
+    Entries tagged @cn are left out so mainland services stay off proxy
+    sets; include lines with attribute filters keep only matching entries.
+    regexp: entries go through regex_to_wildcard and are dropped when they
+    cannot be expressed safely.
+    """
+    loader = loader or fetch
+    seen = set() if seen is None else seen
+    rules: set[tuple[str, str]] = set()
+    for raw in content.replace("\r", "").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        token, *rest = line.split()
+        attrs = {part for part in rest if part.startswith("@")}
+        if token.startswith("include:"):
+            child = token.removeprefix("include:")
+            if child in seen:
+                continue
+            seen.add(child)
+            child_rules = parse_v2fly_tagged(loader(f"{V2FLY}/{child}"), loader, seen)
+            wanted = {attr for attr in attrs if not attr.startswith("@-")}
+            unwanted = {"@" + attr[2:] for attr in attrs if attr.startswith("@-")}
+            rules.update(rule for rule, tags in child_rules
+                         if wanted <= tags and not tags & unwanted)
+            continue
+        if "@cn" in attrs:
+            continue
+        rule = v2fly_rule(token)
+        if rule:
+            rules.add(rule)
+    return rules
+
+
+def parse_v2fly_tagged(content: str, loader, seen: set[str]) -> set[tuple[tuple[str, str], frozenset[str]]]:
+    """Like parse_v2fly but keeps each entry's attributes for selective includes."""
+    tagged: set[tuple[tuple[str, str], frozenset[str]]] = set()
+    for raw in content.replace("\r", "").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        token, *rest = line.split()
+        attrs = frozenset(part for part in rest if part.startswith("@"))
+        if token.startswith("include:"):
+            tagged.update((rule, frozenset()) for rule in parse_v2fly(line, loader, seen))
+            continue
+        if "@cn" in attrs:
+            continue
+        rule = v2fly_rule(token)
+        if rule:
+            tagged.add((rule, attrs))
+    return tagged
+
+
+def v2fly_rule(token: str) -> tuple[str, str] | None:
+    if token.startswith("regexp:"):
+        return regex_to_wildcard(token.removeprefix("regexp:"))
+    if token.startswith("full:"):
+        return normalize_rule("DOMAIN", token.removeprefix("full:"))
+    if token.startswith("keyword:"):
+        return normalize_rule("DOMAIN-KEYWORD", token.removeprefix("keyword:").lower())
+    return normalize_rule("DOMAIN-SUFFIX", token.removeprefix("domain:"))
+
+
 def parse_surge_or_domain_set(content: str) -> set[tuple[str, str]]:
     return parse_surge(content) | parse_rabbit_domain_set(content)
 
@@ -367,6 +498,7 @@ PARSERS = {
     "surge_or_domain_set": parse_surge_or_domain_set,
     "domain": parse_domains,
     "cidr": parse_cidrs,
+    "v2fly": parse_v2fly,
 }
 
 
@@ -505,6 +637,8 @@ def main() -> None:
             rules = fetched[(name, source_name)]
             if (name, source_name) == ("GlobalMedia", "rabbit"):
                 rules = filter_reviewed_rules(rules)
+            if (name, source_name) == ("AIGC", "rabbit"):
+                rules = filter_aigc_rabbit(rules)
             if len(rules) < minimum:
                 raise RuntimeError(f"{name}/{source_name} source unexpectedly small: {len(rules)} < {minimum}")
             snapshot[f"{name}/{source_name}"] = len(rules)

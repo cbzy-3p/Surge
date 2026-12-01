@@ -38,6 +38,8 @@ class SourcePolicyTest(unittest.TestCase):
             "update_douyin.py": {"v2fly/domain-list-community"},
             "update_xiaohongshu.py": {"v2fly/domain-list-community", "wresource/hxmy-proxy", "bgpeer/rules", "dl123100/clash-geosite"},
             "update_v2fly_rules.py": {"v2fly/domain-list-community"},
+            # AIGC: Yuu518's Surge build of category-ai-!cn drops most includes.
+            "update_media_rules.py": {"v2fly/domain-list-community"},
         }
         preferred = {"SukkaW", "blackmatrix7", "Rabbit-Spec", "ConnersHua", "Loyalsoldier", "Yuu518"}
         for path in SCRIPT_DIR.glob("update_*.py"):
@@ -65,7 +67,10 @@ class SourcePolicyTest(unittest.TestCase):
         media = load("update_media_rules")
         alibaba = load("update_alibaba")
         urls = list(apple.SOURCES.values()) + list(icloud.SOURCES.values()) + list(proxy.SOURCES.values())
-        urls += [item[1] for config in media.CONFIGS.values() for item in config]
+        # AIGC reads V2Fly category-ai-!cn directly: Yuu518 (built from it)
+        # publishes an incomplete expansion. No other media source may.
+        urls += [item[1] for name, config in media.CONFIGS.items() for item in config
+                 if (name, item[0]) != ("AIGC", "v2fly")]
         urls += list(alibaba.SOURCES.values())
         invalid = [url for url in urls if not any(marker in url for marker in FIXED_HOST_MARKERS)]
         self.assertEqual(invalid, [])

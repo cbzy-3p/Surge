@@ -106,6 +106,40 @@ class MediaRuleTests(unittest.TestCase):
                          "IP-ASN,20473,no-resolve", "DOMAIN-SUFFIX,new.example"):
                 self.assertIn(line, output)
 
+    def test_v2fly_includes_are_expanded_without_cn_entries(self):
+        files = {
+            f"{MEDIA.V2FLY}/vendor": "domain:vendor.ai\nfull:api.vendor.ai\nvendor.cn @cn\ninclude:nested\n",
+            f"{MEDIA.V2FLY}/nested": "keyword:vendorbot\nregexp:^cdn-\\d+\\.vendor\\.net$\n",
+            f"{MEDIA.V2FLY}/tagged": "a.example @ads\nb.example\n",
+        }
+        rules = MEDIA.parse_v2fly(
+            "include:vendor\ninclude:vendor\nroot.ai # note\ninclude:tagged @-ads\n",
+            loader=files.__getitem__,
+        )
+        self.assertEqual(rules, {
+            ("DOMAIN-SUFFIX", "vendor.ai"), ("DOMAIN", "api.vendor.ai"),
+            ("DOMAIN-KEYWORD", "vendorbot"), ("DOMAIN-WILDCARD", "cdn-*.vendor.net"),
+            ("DOMAIN-SUFFIX", "root.ai"), ("DOMAIN-SUFFIX", "b.example"),
+        })
+
+    def test_aigc_rabbit_drops_shared_hosts_and_unreviewed_ip_rules(self):
+        kept = {
+            ("DOMAIN-SUFFIX", "replicate.com"),
+            ("DOMAIN", "codewhisperer.us-east-1.amazonaws.com"),
+            ("DOMAIN", "ai.developer.meta.com"),
+            ("IP-ASN", "399358"),
+            ("IP-CIDR", "129.146.3.78/32"),
+        }
+        dropped = {
+            ("DOMAIN", "storage.googleapis.com"),
+            ("DOMAIN-SUFFIX", "aws.dev"),
+            ("DOMAIN", "eu.aws.dev"),
+            ("DOMAIN", "developer.meta.com"),
+            ("IP-ASN", "14061"),
+            ("IP-CIDR6", "2604:f20::/32"),
+        }
+        self.assertEqual(MEDIA.filter_aigc_rabbit(kept | dropped), kept)
+
     def test_simple_domain_regex_becomes_wildcard(self):
         self.assertEqual(
             MEDIA.normalize_rule("DOMAIN-REGEX", r"^chatgpt-async-webps-prod-\S+-\d+\.webpubsub\.azure\.com$"),
