@@ -17,7 +17,10 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "Rule"
 SNAPSHOT = ROOT / ".github" / "rule-source-snapshot.json"
 BM7_BASE = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge"
-RABBIT_BASE = "https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules"
+# Rabbit-Spec rebuilt its feeds from a single upstream in 1dc9557 (2026-11-30):
+# Apple 1957->29, Google 1147->25, Netflix 1620->40 rules, China 6431->110262.
+# Pin the last revision before that; see .github/SOURCE-REVIEW.md.
+RABBIT_BASE = "https://raw.githubusercontent.com/Rabbit-Spec/Surge/01939bcf3275acb310a4e14c1c5dede3bbbeea22/Rules"
 LOYAL_BASE = "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset"
 CONNERS_BASE = "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra"
 YUU_BASE = "https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite"

@@ -438,9 +438,36 @@ Gemini, BardAI and Copilot.
 Result: AIGC 643 -> 797 rules. Every rule of the previous AIGC, Claude.list
 and OpenAI.list is still matched. The three removed lines (ai.google.dev,
 claude.site, gateway.ai.cloudflare.com as DOMAIN) are now covered by
-DOMAIN-SUFFIX rules. Rabbit-Spec YouTube was compacted upstream to 14 rules
-with unchanged coverage; its minimum drops from 150 to 10 so the daily
-update does not halt.
+DOMAIN-SUFFIX rules.
 
 The change exceeds check_rule_changes limits, so the rule review baseline
 moves to the commit that publishes it.
+
+## Rabbit-Spec rebuild, 2026-12-01
+
+Rabbit-Spec commit 1dc9557 (2026-11-30 16:06 UTC) regenerated its feeds
+from a single upstream (Matrix-io) and deleted 9,483 lines. Rule counts at
+01939bc -> 1dc9557: Apple 1957 -> 29, Google 1147 -> 25, Facebook 592 -> 21,
+Netflix 1620 -> 40, GlobalMedia 1674 -> 390, TikTok 67 -> 10, ChinaMedia
+358 -> 150, YouTube 189 -> 14, China 6431 -> 110262. The new Apple feed adds
+broad suffixes such as akadns.net and crashlytics.com. A full local replay
+of the daily job against live sources failed in update_rules, update_alibaba,
+update_apple, update_apple_download, update_icloud and update_media_rules.
+
+All Rabbit-Spec inputs for those categories (update_rules RABBIT_BASE,
+update_media_rules RABBIT, Apple.list in update_apple and update_icloud,
+China.list in update_xianyu and through it update_alibaba) are pinned to
+01939bcf3275acb310a4e14c1c5dede3bbbeea22, the last revision before the
+rebuild. AIGC (420 -> 421) and ChinaCIDR (9759 -> 9759) were not rebuilt and
+keep following Master. The other five fixed sources keep updating every
+category, so pinned Rabbit-Spec data only stops adding new rules. The
+YouTube minimum returns to 150.
+
+The same replay showed Rule/Telegram/Loyalsoldier-TelegramCIDR.list would
+fail the change review: since 484392c the workflow appends no-resolve to its
+12 IP rules, but the committed mirror predates that. The committed file now
+carries the same 12 networks with no-resolve.
+
+With these changes the full daily sequence (16 updaters, Telegram sync,
+supplemental comparison, classification audit, rule change review) passes
+against live sources; 343 fetches, none failed.

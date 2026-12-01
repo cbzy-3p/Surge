@@ -19,7 +19,7 @@ SOURCES = {
     "skk": "https://ruleset.skk.moe/List/non_ip/apple_services.conf",
     "bm7": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Apple/Apple_All_No_Resolve.list",
     "bm7_icloud": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/iCloud/iCloud.list",
-    "rabbit": "https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/Apple.list",
+    "rabbit": "https://raw.githubusercontent.com/Rabbit-Spec/Surge/01939bcf3275acb310a4e14c1c5dede3bbbeea22/Rules/Apple.list",  # pinned before the 1dc9557 rebuild
     "conners": "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra/Apple/Apple.list",
     "loyal": "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset/apple.txt",
     "yuu": "https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/apple.list",

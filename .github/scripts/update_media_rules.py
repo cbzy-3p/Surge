@@ -20,7 +20,12 @@ RULE_DIR = ROOT / "Rule"
 SNAPSHOT = ROOT / ".github" / "media-source-snapshot.json"
 SNAPSHOT_VERSION = 1
 
-RABBIT = "https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules"
+# Rabbit-Spec rebuilt its feeds from a single upstream in 1dc9557 (2026-11-30):
+# Apple 1957->29, Google 1147->25, Netflix 1620->40 rules, China 6431->110262.
+# Pin the last revision before that; see .github/SOURCE-REVIEW.md.
+RABBIT = "https://raw.githubusercontent.com/Rabbit-Spec/Surge/01939bcf3275acb310a4e14c1c5dede3bbbeea22/Rules"
+# AIGC and ChinaCIDR were not rebuilt and keep following the moving feed.
+RABBIT_MASTER = "https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules"
 BM7 = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge"
 SKK = "https://ruleset.skk.moe/List"
 CONNERS = "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra"
@@ -34,7 +39,7 @@ CONFIGS = {
         ("skk-ip", f"{SKK}/ip/ai.conf", "surge", 5),
         # Moving Rabbit-Spec feed; shared infrastructure it aggregates is
         # removed by AIGC_SHARED_HOSTS before merging.
-        ("rabbit", f"{RABBIT}/AIGC.list", "surge", 300),
+        ("rabbit", f"{RABBIT_MASTER}/AIGC.list", "surge", 300),
         ("conners", f"{CONNERS}/AI.list", "surge", 20),
         # DlerCloud's AI Suite: Vertex AI, Gemini Enterprise, Opal, Grok
         # content and coding-agent endpoints. It also routes Google, Microsoft
@@ -58,9 +63,7 @@ CONFIGS = {
         )],
     ],
     "YouTube": [
-        # Rabbit-Spec compacted this feed to 14 rules on 2026-12-01 without
-        # dropping coverage (googlevideo.com, youtube.com, ytimg.com, ...).
-        ("rabbit", f"{RABBIT}/YouTube.list", "surge", 10),
+        ("rabbit", f"{RABBIT}/YouTube.list", "surge", 150),
         ("bm7", f"{BM7}/YouTube/YouTube.list", "surge", 150),
         ("conners", f"{CONNERS}/Streaming/Video/YouTube.list", "surge", 10),
         ("yuu", f"{YUU}/geosite/youtube.list", "surge", 150),
@@ -92,7 +95,7 @@ CONFIGS = {
     "ChinaCIDR": [
         ("skk-ipv4", f"{SKK}/ip/china_ip.conf", "surge", 1_000),
         ("skk-ipv6", f"{SKK}/ip/china_ip_ipv6.conf", "surge", 100),
-        ("rabbit", f"{RABBIT}/ChinaCIDR.list", "surge", 9_000),
+        ("rabbit", f"{RABBIT_MASTER}/ChinaCIDR.list", "surge", 9_000),
         # Upstream has ~19k IPv4/IPv6 rules; snapshot drift checks remain active.
         ("bm7", f"{BM7}/ChinaIPs/ChinaIPs.list", "surge", 18_000),
         ("yuu", f"{YUU}/geoip/cn.list", "surge", 8_500),

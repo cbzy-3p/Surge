@@ -103,13 +103,13 @@ DOMAIN-SUFFIX,content-storage-upload.googleapis.com,Proxy
 DOMAIN-SUFFIX,content-storage-download.googleapis.com,Proxy
 ```
 
-## 上游状态与优先级（2026-11-30 核对）
+## 上游状态与优先级（2026-12-01 核对）
 
 | 上游 | 状态 | 角色 |
 |---|---|---|
 | SukkaW | 每日更新 | 有同等分类时优先采用 |
 | Yuu518（基于 v2fly） | 每日更新 | 各分类交叉补充，NonCN 主来源 |
-| Rabbit-Spec | 每日更新，转发 MagicRule 产物 | 补充；也是 blackmatrix7 新数据的实际入口 |
+| Rabbit-Spec | 2026-11-30 起改为单一来源生成，多数分类大幅缩水 | AIGC、ChinaCIDR、TelegramASN 继续跟最新版；其余分类钉在改版前的 01939bc |
 | Loyalsoldier | 每日更新 | 补充与国内集合对照 |
 | ConnersHua | 正常维护 | 补充 |
 | blackmatrix7 GitHub | 2026-10-27 起停更，作者转向 MagicRule | 保留为基线，不再视为主力 |

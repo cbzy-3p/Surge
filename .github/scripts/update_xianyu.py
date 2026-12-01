@@ -17,7 +17,7 @@ TARGET = ROOT / "Rule" / "XianYu.list"
 SNAPSHOT = ROOT / ".github" / "xianyu-source-snapshot.json"
 SOURCES = {
     "bm7": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/XianYu/XianYu.list",
-    "rabbit": "https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/China.list",
+    "rabbit": "https://raw.githubusercontent.com/Rabbit-Spec/Surge/01939bcf3275acb310a4e14c1c5dede3bbbeea22/Rules/China.list",  # pinned before the 1dc9557 rebuild
     "loyal": "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/direct.txt",
     "yuu": "https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/alibaba.list",
 }
