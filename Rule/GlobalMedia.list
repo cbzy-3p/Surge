@@ -1,11 +1,11 @@
 # NAME: Multi-source-GlobalMedia
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-11-27 09:22:25 UTC
-# RULE COUNT: 3562
+# UPDATED: 2026-12-01 06:56:38 UTC
+# RULE COUNT: 3559
 # SOURCE: https://ruleset.skk.moe/List/non_ip/stream.conf
 # SOURCE: https://ruleset.skk.moe/List/ip/stream.conf
-# SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/GlobalMedia.list
+# SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/01939bcf3275acb310a4e14c1c5dede3bbbeea22/Rules/GlobalMedia.list
 # SOURCE: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/GlobalMedia/GlobalMedia_All_No_Resolve.list
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/category-media.list
 # NOTE: Sources are normalized, merged, deduplicated and compacted without reducing coverage.
@@ -15,7 +15,6 @@ DOMAIN,aod-dash-uk-live.akamaized.net
 DOMAIN,aod-hls-uk-live.akamaized.net
 DOMAIN,aod-pod-uk-live.akamaized.net
 DOMAIN,api.okzy.tv
-DOMAIN,api.together.xyz
 DOMAIN,apm-misaka.biliapi.net
 DOMAIN,apple.comscoreresearch.com
 DOMAIN,as-dash-uk-live.akamaized.net
@@ -126,7 +125,6 @@ DOMAIN-SUFFIX,afp.com
 DOMAIN-SUFFIX,afpforum.com
 DOMAIN-SUFFIX,agendaweek.com
 DOMAIN-SUFFIX,ahilesva.info
-DOMAIN-SUFFIX,ai.azure.com
 DOMAIN-SUFFIX,aiasahi.jp
 DOMAIN-SUFFIX,aiv-cdn.net
 DOMAIN-SUFFIX,aiv-delivery.net
@@ -433,7 +431,6 @@ DOMAIN-SUFFIX,cookielaw.org
 DOMAIN-SUFFIX,cool18.com
 DOMAIN-SUFFIX,cool3c.com
 DOMAIN-SUFFIX,coolloud.org.tw
-DOMAIN-SUFFIX,copilot.cloud.microsoft
 DOMAIN-SUFFIX,corepublishingsolutions.com
 DOMAIN-SUFFIX,coronavirusnow.com
 DOMAIN-SUFFIX,couriermail.com.au

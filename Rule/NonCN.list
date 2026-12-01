@@ -1,7 +1,7 @@
 # NAME: NonCN
 # FORMAT: Surge Rule Set
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/geolocation-!cn.list
-# RULE COUNT: 26971
+# RULE COUNT: 26972
 # NOTE: Maintained domain classification, not the complement of CN/IP ranges.
 # ORDER: Specific services and domestic DIRECT rules precede this broad Proxy set.
 
@@ -21376,6 +21376,7 @@ DOMAIN-SUFFIX,sngb.ru
 DOMAIN-SUFFIX,snjulebu.com
 DOMAIN-SUFFIX,snk-corp.co.jp
 DOMAIN-SUFFIX,snk-corp.info
+DOMAIN-SUFFIX,snkesports.com
 DOMAIN-SUFFIX,snkplaymore.info
 DOMAIN-SUFFIX,snmc.io
 DOMAIN-SUFFIX,snow.me
