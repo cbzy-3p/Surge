@@ -25,6 +25,7 @@ BM7 = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rul
 SKK = "https://ruleset.skk.moe/List"
 CONNERS = "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra"
 YUU = "https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge"
+DLER = "https://raw.githubusercontent.com/dler-io/Rules/main/Surge/Surge%203/Provider"
 V2FLY = "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data"
 
 CONFIGS = {
@@ -32,9 +33,13 @@ CONFIGS = {
         ("skk-non-ip", f"{SKK}/non_ip/ai.conf", "surge", 20),
         ("skk-ip", f"{SKK}/ip/ai.conf", "surge", 5),
         # Moving Rabbit-Spec feed; shared infrastructure it aggregates is
-        # removed by AIGC_RABBIT_EXCLUSIONS before merging.
+        # removed by AIGC_SHARED_HOSTS before merging.
         ("rabbit", f"{RABBIT}/AIGC.list", "surge", 300),
         ("conners", f"{CONNERS}/AI.list", "surge", 20),
+        # DlerCloud's AI Suite: Vertex AI, Gemini Enterprise, Opal, Grok
+        # content and coding-agent endpoints. It also routes Google, Microsoft
+        # and JetBrains sign-in on the AI egress; AIGC_SHARED_HOSTS drops those.
+        ("dler", f"{DLER}/AI%20Suite.list", "surge", 120),
         ("yuu", f"{YUU}/geosite/category-ai-!cn.list", "surge", 50),
         # The V2Fly source of that category, with every include resolved.
         # Yuu518's Surge build leaves most included vendor lists out (86 vs
@@ -104,11 +109,12 @@ DOMAIN_RE = re.compile(
     r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
 )
 DOMAIN_LABEL_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
-# Shared infrastructure the moving Rabbit-Spec AIGC feed aggregates. A rule is
+# Shared infrastructure the aggregated AIGC feeds (Rabbit-Spec, dler-io) carry.
+# A rule is
 # dropped when its host equals or sits under one of these; the AI-specific
 # hosts beside them (codewhisperer.us-east-1.amazonaws.com, q.*.amazonaws.com,
 # ai.cloudflare.com, ai.meta.com, trae-api-sg.mchost.guru) stay.
-AIGC_RABBIT_SHARED_HOSTS = {
+AIGC_SHARED_HOSTS = {
     # AWS account, console, SSO and telemetry used by every AWS product
     "aws.dev", "awsapps.com", "awsstatic.com", "console.aws.a2z.com",
     "sso.amazonaws.com", "cognito-identity.us-east-1.amazonaws.com",
@@ -127,15 +133,27 @@ AIGC_RABBIT_SHARED_HOSTS = {
     "starling.zijieapi.com", "tron-sg.bytelemon.com",
     # Feature-flag CDN used by unrelated sites
     "cdn.growthbook.io",
+    # dler-io keeps these on the AI egress for sign-in and page assets; they
+    # serve every Google, Microsoft and JetBrains product.
+    "fonts.googleapis.com", "fonts.gstatic.com", "ssl.gstatic.com",
+    "encrypted-tbn0.gstatic.com", "encrypted-tbn1.gstatic.com",
+    "encrypted-tbn2.gstatic.com", "encrypted-tbn3.gstatic.com",
+    "maps.googleapis.com", "maps.gstatic.com", "streetviewpixels-pa.googleapis.com",
+    "play.google.com", "ogs.google.com", "lh3.google.com", "lh5.googleusercontent.com",
+    "content-autofill.googleapis.com", "optimizationguide-pa.googleapis.com",
+    "csp.withgoogle.com", "login.live.com", "login.microsoftonline.com",
+    "account.jetbrains.com", "api.jetbrains.cloud", "humb.apple.com",
+    "default.exp-tas.com", "workos.com", "workoscdn.com", "workos.imgix.net",
+    "sendgrid.net",
 }
 # Shared hosts excluded only as themselves; AI hosts beneath them
 # (ai.developer.meta.com, llama.developer.meta.com) stay.
-AIGC_RABBIT_SHARED_EXACT = {"developer.meta.com"}
+AIGC_SHARED_EXACT = {"developer.meta.com"}
 # Rabbit-Spec IP rules are kept only when reviewed: the four from the
 # previously pinned revision 74d12aa plus Anthropic's allocations. AS14061 is
 # all of DigitalOcean; AS401518, 199.47.142.0/23 and 2604:f20::/32 have no
 # verified owner yet. New IP rules stay out until added here.
-AIGC_RABBIT_VERIFIED_IP_RULES = {
+AIGC_VERIFIED_IP_RULES = {
     ("IP-ASN", "20473"),
     ("IP-CIDR", "129.146.3.78/32"),
     ("IP-CIDR", "24.199.123.28/32"),
@@ -144,17 +162,17 @@ AIGC_RABBIT_VERIFIED_IP_RULES = {
     ("IP-CIDR", "160.79.104.0/21"),  # Anthropic
     ("IP-CIDR6", "2607:6bc0::/32"),  # Anthropic
 }
-AIGC_RABBIT_IP_TYPES = {"IP-CIDR", "IP-CIDR6", "IP-ASN"}
+AIGC_IP_TYPES = {"IP-CIDR", "IP-CIDR6", "IP-ASN"}
 
 
-def filter_aigc_rabbit(rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
+def filter_aigc_aggregate(rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
     def shared(rule: tuple[str, str]) -> bool:
         kind, value = rule
-        if kind in AIGC_RABBIT_IP_TYPES:
-            return rule not in AIGC_RABBIT_VERIFIED_IP_RULES
+        if kind in AIGC_IP_TYPES:
+            return rule not in AIGC_VERIFIED_IP_RULES
         if kind in {"DOMAIN", "DOMAIN-SUFFIX"}:
-            return (value in AIGC_RABBIT_SHARED_EXACT
-                    or covering_suffix(value, AIGC_RABBIT_SHARED_HOSTS) is not None)
+            return (value in AIGC_SHARED_EXACT
+                    or covering_suffix(value, AIGC_SHARED_HOSTS) is not None)
         return False
 
     return {rule for rule in rules if not shared(rule)}
@@ -540,6 +558,28 @@ def compact(rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
     return result
 
 
+def drop_keyword_covered(rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
+    """Remove rules a DOMAIN-KEYWORD already matches.
+
+    A keyword matches any host containing it, so a longer keyword that
+    contains a shorter one (openaicom vs openai) and any DOMAIN,
+    DOMAIN-SUFFIX or DOMAIN-WILDCARD whose text contains a keyword
+    (claude.ai vs claude) can never match anything the keyword does not.
+    """
+    keywords = {value for kind, value in rules if kind == "DOMAIN-KEYWORD"}
+    minimal = {word for word in keywords if not any(other != word and other in word for other in keywords)}
+
+    def redundant(rule: tuple[str, str]) -> bool:
+        kind, value = rule
+        if kind == "DOMAIN-KEYWORD":
+            return value not in minimal
+        if kind in {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-WILDCARD"}:
+            return any(word in value for word in minimal)
+        return False
+
+    return {rule for rule in rules if not redundant(rule)}
+
+
 def exclude_ai_services(media: set[tuple[str, str]], ai: set[tuple[str, str]]) -> set[tuple[str, str]]:
     """Drop media rules the dedicated AIGC set already covers.
 
@@ -637,8 +677,8 @@ def main() -> None:
             rules = fetched[(name, source_name)]
             if (name, source_name) == ("GlobalMedia", "rabbit"):
                 rules = filter_reviewed_rules(rules)
-            if (name, source_name) == ("AIGC", "rabbit"):
-                rules = filter_aigc_rabbit(rules)
+            if name == "AIGC" and source_name in {"rabbit", "dler"}:
+                rules = filter_aigc_aggregate(rules)
             if len(rules) < minimum:
                 raise RuntimeError(f"{name}/{source_name} source unexpectedly small: {len(rules)} < {minimum}")
             snapshot[f"{name}/{source_name}"] = len(rules)
@@ -661,6 +701,8 @@ def main() -> None:
         combined -= REVIEWED_REJECT_EXCLUSIONS.get(name, set())
         combined.update(REVIEWED_SUPPLEMENTS.get(name, set()))
         output = compact(combined)
+        if name == "AIGC":
+            output = drop_keyword_covered(output)
         outputs[name] = output, urls
     if "AIGC" in outputs and "GlobalMedia" in outputs:
         media, media_urls = outputs["GlobalMedia"]

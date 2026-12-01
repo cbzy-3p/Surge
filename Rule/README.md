@@ -39,7 +39,10 @@ RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/XianYu.list,D
 - SukkaW `ai.conf`（域名与 IP）、ConnersHua `AI.list`。
 - Yuu518 `category-ai-!cn` 及各厂商分类（openai、anthropic、google-gemini、google-deepmind、github-copilot、perplexity、cursor、xai、groq、poe、huggingface、jetbrains-ai、windsurf、elevenlabs）。
 - V2Fly `category-ai-!cn` 原始数据，递归展开全部 include。Yuu518 的 Surge 产物由它生成，但只展开了 86 条，完整展开约 220 条（与 MetaCubeX、DustinWin 的产物一致），漏掉的包括 Midjourney、Cerebras、Devin、Ollama、LM Studio、Manus、Kiro、Coze 国际版、copilot.com 等。带 `@cn` 标记的条目不收。
-- Rabbit-Spec `AIGC.list` 最新版（不再钉旧版本）。它聚合了 Replicate、Suno、Character.AI、Stability、Runway、Civitai、v0、Lovable、Replit、MCP 等服务，同时混有共享基础设施；`update_media_rules.py` 里的 `AIGC_RABBIT_SHARED_HOSTS` 会排除 AWS 账户与遥测、MSN 和微软遥测、`storage.googleapis.com`、Cloudflare API、iCloud 专用代理、字节跳动共享端点等。Rabbit 的 IP 规则只保留已核对的几条（Anthropic 的 AS399358、160.79.104.0/21、2607:6bc0::/32 和旧版已审的 4 条）；DigitalOcean 整个 AS14061，以及归属未核实的 AS401518、199.47.142.0/23、2604:f20::/32 不收。
+- dler-io `AI Suite.list`：补充 Vertex AI（`aiplatform`）、Gemini Enterprise（`discoveryengine`、`businessaicode`）、Opal、`grokusercontent.com`、Dify（`udify.app`）、Augment、Trae 美国区和 Cursor 安装包等端点。它为了让登录走同一出口而放进去的 Google 字体/地图/Play、微软和 JetBrains 账户登录、WorkOS、SendGrid 不收。
+- Rabbit-Spec `AIGC.list` 最新版（不再钉旧版本）。它聚合了 Replicate、Suno、Character.AI、Stability、Runway、Civitai、v0、Lovable、Replit、MCP 等服务，同时混有共享基础设施；`update_media_rules.py` 里的 `AIGC_SHARED_HOSTS` 会排除 AWS 账户与遥测、MSN 和微软遥测、`storage.googleapis.com`、Cloudflare API、iCloud 专用代理、字节跳动共享端点等。Rabbit 与 dler-io 的 IP 规则只保留已核对的几条（Anthropic 的 AS399358、160.79.104.0/21、2607:6bc0::/32 和旧版已审的 4 条）；DigitalOcean 整个 AS14061，以及归属未核实的 AS401518、199.47.142.0/23、2604:f20::/32 不收。
+
+生成时先做父子域压缩和 CIDR 合并，再去掉已被关键词覆盖的规则：`DOMAIN-KEYWORD,openai` 已匹配所有含 openai 的主机，`openaiapi`、`openaicom` 关键词和 `openai.com`、`claude.ai`、`anthropic.com` 这类域名规则都不再单独列出，匹配范围不变。
 
 另外核对过、没有接入的上游：szkane `AiDomain.list` 混入 google、youtube、gmail、bing 等宽泛关键词和后缀；ACL4SSR、Repcz、Coldvvater、blackmatrix7 OpenAI/Gemini/Bard、ConnersHua GenAI 的内容已全部被覆盖；blackmatrix7 Copilot 多出的只有 MSN、Bing 和微软遥测。Yuu518 的 `DOMAIN-REGEX` 规则 Surge 规则集不支持，简单的主机正则转换为等价或更宽的 `DOMAIN-WILDCARD`，无法安全转换的丢弃。国内 AI 分类（`category-ai-cn`、deepseek、trae 国内域名）不并入，避免国内服务被代理。所有 AI 走同一策略时只订阅 `AIGC.list` 即可，不必再同时引用 Claude 与 OpenAI。
 

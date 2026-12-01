@@ -122,7 +122,7 @@ class MediaRuleTests(unittest.TestCase):
             ("DOMAIN-SUFFIX", "root.ai"), ("DOMAIN-SUFFIX", "b.example"),
         })
 
-    def test_aigc_rabbit_drops_shared_hosts_and_unreviewed_ip_rules(self):
+    def test_aigc_aggregate_drops_shared_hosts_and_unreviewed_ip_rules(self):
         kept = {
             ("DOMAIN-SUFFIX", "replicate.com"),
             ("DOMAIN", "codewhisperer.us-east-1.amazonaws.com"),
@@ -137,8 +137,21 @@ class MediaRuleTests(unittest.TestCase):
             ("DOMAIN", "developer.meta.com"),
             ("IP-ASN", "14061"),
             ("IP-CIDR6", "2604:f20::/32"),
+            ("DOMAIN", "fonts.gstatic.com"),
+            ("DOMAIN", "cdn.workos.com"),
         }
-        self.assertEqual(MEDIA.filter_aigc_rabbit(kept | dropped), kept)
+        self.assertEqual(MEDIA.filter_aigc_aggregate(kept | dropped), kept)
+
+    def test_keyword_covered_rules_are_dropped(self):
+        rules = {
+            ("DOMAIN-KEYWORD", "openai"), ("DOMAIN-KEYWORD", "openaicom"),
+            ("DOMAIN-SUFFIX", "openai.com"), ("DOMAIN", "cdn.openai.example"),
+            ("DOMAIN-WILDCARD", "openai-*.example.net"),
+            ("DOMAIN-SUFFIX", "chatgpt.com"), ("IP-ASN", "1"),
+        }
+        self.assertEqual(MEDIA.drop_keyword_covered(rules), {
+            ("DOMAIN-KEYWORD", "openai"), ("DOMAIN-SUFFIX", "chatgpt.com"), ("IP-ASN", "1"),
+        })
 
     def test_simple_domain_regex_becomes_wildcard(self):
         self.assertEqual(
