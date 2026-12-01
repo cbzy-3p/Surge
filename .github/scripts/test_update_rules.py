@@ -19,9 +19,13 @@ class SurgeRuleTests(unittest.TestCase):
             ("DOMAIN-SUFFIX", "anthropic-com.ghost.io"),
             ("DOMAIN-SUFFIX", "sentry.io"),
             ("DOMAIN", "storage.googleapis.com"),
+            ("DOMAIN-SUFFIX", "claude-code.mintlify.app"),
+            ("DOMAIN-KEYWORD", "claude"),
+            ("DOMAIN-SUFFIX", "intercom.io"),
         }), {
             ("DOMAIN-SUFFIX", "claude.ai"),
             ("DOMAIN", "anthropic-com.ghost.io"),
+            ("DOMAIN-SUFFIX", "claude-code.mintlify.app"),
         })
 
     def test_magicrule_failure_does_not_replace_existing_output_or_snapshot(self):

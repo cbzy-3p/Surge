@@ -30,6 +30,7 @@ MAGICRULE_TARGETS = {"Kingsoft", "GoogleVoice", "OKX", "Claude"}
 CLAUDE_DOMAINS = {
     "anthropic.com", "claude.ai", "claude.com", "claude.dev", "clau.de",
     "claudemcpclient.com", "claudemcpcontent.com", "claudeusercontent.com",
+    "claude.site",
 }
 CLAUDE_EXACT_HOSTS = {
     "anthropic.auth0.com", "anthropic-com.ghost.io",
@@ -329,9 +330,25 @@ def parse_source_rules(content: str, plain: bool = False) -> set[Rule]:
     return rules
 
 
+CLAUDE_LABEL_RE = re.compile(r"claude|anthropic")
+
+
 def scope_claude_rules(rules: set[Rule]) -> set[Rule]:
+    """Keep Claude-owned hosts; drop shared SaaS and broad keywords.
+
+    Reviewed domains and exact hosts always pass. Any other DOMAIN or
+    DOMAIN-SUFFIX an upstream Anthropic category adds is kept when one of its
+    labels names Claude or Anthropic (e.g. claude-code.mintlify.app), so new
+    upstream hosts are not silently dropped; shared dependencies such as
+    sentry.io or intercom.io and DOMAIN-KEYWORD rules stay out.
+    """
     scoped = {(kind, domain) for kind, domain in rules if domain in CLAUDE_DOMAINS}
     scoped.update(("DOMAIN", domain) for _, domain in rules if domain in CLAUDE_EXACT_HOSTS)
+    scoped.update(
+        (kind, domain) for kind, domain in rules
+        if kind in DOMAIN_TYPES and domain not in CLAUDE_EXACT_HOSTS
+        and any(CLAUDE_LABEL_RE.search(label) for label in domain.split("."))
+    )
     return scoped
 
 
