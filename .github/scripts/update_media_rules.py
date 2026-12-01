@@ -33,6 +33,17 @@ CONFIGS = {
         ("rabbit", "https://raw.githubusercontent.com/Rabbit-Spec/Surge/74d12aa17f926c12629bb1a55e58fb9a5c477a8a/Rules/AIGC.list", "surge", 100),
         ("conners", f"{CONNERS}/AI.list", "surge", 20),
         ("yuu", f"{YUU}/geosite/category-ai-!cn.list", "surge", 50),
+        # Yuu518's flattened category-ai-!cn misses entries that its per-vendor
+        # geosite lists carry (e.g. crixet.com, poecdn.net, Copilot
+        # telemetry), so merge the vendor lists directly. Mainland-only lists
+        # (trae, deepseek, category-ai-cn) stay out of this proxy set.
+        *[(f"yuu-{vendor}", f"{YUU}/geosite/{vendor}.list", "surge", minimum) for vendor, minimum in (
+            ("openai", 15), ("anthropic", 10), ("google-gemini", 30),
+            ("google-deepmind", 30), ("github-copilot", 4), ("perplexity", 3),
+            ("cursor", 3), ("xai", 3), ("groq", 1), ("poe", 1),
+            ("huggingface", 2), ("jetbrains-ai", 2), ("windsurf", 2),
+            ("elevenlabs", 2),
+        )],
     ],
     "YouTube": [
         ("rabbit", f"{RABBIT}/YouTube.list", "surge", 150),
@@ -84,6 +95,14 @@ DOMAIN_RE = re.compile(
     r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
 )
 DOMAIN_LABEL_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+# AIGC also absorbs the published Claude and OpenAI sets (rebuilt earlier in the
+# same run by update_rules.py), so one AIGC rule set never covers less than the
+# three subscriptions did together.
+AIGC_INCLUDED_RULE_FILES = ("Claude.list", "OpenAI.list")
+# Simple anchored host regexes (Yuu518 emits DOMAIN-REGEX, which Surge rule
+# sets do not accept) become DOMAIN-WILDCARD: each regex wildcard turns into *,
+# which matches the same hosts and never fewer.
+REGEX_WILDCARD_RE = re.compile(r"\\S\+|\\d\+|\.\+|\.\*|\[\^\.\]\+|\[a-z0-9-\]\+")
 BLOCKED_EXACT_DOMAINS = {"7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"}
 # Whole shared clouds and CDNs that blackmatrix7 GlobalMedia lists as bare
 # suffixes. Matching them sends every site and app hosted on AWS, CloudFront,
@@ -235,6 +254,8 @@ def normalize_domain(value: str, allow_tld: bool = False) -> str | None:
 def normalize_rule(rule_type: str, value: str) -> tuple[str, str] | None:
     rule_type = rule_type.upper()
     value = value.strip()
+    if rule_type == "DOMAIN-REGEX":
+        return regex_to_wildcard(value)
     if rule_type not in RULE_TYPES:
         return None
     if rule_type in {"DOMAIN", "DOMAIN-SUFFIX"}:
@@ -256,6 +277,24 @@ def normalize_rule(rule_type: str, value: str) -> tuple[str, str] | None:
     if (rule_type == "IP-CIDR") != (network.version == 4):
         return None
     return rule_type, str(network)
+
+
+def regex_to_wildcard(pattern: str) -> tuple[str, str] | None:
+    """Convert ^host-with-gaps$ into a DOMAIN-WILDCARD, or drop it.
+
+    Only anchored patterns made of literal host characters, escaped dots and
+    the gap tokens in REGEX_WILDCARD_RE are converted; the result must keep a
+    literal registrable tail so it never turns into a catch-all.
+    """
+    if not (pattern.startswith("^") and pattern.endswith("$")):
+        return None
+    wildcard = REGEX_WILDCARD_RE.sub("*", pattern[1:-1]).replace("\\.", ".").lower()
+    if not re.fullmatch(r"[a-z0-9.*-]+", wildcard):
+        return None
+    literal_tail = wildcard.rsplit("*", 1)[-1].lstrip(".-")
+    if "*" not in wildcard or not DOMAIN_RE.fullmatch(literal_tail):
+        return None
+    return "DOMAIN-WILDCARD", wildcard
 
 
 def parse_surge(content: str) -> set[tuple[str, str]]:
@@ -478,6 +517,12 @@ def main() -> None:
             if filtered != combined:
                 print("::warning::ChinaCIDR removed coverage of reviewed foreign prefixes")
             combined = filtered
+        if name == "AIGC":
+            for file_name in AIGC_INCLUDED_RULE_FILES:
+                included = parse_surge((RULE_DIR / file_name).read_text(encoding="utf-8"))
+                if not included:
+                    raise RuntimeError(f"AIGC include {file_name} is empty")
+                combined.update(included)
         combined = {rule for rule in combined if not is_shared_infrastructure(name, rule)}
         combined -= REVIEWED_REJECT_EXCLUSIONS.get(name, set())
         combined.update(REVIEWED_SUPPLEMENTS.get(name, set()))

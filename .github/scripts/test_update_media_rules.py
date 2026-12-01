@@ -76,6 +76,8 @@ class MediaRuleTests(unittest.TestCase):
             target = root / "AIGC.list"
             snapshot = root / "snapshot.json"
             target.write_text("# old\nDOMAIN-SUFFIX,old.example\n")
+            for included in MEDIA.AIGC_INCLUDED_RULE_FILES:
+                (root / included).write_text("DOMAIN-SUFFIX,included.example\n")
             snapshot.write_text(json.dumps({"version": 1, "counts": {"AIGC/output": 20}}))
             before = (target.read_bytes(), snapshot.read_bytes())
             with patch.object(MEDIA, "RULE_DIR", root), \
@@ -86,6 +88,31 @@ class MediaRuleTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     MEDIA.main()
             self.assertEqual(before, (target.read_bytes(), snapshot.read_bytes()))
+
+    def test_aigc_includes_claude_and_openai_sets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "Claude.list").write_text("# h\nDOMAIN-SUFFIX,claude.example\n")
+            (root / "OpenAI.list").write_text("IP-ASN,20473,no-resolve\nDOMAIN,api.openai.example\n")
+            snapshot = root / "snapshot.json"
+            with patch.object(MEDIA, "RULE_DIR", root), \
+                 patch.object(MEDIA, "SNAPSHOT", snapshot), \
+                 patch.object(MEDIA, "REVIEWED_SUPPLEMENTS", {}), \
+                 patch.object(MEDIA, "CONFIGS", {"AIGC": [("test", "https://example.com", "surge", 1)]}), \
+                 patch.object(MEDIA, "fetch", return_value="DOMAIN-SUFFIX,new.example\n"):
+                MEDIA.main()
+            output = (root / "AIGC.list").read_text()
+            for line in ("DOMAIN-SUFFIX,claude.example", "DOMAIN,api.openai.example",
+                         "IP-ASN,20473,no-resolve", "DOMAIN-SUFFIX,new.example"):
+                self.assertIn(line, output)
+
+    def test_simple_domain_regex_becomes_wildcard(self):
+        self.assertEqual(
+            MEDIA.normalize_rule("DOMAIN-REGEX", r"^chatgpt-async-webps-prod-\S+-\d+\.webpubsub\.azure\.com$"),
+            ("DOMAIN-WILDCARD", "chatgpt-async-webps-prod-*-*.webpubsub.azure.com"),
+        )
+        for pattern in (r"^.+$", r"^.+\.com$", r"^(a|b)\.example\.com$", r"example\.com"):
+            self.assertIsNone(MEDIA.normalize_rule("DOMAIN-REGEX", pattern), pattern)
 
     def test_user_agent_with_space_is_preserved(self):
         self.assertEqual(
