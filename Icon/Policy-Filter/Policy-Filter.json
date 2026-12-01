@@ -24,6 +24,14 @@
       "url": "https://raw.githubusercontent.com/cbzy-3p/Surge/main/Icon/Policy-Filter/AdWhite.png"
     },
     {
+      "name": "AI",
+      "url": "https://raw.githubusercontent.com/cbzy-3p/Surge/main/Icon/Policy-Filter/AI.png"
+    },
+    {
+      "name": "AIGC",
+      "url": "https://raw.githubusercontent.com/cbzy-3p/Surge/main/Icon/Policy-Filter/AIGC.png"
+    },
+    {
       "name": "airport",
       "url": "https://raw.githubusercontent.com/cbzy-3p/Surge/main/Icon/Policy-Filter/airport.png"
     },
