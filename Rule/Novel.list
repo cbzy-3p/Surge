@@ -1,6 +1,6 @@
 # Novel - 小说站点
 # 手动维护；来源：用户提供的访问记录及搜索结果截图
-# RuleCount: 17
+# RuleCount: 18
 DOMAIN-SUFFIX,882xsw.com
 DOMAIN-SUFFIX,astkp.com
 DOMAIN-SUFFIX,bequ6.info
@@ -12,6 +12,7 @@ DOMAIN-SUFFIX,jmqpx.com
 DOMAIN-SUFFIX,kisiye.com
 DOMAIN-SUFFIX,mindkm.com
 DOMAIN-SUFFIX,navww.com
+DOMAIN-SUFFIX,nushu.net
 DOMAIN-SUFFIX,qzxs.net
 DOMAIN-SUFFIX,tfsls.com
 DOMAIN-SUFFIX,txt9090.cn
