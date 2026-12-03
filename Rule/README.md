@@ -12,7 +12,7 @@
 
 目标是轻量但不漏匹配。先合并可靠来源，再做不会缩小覆盖范围的精确去重、父子域压缩和 CIDR 合并；无法证明冗余的规则保留。小红书、抖音、微信和 Apple Intelligence 使用各自已核对过的专用来源。Soul 和 Web3 保留人工确认内容，不盲目合并宽泛的加密货币或云服务规则。
 
-`Proxy.list` 使用 blackmatrix7、Rabbit-Spec、ConnersHua、Loyalsoldier 和 Yuu518 的明确代理服务分类，不以宽泛的全局规则替代。
+`Proxy.list` 是代理服务专项，合并 blackmatrix7、Rabbit-Spec、ConnersHua 和 Yuu518 的代理分类，Loyalsoldier 用于交叉核对。宽泛的境外域名覆盖由 `NonCN.list` 负责，两者按推荐顺序一起订阅即可。
 
 `Alibaba.list` 是阿里巴巴完整总集，重点覆盖淘宝、支付宝、闲鱼，并包含天猫、1688、菜鸟、钉钉、优酷、高德、阿里云及共享 CDN。按六个固定来源合并，完整保留支付宝专用分类和已有闲鱼实机端点，已接入每日统一更新。来源与覆盖检查见 [Alibaba-Sources.md](Alibaba-Sources.md)。该总集包含共享云/CDN 与海外 IP，托管其上的第三方网站也可能命中。放在 China、CN-Additional、GEOIP 和 FINAL 等兜底规则之前；如已有闲鱼或其他细分类使用不同策略，将它们放在 Alibaba 之前。下例使用直连，可将 `DIRECT` 改成自己的策略名。
 
@@ -68,20 +68,7 @@ DOMAIN-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/CN-Addition
 
 实测单 IP 规则较多时，Surge 的规则匹配耗时会明显增加（例：约 1.6ms 降到 1ms）。`Rule/NoSingleIP/` 为含单 IP 规则的规则集提供副本：只删除 `IP-CIDR` 的 `/32` 与 `IP-CIDR6` 的 `/128`，其余规则（更大的网段、IPv6 `/32` 这类大段、IP-ASN、域名与逻辑规则）原样保留，`RULE COUNT` 同步修正。副本在每日更新时由 `build_no_single_ip.py` 从原文件重新生成，原文件不受影响；原文件不再含单 IP 时副本会自动删除。
 
-| 副本 | 原规则数 → 副本规则数 |
-|---|---|
-| AIGC | 797 → 354 |
-| ChinaCIDR | 11459 → 11256 |
-| ChinaMedia | 891 → 817 |
-| Facebook | 574 → 562 |
-| GlobalMedia | 3579 → 2761 |
-| Netflix | 1160 → 1145 |
-| OpenAI | 41 → 39 |
-| Proxy | 7126 → 7106 |
-| WeChat | 1025 → 382 |
-| soulapp | 61 → 25 |
-
-（数字为生成时的快照，以文件头 `RULE COUNT` 为准。SafeW 的规则全部是单 IP，删完为空，不提供副本。）
+目前提供副本的有 AIGC、ChinaCIDR、ChinaMedia、Facebook、GlobalMedia、Netflix、OpenAI、Proxy、WeChat、soulapp，以 `Rule/NoSingleIP/` 目录实际内容为准；每份副本第一行注明删掉了多少条，条数见文件头 `RULE COUNT`。SafeW 的规则全部是单 IP，删完为空，不提供副本。
 
 把原链接中的 `Rule/` 换成 `Rule/NoSingleIP/` 即可：
 
@@ -136,7 +123,7 @@ DOMAIN-SUFFIX,content-storage-download.googleapis.com,Proxy
 |---|---|---|
 | SukkaW | 每日更新 | 有同等分类时优先采用 |
 | Yuu518（基于 v2fly） | 每日更新 | 各分类交叉补充，NonCN 主来源 |
-| Rabbit-Spec | 2026-11-30 起每份文件按「来源分节」拼装（Matrix-io、手动维护、Loyalsoldier 转发等），多数分类条数变少 | 所有分类都跟随 Master 最新版，不钉版本。标为 Loyalsoldier 的分节是对 Loyalsoldier 的原样转发，Loyalsoldier 已单独配置，按来源去重时跳过；其余分节照常合并 |
+| Rabbit-Spec | 2026-11-30 起每份文件按「来源分节」拼装（Matrix-io、手动维护、Loyalsoldier 转发等），多数分类条数变少 | 所有分类都跟随 Master 最新版，不钉版本，整份合并后统一去重、排序、压缩。China 和 Proxy 里转发的 Loyalsoldier 全量（约 11 万、2.7 万条）不并入，它们的覆盖已由 `CN-Additional.list`（DOMAIN-SET）和 `NonCN.list` 提供，避免在 RULE-SET 里重复一份 |
 | Loyalsoldier | 每日更新 | 补充与国内集合对照 |
 | ConnersHua | 正常维护 | 补充 |
 | blackmatrix7 GitHub | 2026-10-27 起停更，作者转向 MagicRule | 保留为冻结基线，不再视为主力（取并集，停更不会减少覆盖） |

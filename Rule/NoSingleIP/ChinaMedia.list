@@ -1,10 +1,9 @@
-# NOTE: Copy of Rule/ChinaMedia.list with single-address IP rules removed (IP-CIDR /32, IP-CIDR6 /128): 74 rules removed, nothing else changed.
+# NOTE: Copy of Rule/ChinaMedia.list with single-address IP rules removed (IP-CIDR /32, IP-CIDR6 /128): 83 rules removed, nothing else changed.
 # NAME: Multi-source-ChinaMedia
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-12-03 10:28:43 UTC
-# RULE COUNT: 817
-# SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/01939bcf3275acb310a4e14c1c5dede3bbbeea22/Rules/ChinaMedia.list
+# UPDATED: 2026-12-03 11:14:11 UTC
+# RULE COUNT: 814
 # SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/ChinaMedia.list
 # SOURCE: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/ChinaMedia/ChinaMedia.list
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/category-media-cn.list
@@ -176,7 +175,6 @@ DOMAIN-SUFFIX,bilicdn2.com
 DOMAIN-SUFFIX,bilicdn3.com
 DOMAIN-SUFFIX,bilicdn4.com
 DOMAIN-SUFFIX,bilicdn5.com
-DOMAIN-SUFFIX,bilicomic.com
 DOMAIN-SUFFIX,bilicomics.com
 DOMAIN-SUFFIX,biligame.cn
 DOMAIN-SUFFIX,biligame.co
@@ -394,7 +392,6 @@ DOMAIN-SUFFIX,hsw.cn
 DOMAIN-SUFFIX,huanqiu.com
 DOMAIN-SUFFIX,huanqiucdn.cn
 DOMAIN-SUFFIX,huashangtop.com
-DOMAIN-SUFFIX,huasheng.cn
 DOMAIN-SUFFIX,hubeidaily.net
 DOMAIN-SUFFIX,hunaniptv.com
 DOMAIN-SUFFIX,hunantoday.cn
@@ -507,7 +504,6 @@ DOMAIN-SUFFIX,liangtv.cn
 DOMAIN-SUFFIX,lifeweek.com.cn
 DOMAIN-SUFFIX,livechina.cn
 DOMAIN-SUFFIX,livechina.com
-DOMAIN-SUFFIX,maoer.com
 DOMAIN-SUFFIX,maoercdn.com
 DOMAIN-SUFFIX,mcbbs.net
 DOMAIN-SUFFIX,mcndata.cn
@@ -518,7 +514,6 @@ DOMAIN-SUFFIX,migufun.com
 DOMAIN-SUFFIX,miguvideo.com
 DOMAIN-SUFFIX,minapp.com
 DOMAIN-SUFFIX,mincdn.com
-DOMAIN-SUFFIX,missevan.com
 DOMAIN-SUFFIX,mmstat.com
 DOMAIN-SUFFIX,mnw.cn
 DOMAIN-SUFFIX,moer.cn
@@ -674,7 +669,6 @@ DOMAIN-SUFFIX,tudou.com
 DOMAIN-SUFFIX,tvcc.cn
 DOMAIN-SUFFIX,tvcc.com.cn
 DOMAIN-SUFFIX,ukoo.com.cn
-DOMAIN-SUFFIX,updream.cn
 DOMAIN-SUFFIX,upos-bstar-mirrorakam.akamaized.net
 DOMAIN-SUFFIX,upos-bstar1-mirrorakam.akamaized.net
 DOMAIN-SUFFIX,upos-hz-mirrorakam.akamaized.net
@@ -826,4 +820,6 @@ IP-CIDR,118.26.32.0/23,no-resolve
 IP-CIDR,119.176.0.0/12,no-resolve
 IP-CIDR,128.1.62.200/31,no-resolve
 IP-CIDR,203.107.1.0/24,no-resolve
+IP-CIDR,223.119.62.224/28,no-resolve
 IP-CIDR,223.252.199.66/31,no-resolve
+IP-CIDR,59.111.21.14/31,no-resolve

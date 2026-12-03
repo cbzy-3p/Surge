@@ -1,9 +1,9 @@
 # NAME: XianYu
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-12-01 06:56:29 UTC
+# UPDATED: 2026-12-03 11:14:02 UTC
 # SOURCE: bm7: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/XianYu/XianYu.list
-# SOURCE: rabbit: https://raw.githubusercontent.com/Rabbit-Spec/Surge/01939bcf3275acb310a4e14c1c5dede3bbbeea22/Rules/China.list
+# SOURCE: rabbit: https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/China.list
 # SOURCE: loyal: https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/direct.txt
 # SOURCE: yuu: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/alibaba.list
 # SOURCE: User iPhone App Privacy Report; screen recording 2026-10-07 19:56 (UTC+8)

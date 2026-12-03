@@ -85,8 +85,9 @@ CONFIGS = {
         ("yuu", f"{YUU}/geosite/category-media.list", "surge", 1_400),
     ],
     "China": [
-        # Master China: manual rules plus Loyalsoldier direct (~110k).
-        ("rabbit", f"{RABBIT}/China.list", "surge_or_domain_set", 50_000),
+        # Master China: manual rules plus a Loyalsoldier direct relay, which
+        # is stripped (see rabbit_spec_source and CN-Additional.list).
+        ("rabbit", f"{RABBIT}/China.list", "surge_or_domain_set", 5),
         ("bm7", f"{BM7}/China/China_Domain.list", "domain", 3_500),
         ("yuu", f"{YUU}/geosite/geolocation-cn.list", "surge", 5_000),
     ],
@@ -316,6 +317,17 @@ def exclude_reviewed_networks(rules: set[tuple[str, str]]) -> set[tuple[str, str
                 result.update((kind, str(part)) for part in network.address_exclude(excluded))
     return result
 
+
+
+# Rule sets whose Rabbit-Spec input drops the relayed Loyalsoldier section.
+RABBIT_STRIP_RELAYS = {"China"}
+
+
+def read_source(name: str, source_name: str, url: str) -> str:
+    text = fetch(url)
+    if source_name == "rabbit" and name in RABBIT_STRIP_RELAYS:
+        text = rabbit_spec_source.strip_relayed_sections(text)
+    return text
 
 
 @record_source
@@ -689,8 +701,8 @@ def main() -> None:
     with ThreadPoolExecutor(max_workers=8) as executor:
         for name, sources in CONFIGS.items():
             for source_name, url, parser_name, _minimum in sources:
-                future = executor.submit(lambda source_url=url, parser=parser_name: PARSERS[parser](
-                    fetch(source_url)))
+                future = executor.submit(lambda source_url=url, parser=parser_name, target=name, source=source_name:
+                                         PARSERS[parser](read_source(target, source, source_url)))
                 jobs[future] = (name, source_name)
         for future in as_completed(jobs):
             fetched[jobs[future]] = future.result()

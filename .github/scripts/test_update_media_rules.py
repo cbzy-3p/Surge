@@ -52,6 +52,16 @@ class MediaRuleTests(unittest.TestCase):
                     with self.subTest(name=name):
                         self.assertTrue(url.startswith(MEDIA.rabbit_spec_source.MASTER), url)
 
+    def test_loyalsoldier_relay_is_stripped_only_from_china(self):
+        text = ("# ======= 手动维护规则 ========\nDOMAIN-SUFFIX,manual.cn\n"
+                "# ======= Loyalsoldier ========\nDOMAIN-SUFFIX,relayed.cn\n")
+        with patch.object(MEDIA, "fetch", return_value=text):
+            china = MEDIA.read_source("China", "rabbit", "https://example.com")
+            cidr = MEDIA.read_source("ChinaCIDR", "rabbit", "https://example.com")
+        self.assertIn("manual.cn", china)
+        self.assertNotIn("relayed.cn", china)
+        self.assertIn("relayed.cn", cidr)
+
     def test_reviewed_foreign_prefix_is_excluded_only_from_china_output(self):
         source = "IP-CIDR,14.167.176.0/20\nIP-CIDR,192.0.2.0/24\n"
         configs = {name: [("test", "https://example.com/rules", "surge", 1)]

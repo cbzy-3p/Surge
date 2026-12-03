@@ -20,7 +20,8 @@ SNAPSHOT = ROOT / ".github" / "proxy-source-snapshot.json"
 SNAPSHOT_VERSION = 2
 SOURCES = {
     "bm7": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Proxy/Proxy.list",
-    # Master: manual, Telegram, GitHub and Loyalsoldier proxy sections.
+    # Master minus its Loyalsoldier proxy.txt relay, which NonCN.list already
+    # covers (26,488 identical rules); see rabbit_spec_source.
     "rabbit": rabbit_spec_source.url("Proxy.list"),
     "conners": "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Proxy.list",
     "loyal": "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset/proxy.txt",
@@ -30,7 +31,7 @@ SOURCES = {
 VERIFIED_SUPPLEMENTS = {("DOMAIN-SUFFIX", "oaistatic.com"),
                         ("DOMAIN-SUFFIX", "oaiusercontent.com")}
 
-MINIMUMS = {"bm7": 100, "rabbit": 10_000, "conners": 400, "loyal": 10_000, "yuu": 10}
+MINIMUMS = {"bm7": 100, "rabbit": 10, "conners": 400, "loyal": 10_000, "yuu": 10}
 DOMAIN_TYPES = {"DOMAIN", "DOMAIN-SUFFIX"}
 RULE_TYPES = DOMAIN_TYPES | {
     "DOMAIN-KEYWORD", "DOMAIN-WILDCARD", "IP-CIDR", "IP-CIDR6", "IP-ASN",
@@ -203,7 +204,7 @@ def render(rules: set[tuple[str, str]], updated: str | None = None) -> str:
         f"# RULE COUNT: {len(rules)}",
         *[f"# SOURCE: {url}" for url in SOURCES.values()],
         "# VERIFIED SUPPLEMENTS: oaistatic.com, oaiusercontent.com; BM7 OpenAI and Yuu518 openai, reviewed 2026-10-31.",
-        "# NOTE: Sources are normalized, merged, deduplicated and compacted; Rabbit-Spec Master carries Loyalsoldier proxy.txt, which is also used for cross-checking.",
+        "# NOTE: Sources are normalized, merged, deduplicated and compacted; Loyalsoldier is used for cross-checking; broad foreign coverage lives in NonCN.list.",
         "",
     ]
     body = []
@@ -219,7 +220,7 @@ def main() -> None:
         validate_text(TARGET, previous_text)
     fetched = {
         "bm7": parse_surge(fetch(SOURCES["bm7"])),
-        "rabbit": parse_surge(fetch(SOURCES["rabbit"])),
+        "rabbit": parse_surge(rabbit_spec_source.strip_relayed_sections(fetch(SOURCES["rabbit"]))),
         "conners": parse_surge(fetch(SOURCES["conners"])),
         "loyal": parse_surge(fetch(SOURCES["loyal"])),
         "yuu": parse_surge(fetch(SOURCES["yuu"])),

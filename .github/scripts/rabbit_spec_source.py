@@ -3,9 +3,17 @@
 Since 1dc9557 (2026-11-30) Rabbit-Spec assembles each file from sections
 headed "# ======= <origin> ========" (Matrix-io, manual rules, Loyalsoldier
 relays, ...). Rule sets merge the whole file; the union removes anything
-another source already supplies. Only where sources vote to corroborate one
-another (XianYu, Alibaba) are relayed sections stripped, so the same
-Loyalsoldier data never counts as two independent votes.
+another source already supplies. Relayed Loyalsoldier sections are stripped
+only where they would duplicate another rule set or another vote:
+- China and Proxy: the relays are Loyalsoldier direct.txt (~110k) and
+  proxy.txt (~27k). Their broad scope is already published as
+  CN-Additional.list (a DOMAIN-SET, which Surge matches efficiently at that
+  size) and NonCN.list (26,488 of the 27k rules are identical), so China and
+  Proxy stay focused instead of copying them into RULE-SETs.
+- XianYu and Alibaba: Rabbit-Spec China votes beside Loyalsoldier to
+  corroborate dependency hosts; one dataset must not count twice.
+ChinaCIDR keeps its Loyalsoldier cncidr section: CIDRs compact into the
+existing networks.
 """
 from __future__ import annotations
 

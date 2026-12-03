@@ -1,9 +1,9 @@
-# NOTE: Copy of Rule/AIGC.list with single-address IP rules removed (IP-CIDR /32, IP-CIDR6 /128): 443 rules removed, nothing else changed.
+# NOTE: Copy of Rule/AIGC.list with single-address IP rules removed (IP-CIDR /32, IP-CIDR6 /128): 573 rules removed, nothing else changed.
 # NAME: Multi-source-AIGC
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-12-01 03:17:16 UTC
-# RULE COUNT: 354
+# UPDATED: 2026-12-03 11:14:11 UTC
+# RULE COUNT: 357
 # SOURCE: https://ruleset.skk.moe/List/non_ip/ai.conf
 # SOURCE: https://ruleset.skk.moe/List/ip/ai.conf
 # SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/AIGC.list
@@ -29,8 +29,6 @@
 
 DOMAIN,accounts.spacex.ai
 DOMAIN,ai.developer.meta.com
-DOMAIN,ai.meta.com
-DOMAIN,aidemos.meta.com
 DOMAIN,antigravity-auto-updater-974169037036.us-central1.run.app
 DOMAIN,antigravity-pa.googleapis.com
 DOMAIN,antigravity.googleapis.com
@@ -53,7 +51,6 @@ DOMAIN,copilot-workspace.githubnext.com
 DOMAIN,copilotprodattachments.blob.core.windows.net
 DOMAIN,gateway.bingviz.microsoft.net
 DOMAIN,gateway.bingviz.microsoftapp.net
-DOMAIN,geminiweb-pa.clients.google.com
 DOMAIN,generativelanguage.mtls.googleapis.com
 DOMAIN,graph.facebook.com
 DOMAIN,idetoolkits-hostedfiles.amazonaws.com
@@ -77,9 +74,11 @@ DOMAIN-SUFFIX,ai.azure.com
 DOMAIN-SUFFIX,ai.cloudflare.com
 DOMAIN-SUFFIX,ai.com
 DOMAIN-SUFFIX,ai.google.dev
+DOMAIN-SUFFIX,ai.meta.com
 DOMAIN-SUFFIX,ai.studio
 DOMAIN-SUFFIX,aicode.googleapis.com
 DOMAIN-SUFFIX,aida.googleapis.com
+DOMAIN-SUFFIX,aidemos.meta.com
 DOMAIN-SUFFIX,aiplatform.eu.rep.googleapis.com
 DOMAIN-SUFFIX,aiplatform.googleapis.com
 DOMAIN-SUFFIX,aiplatform.mtls.googleapis.com
@@ -331,6 +330,7 @@ DOMAIN-SUFFIX,sillylittleguy.org
 DOMAIN-SUFFIX,smoot.apple.com
 DOMAIN-SUFFIX,sora.com
 DOMAIN-SUFFIX,sourcegraph.com
+DOMAIN-SUFFIX,spacexsi.com
 DOMAIN-SUFFIX,spicywriter.com
 DOMAIN-SUFFIX,stability.ai
 DOMAIN-SUFFIX,statsigapi.net
@@ -357,6 +357,7 @@ DOMAIN-SUFFIX,us-discoveryengine.googleapis.com
 DOMAIN-SUFFIX,us-discoveryengine.mtls.googleapis.com
 DOMAIN-SUFFIX,v0.app
 DOMAIN-SUFFIX,v0.dev
+DOMAIN-SUFFIX,vibes.ai
 DOMAIN-SUFFIX,windsurf.build
 DOMAIN-SUFFIX,windsurf.com
 DOMAIN-SUFFIX,x.ai
@@ -369,6 +370,7 @@ DOMAIN-KEYWORD,alkalimakersuite-pa.clients6.google.com
 DOMAIN-KEYWORD,anthropic
 DOMAIN-KEYWORD,claude
 DOMAIN-KEYWORD,datadoghq
+DOMAIN-KEYWORD,geminiweb-pa.clients
 DOMAIN-KEYWORD,labs.google
 DOMAIN-KEYWORD,notebooklm.google
 DOMAIN-KEYWORD,openai
@@ -378,6 +380,7 @@ URL-REGEX,https://www\.google\.com/.*continue=https://gemini\.google\.com.+
 IP-CIDR,134.138.50.120/31,no-resolve
 IP-CIDR,160.79.104.0/21,no-resolve
 IP-CIDR,9.205.248.20/31,no-resolve
+IP-CIDR,9.205.94.184/31,no-resolve
 IP-CIDR6,2607:6bc0::/32,no-resolve
 IP-ASN,20473,no-resolve
 IP-ASN,399358,no-resolve
