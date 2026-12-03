@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from source_health import record_source
 from magicrule_source import fetch_category
+import rabbit_spec_source
 
 import ipaddress
 import json
@@ -17,10 +18,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "Rule"
 SNAPSHOT = ROOT / ".github" / "rule-source-snapshot.json"
 BM7_BASE = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge"
-# Rabbit-Spec rebuilt its feeds from a single upstream in 1dc9557 (2026-11-30):
-# Apple 1957->29, Google 1147->25, Netflix 1620->40 rules, China 6431->110262.
-# Pin the last revision before that; see .github/SOURCE-REVIEW.md.
-RABBIT_BASE = "https://raw.githubusercontent.com/Rabbit-Spec/Surge/01939bcf3275acb310a4e14c1c5dede3bbbeea22/Rules"
+# Rabbit-Spec follows Master; relayed sections are skipped (rabbit_spec_source).
+RABBIT_BASE = rabbit_spec_source.MASTER
 LOYAL_BASE = "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset"
 CONNERS_BASE = "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra"
 YUU_BASE = "https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite"
@@ -82,10 +81,11 @@ VERIFIED_SUPPLEMENTS = {
 }
 
 MIN_SOURCE_RULES = {
-    ("rabbit", "Google.list"): 500,
-    ("rabbit", "TikTok.list"): 20,
+    # Master sizes since the 2026-11-30 rebuild: 25 / 10 / 76 / 21.
+    ("rabbit", "Google.list"): 15,
+    ("rabbit", "TikTok.list"): 5,
     ("rabbit", "Instagram.list"): 2,
-    ("rabbit", "Facebook.list"): 400,
+    ("rabbit", "Facebook.list"): 10,
     ("loyal", "google.txt"): 80,
     ("conners", "Apple/Music.list"): 5,
     ("conners", "Apple/TV.list"): 5,
@@ -522,7 +522,8 @@ def main() -> None:
 
         if mapping["rabbit"]:
             entry = mapping["rabbit"]
-            rules = parse_source_rules(fetch(f"{RABBIT_BASE}/{entry}"))
+            rules = parse_source_rules(rabbit_spec_source.strip_relayed_sections(
+                fetch(f"{RABBIT_BASE}/{entry}")))
             validate_source("rabbit", entry, rules)
             source_counts[f"rabbit/{entry}"] = len(rules)
             for rule in rules:

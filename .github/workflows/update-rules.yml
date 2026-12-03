@@ -82,6 +82,7 @@ jobs:
           python .github/scripts/test_supplemental_sources.py
           python .github/scripts/test_audit_classification.py
           python .github/scripts/test_build_no_single_ip.py
+          python .github/scripts/test_rabbit_spec_source.py
       - name: Validate generated rule files
         run: |
           python .github/scripts/validate_rule_files.py
@@ -191,6 +192,7 @@ jobs:
           python .github/scripts/test_supplemental_sources.py
           python .github/scripts/test_audit_classification.py
           python .github/scripts/test_build_no_single_ip.py
+          python .github/scripts/test_rabbit_spec_source.py
       - name: Validate committed rules before fetching
         run: python .github/scripts/validate_rule_files.py
       - name: Update all rule sources

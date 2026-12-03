@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from source_health import record_source
+import rabbit_spec_source
 from validate_rule_files import validate_text
 
 import ipaddress
@@ -19,8 +20,8 @@ SNAPSHOT = ROOT / ".github" / "proxy-source-snapshot.json"
 SNAPSHOT_VERSION = 2
 SOURCES = {
     "bm7": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Proxy/Proxy.list",
-    # Keep the reviewed 7,034-entry revision while the moving feed is under review.
-    "rabbit": "https://raw.githubusercontent.com/Rabbit-Spec/Surge/3898296592e55db06469b0f064d71640291f15f9/Rules/Proxy.list",
+    # Master minus its Loyalsoldier relay (that list is the "loyal" cross-check).
+    "rabbit": rabbit_spec_source.url("Proxy.list"),
     "conners": "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Proxy.list",
     "loyal": "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset/proxy.txt",
     "yuu": "https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/category-proxy-tunnels.list",
@@ -29,7 +30,7 @@ SOURCES = {
 VERIFIED_SUPPLEMENTS = {("DOMAIN-SUFFIX", "oaistatic.com"),
                         ("DOMAIN-SUFFIX", "oaiusercontent.com")}
 
-MINIMUMS = {"bm7": 100, "rabbit": 6_000, "conners": 400, "loyal": 10_000, "yuu": 10}
+MINIMUMS = {"bm7": 100, "rabbit": 10, "conners": 400, "loyal": 10_000, "yuu": 10}
 DOMAIN_TYPES = {"DOMAIN", "DOMAIN-SUFFIX"}
 RULE_TYPES = DOMAIN_TYPES | {
     "DOMAIN-KEYWORD", "DOMAIN-WILDCARD", "IP-CIDR", "IP-CIDR6", "IP-ASN",
@@ -218,7 +219,7 @@ def main() -> None:
         validate_text(TARGET, previous_text)
     fetched = {
         "bm7": parse_surge(fetch(SOURCES["bm7"])),
-        "rabbit": parse_surge(fetch(SOURCES["rabbit"])),
+        "rabbit": parse_surge(rabbit_spec_source.strip_relayed_sections(fetch(SOURCES["rabbit"]))),
         "conners": parse_surge(fetch(SOURCES["conners"])),
         "loyal": parse_surge(fetch(SOURCES["loyal"])),
         "yuu": parse_surge(fetch(SOURCES["yuu"])),

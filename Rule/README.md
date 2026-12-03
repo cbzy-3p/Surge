@@ -136,7 +136,7 @@ DOMAIN-SUFFIX,content-storage-download.googleapis.com,Proxy
 |---|---|---|
 | SukkaW | 每日更新 | 有同等分类时优先采用 |
 | Yuu518（基于 v2fly） | 每日更新 | 各分类交叉补充，NonCN 主来源 |
-| Rabbit-Spec | 2026-11-30 起改为单一来源生成，多数分类大幅缩水；China、Proxy 最新版基本就是 Loyalsoldier 的转发 | AIGC、ChinaCIDR、TelegramASN 继续跟最新版；GlobalMedia、ChinaMedia 在钉住版本之外再并入过滤后的最新版（只取域名规则，去掉共享基础设施）；其余分类钉在改版前的 01939bc |
+| Rabbit-Spec | 2026-11-30 起每份文件按「来源分节」拼装（Matrix-io、手动维护、Loyalsoldier 转发等），多数分类条数变少 | 所有分类都跟随 Master 最新版，不钉版本。标为 Loyalsoldier 的分节是对 Loyalsoldier 的原样转发，Loyalsoldier 已单独配置，按来源去重时跳过；其余分节照常合并 |
 | Loyalsoldier | 每日更新 | 补充与国内集合对照 |
 | ConnersHua | 正常维护 | 补充 |
 | blackmatrix7 GitHub | 2026-10-27 起停更，作者转向 MagicRule | 保留为冻结基线，不再视为主力（取并集，停更不会减少覆盖） |

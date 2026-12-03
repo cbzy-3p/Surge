@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from source_health import record_source
+import rabbit_spec_source
 import json
 import re
 import time
@@ -17,7 +18,7 @@ SOURCES = {
     "skk_apple": "https://raw.githubusercontent.com/SukkaW/Surge/master/Source/non_ip/apple_services.conf",
     "skk_private_relay": "https://raw.githubusercontent.com/SukkaW/Surge/master/Source/domainset/icloud_private_relay.conf",
     "bm7": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/iCloud/iCloud.list",
-    "rabbit": "https://raw.githubusercontent.com/Rabbit-Spec/Surge/01939bcf3275acb310a4e14c1c5dede3bbbeea22/Rules/Apple.list",  # pinned before the 1dc9557 rebuild
+    "rabbit": rabbit_spec_source.url("Apple.list"),
     "conners": "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra/Apple/Apple.list",
     "loyal": "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset/apple.txt",
     "yuu": "https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/apple.list",
@@ -163,7 +164,7 @@ def main() -> None:
         "skk_apple": parse_surge(fetch(SOURCES["skk_apple"])),
         "skk_private_relay": parse_private_relay(fetch(SOURCES["skk_private_relay"])),
         "bm7": parse_surge(fetch(SOURCES["bm7"]), dedicated=True),
-        "rabbit": parse_surge(fetch(SOURCES["rabbit"])),
+        "rabbit": parse_surge(rabbit_spec_source.strip_relayed_sections(fetch(SOURCES["rabbit"]))),
         "conners": parse_surge(fetch(SOURCES["conners"])),
         "loyal": parse_surge(fetch(SOURCES["loyal"])),
         "yuu": parse_surge(fetch(SOURCES["yuu"])),
