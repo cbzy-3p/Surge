@@ -21,8 +21,7 @@ RULE_DIR = ROOT / "Rule"
 SNAPSHOT = ROOT / ".github" / "media-source-snapshot.json"
 SNAPSHOT_VERSION = 1
 
-# Every Rabbit-Spec input follows Master. Sections relayed from an upstream
-# configured separately (Loyalsoldier) are skipped; see rabbit_spec_source.
+# Every Rabbit-Spec input follows Master (see rabbit_spec_source).
 RABBIT = RABBIT_MASTER = rabbit_spec_source.MASTER
 BM7 = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge"
 SKK = "https://ruleset.skk.moe/List"
@@ -86,8 +85,8 @@ CONFIGS = {
         ("yuu", f"{YUU}/geosite/category-media.list", "surge", 1_400),
     ],
     "China": [
-        # Master China is 13 manual rules plus a Loyalsoldier relay (skipped).
-        ("rabbit", f"{RABBIT}/China.list", "surge_or_domain_set", 5),
+        # Master China: manual rules plus Loyalsoldier direct (~110k).
+        ("rabbit", f"{RABBIT}/China.list", "surge_or_domain_set", 50_000),
         ("bm7", f"{BM7}/China/China_Domain.list", "domain", 3_500),
         ("yuu", f"{YUU}/geosite/geolocation-cn.list", "surge", 5_000),
     ],
@@ -320,13 +319,6 @@ def exclude_reviewed_networks(rules: set[tuple[str, str]]) -> set[tuple[str, str
 
 
 @record_source
-def read_source(url: str) -> str:
-    text = fetch(url)
-    if url.startswith(rabbit_spec_source.MASTER):
-        text = rabbit_spec_source.strip_relayed_sections(text)
-    return text
-
-
 def fetch(url: str) -> str:
     last_error: Exception | None = None
     for attempt in range(3):
@@ -698,7 +690,7 @@ def main() -> None:
         for name, sources in CONFIGS.items():
             for source_name, url, parser_name, _minimum in sources:
                 future = executor.submit(lambda source_url=url, parser=parser_name: PARSERS[parser](
-                    read_source(source_url)))
+                    fetch(source_url)))
                 jobs[future] = (name, source_name)
         for future in as_completed(jobs):
             fetched[jobs[future]] = future.result()

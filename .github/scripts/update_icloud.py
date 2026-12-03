@@ -164,7 +164,7 @@ def main() -> None:
         "skk_apple": parse_surge(fetch(SOURCES["skk_apple"])),
         "skk_private_relay": parse_private_relay(fetch(SOURCES["skk_private_relay"])),
         "bm7": parse_surge(fetch(SOURCES["bm7"]), dedicated=True),
-        "rabbit": parse_surge(rabbit_spec_source.strip_relayed_sections(fetch(SOURCES["rabbit"]))),
+        "rabbit": parse_surge(fetch(SOURCES["rabbit"])),
         "conners": parse_surge(fetch(SOURCES["conners"])),
         "loyal": parse_surge(fetch(SOURCES["loyal"])),
         "yuu": parse_surge(fetch(SOURCES["yuu"])),

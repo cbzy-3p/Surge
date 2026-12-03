@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "Rule"
 SNAPSHOT = ROOT / ".github" / "rule-source-snapshot.json"
 BM7_BASE = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge"
-# Rabbit-Spec follows Master; relayed sections are skipped (rabbit_spec_source).
+# Rabbit-Spec follows Master (see rabbit_spec_source).
 RABBIT_BASE = rabbit_spec_source.MASTER
 LOYAL_BASE = "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset"
 CONNERS_BASE = "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra"
@@ -81,11 +81,11 @@ VERIFIED_SUPPLEMENTS = {
 }
 
 MIN_SOURCE_RULES = {
-    # Master sizes since the 2026-11-30 rebuild: 25 / 10 / 76 / 21.
+    # Master since the 2026-11-30 rebuild; parsed host rules 25 / 10 / 76 / 5.
     ("rabbit", "Google.list"): 15,
     ("rabbit", "TikTok.list"): 5,
     ("rabbit", "Instagram.list"): 2,
-    ("rabbit", "Facebook.list"): 10,
+    ("rabbit", "Facebook.list"): 3,
     ("loyal", "google.txt"): 80,
     ("conners", "Apple/Music.list"): 5,
     ("conners", "Apple/TV.list"): 5,
@@ -522,8 +522,7 @@ def main() -> None:
 
         if mapping["rabbit"]:
             entry = mapping["rabbit"]
-            rules = parse_source_rules(rabbit_spec_source.strip_relayed_sections(
-                fetch(f"{RABBIT_BASE}/{entry}")))
+            rules = parse_source_rules(fetch(f"{RABBIT_BASE}/{entry}"))
             validate_source("rabbit", entry, rules)
             source_counts[f"rabbit/{entry}"] = len(rules)
             for rule in rules:

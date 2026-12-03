@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import update_xianyu as xianyu
+import rabbit_spec_source
 from update_douyin import fetch_text
 from update_media_rules import compact, covering_suffix
 from validate_rule_files import normalize_domain, strip_comment, validate_rule_line, validate_text
@@ -34,7 +35,7 @@ SOURCES = {
     "yuu_cloud": "https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/alibabacloud.list",
 }
 MINIMUMS = {"sukka": 500, "bm7": 1000, "bm7_extra": 50, "bm7_alipay": 10,
-            "bm7_xianyu": 10, "bm7_dingtalk": 8, "rabbit": 3500,
+            "bm7_xianyu": 10, "bm7_dingtalk": 8, "rabbit": 5,
             "loyal": 10000, "yuu": 100, "yuu_cloud": 5}
 DOMAIN_TYPES = {"DOMAIN", "DOMAIN-SUFFIX"}
 RULE_TYPES = DOMAIN_TYPES | {"IP-CIDR", "IP-CIDR6", "IP-ASN", "USER-AGENT", "PROCESS-NAME"}
@@ -194,6 +195,8 @@ def render(rules: set[tuple[str, str]]) -> str:
 def main() -> None:
     with ThreadPoolExecutor(max_workers=8) as pool:
         texts = dict(zip(SOURCES, pool.map(fetch_text, SOURCES.values())))
+    # Rabbit-Spec China relays Loyalsoldier, which is already its own source.
+    texts["rabbit"] = rabbit_spec_source.strip_relayed_sections(texts["rabbit"])
     sources = {name: parse_surge(name, text, general=name in {"sukka", "rabbit"})
                for name, text in texts.items() if name not in {"loyal", "sukka_scope", "sukka_ua", "conners"}}
     sources["rabbit"].update(

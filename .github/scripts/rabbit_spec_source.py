@@ -1,11 +1,11 @@
 """Rabbit-Spec feeds, always taken from the moving Master branch.
 
 Since 1dc9557 (2026-11-30) Rabbit-Spec assembles each file from sections
-headed "# ======= <origin> ========". Sections whose origin is an upstream this
-repository already configures on its own are relays of that upstream and are
-skipped, so one upstream is never merged twice under two names (and never
-counts twice when sources corroborate each other). The remaining sections
-(Matrix-io, manual rules, ...) are merged as Rabbit-Spec's own data.
+headed "# ======= <origin> ========" (Matrix-io, manual rules, Loyalsoldier
+relays, ...). Rule sets merge the whole file; the union removes anything
+another source already supplies. Only where sources vote to corroborate one
+another (XianYu, Alibaba) are relayed sections stripped, so the same
+Loyalsoldier data never counts as two independent votes.
 """
 from __future__ import annotations
 
@@ -13,8 +13,7 @@ import re
 
 
 MASTER = "https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules"
-# Configured directly where it fits a category (Google, NonCN, XianYu, Proxy
-# cross-check); its China and Proxy dumps are not merged through a relay.
+# Upstreams that also vote on their own wherever relayed sections are stripped.
 RELAYED_ORIGINS = ("Loyalsoldier",)
 SECTION_RE = re.compile(r"^#\s*=+\s*(.*?)\s*=+\s*$")
 

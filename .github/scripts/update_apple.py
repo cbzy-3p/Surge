@@ -204,7 +204,7 @@ def main() -> None:
         "skk": parse_surge(fetch(SOURCES["skk"])),
         "bm7": parse_surge(fetch(SOURCES["bm7"])),
         "bm7_icloud": parse_surge(fetch(SOURCES["bm7_icloud"])),
-        "rabbit": parse_surge(rabbit_spec_source.strip_relayed_sections(fetch(SOURCES["rabbit"]))),
+        "rabbit": parse_surge(fetch(SOURCES["rabbit"])),
         "conners": parse_surge(fetch(SOURCES["conners"])),
         "loyal": parse_surge(fetch(SOURCES["loyal"])),
         "yuu": parse_surge(fetch(SOURCES["yuu"])),
