@@ -81,7 +81,7 @@ DOMAIN-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/CN-Addition
 | WeChat | 1025 → 382 |
 | soulapp | 61 → 25 |
 
-（数字为生成时的快照，以文件头 `RULE COUNT` 为准。SafeW 几乎全是单 IP，不提供副本。）
+（数字为生成时的快照，以文件头 `RULE COUNT` 为准。SafeW 的规则全部是单 IP，删完为空，不提供副本。）
 
 把原链接中的 `Rule/` 换成 `Rule/NoSingleIP/` 即可：
 
