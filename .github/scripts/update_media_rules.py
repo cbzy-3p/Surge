@@ -77,6 +77,9 @@ CONFIGS = {
     ],
     "ChinaMedia": [
         ("rabbit", f"{RABBIT}/ChinaMedia.list", "surge", 350),
+        # Rebuilt Rabbit-Spec feed (relayed from Matrix-io): supplement only,
+        # filtered by RABBIT_LATEST_EXCLUDED; the pinned revision stays.
+        ("rabbit-latest", f"{RABBIT_MASTER}/ChinaMedia.list", "surge", 100),
         ("bm7", f"{BM7}/ChinaMedia/ChinaMedia.list", "surge", 400),
         ("yuu", f"{YUU}/geosite/category-media-cn.list", "surge", 350),
     ],
@@ -84,6 +87,7 @@ CONFIGS = {
         ("skk-non-ip", f"{SKK}/non_ip/stream.conf", "surge", 100),
         ("skk-ip", f"{SKK}/ip/stream.conf", "surge", 15),
         ("rabbit", f"{RABBIT}/GlobalMedia.list", "surge", 1_500),
+        ("rabbit-latest", f"{RABBIT_MASTER}/GlobalMedia.list", "surge", 250),
         ("bm7", f"{BM7}/GlobalMedia/GlobalMedia_All_No_Resolve.list", "surge", 2_000),
         ("yuu", f"{YUU}/geosite/category-media.list", "surge", 1_400),
     ],
@@ -179,6 +183,33 @@ def filter_aigc_aggregate(rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
         return False
 
     return {rule for rule in rules if not shared(rule)}
+
+
+# The rebuilt Rabbit-Spec media feeds only supplement the pinned revision.
+# Their IP rules have no verified owner (several are single shared CDN
+# addresses), so only host rules are taken, minus shared infrastructure,
+# dynamic-DNS zones and keywords broader than the existing suffix rules.
+RABBIT_LATEST_EXCLUDED = {
+    "GlobalMedia": {
+        ("DOMAIN-SUFFIX", "sentry.io"),  # error reporting SaaS used by everyone
+        ("DOMAIN-SUFFIX", "byteoversea.com"),  # ByteDance shared overseas infra
+        ("DOMAIN-SUFFIX", "ddo.jp"),  # public dynamic-DNS zone
+        ("DOMAIN-KEYWORD", "tiktok"),  # TikTok.list and suffix rules cover it
+    },
+    "ChinaMedia": {
+        ("DOMAIN-SUFFIX", "163yun.com"),  # NetEase cloud, shared by all its apps
+        ("DOMAIN-SUFFIX", "bytednsdoc.com"),  # ByteDance shared static CDN
+        ("DOMAIN-SUFFIX", "hz.netease.com"),  # NetEase-wide endpoints
+        ("DOMAIN-SUFFIX", "mam.netease.com"),
+    },
+}
+RABBIT_LATEST_IP_TYPES = {"IP-CIDR", "IP-CIDR6", "IP-ASN"}
+
+
+def filter_rabbit_latest(name: str, rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
+    excluded = RABBIT_LATEST_EXCLUDED.get(name, set())
+    return {rule for rule in rules
+            if rule[0] not in RABBIT_LATEST_IP_TYPES and rule not in excluded}
 
 
 # AIGC also absorbs the published Claude and OpenAI sets (rebuilt earlier in the
@@ -680,6 +711,8 @@ def main() -> None:
             rules = fetched[(name, source_name)]
             if (name, source_name) == ("GlobalMedia", "rabbit"):
                 rules = filter_reviewed_rules(rules)
+            if source_name == "rabbit-latest":
+                rules = filter_rabbit_latest(name, rules)
             if name == "AIGC" and source_name in {"rabbit", "dler"}:
                 rules = filter_aigc_aggregate(rules)
             if len(rules) < minimum:

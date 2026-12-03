@@ -72,9 +72,9 @@ DOMAIN-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/CN-Addition
 |---|---|
 | AIGC | 797 → 354 |
 | ChinaCIDR | 11459 → 11256 |
-| ChinaMedia | 854 → 780 |
+| ChinaMedia | 891 → 817 |
 | Facebook | 574 → 562 |
-| GlobalMedia | 3559 → 2741 |
+| GlobalMedia | 3579 → 2761 |
 | Netflix | 1160 → 1145 |
 | OpenAI | 41 → 39 |
 | Proxy | 7126 → 7106 |
@@ -136,11 +136,11 @@ DOMAIN-SUFFIX,content-storage-download.googleapis.com,Proxy
 |---|---|---|
 | SukkaW | 每日更新 | 有同等分类时优先采用 |
 | Yuu518（基于 v2fly） | 每日更新 | 各分类交叉补充，NonCN 主来源 |
-| Rabbit-Spec | 2026-11-30 起改为单一来源生成，多数分类大幅缩水 | AIGC、ChinaCIDR、TelegramASN 继续跟最新版；其余分类钉在改版前的 01939bc |
+| Rabbit-Spec | 2026-11-30 起改为单一来源生成，多数分类大幅缩水；China、Proxy 最新版基本就是 Loyalsoldier 的转发 | AIGC、ChinaCIDR、TelegramASN 继续跟最新版；GlobalMedia、ChinaMedia 在钉住版本之外再并入过滤后的最新版（只取域名规则，去掉共享基础设施）；其余分类钉在改版前的 01939bc |
 | Loyalsoldier | 每日更新 | 补充与国内集合对照 |
 | ConnersHua | 正常维护 | 补充 |
-| blackmatrix7 GitHub | 2026-10-27 起停更，作者转向 MagicRule | 保留为基线，不再视为主力 |
-| MagicRule | 规则清单改为网页验证后提供，并有限流 | 失败时自动退回 blackmatrix7 GitHub |
+| blackmatrix7 GitHub | 2026-10-27 起停更，作者转向 MagicRule | 保留为冻结基线，不再视为主力（取并集，停更不会减少覆盖） |
+| MagicRule | 规则清单改为网页验证后提供，并有限流，无法作为自动更新的主来源 | 仅 Kingsoft、GoogleVoice、OKX 在用，失败时自动退回 blackmatrix7 GitHub |
 
 合并方式是取并集，停更的上游不会删减已有覆盖，只是不再带来新增。每次更新的 Actions 摘要会列出声明更新日期超过 30 天的上游文件，用来尽早发现整库停更。
 

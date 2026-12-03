@@ -31,6 +31,29 @@ class MediaRuleTests(unittest.TestCase):
             self.assertIn(retained, global_media)
             self.assertIn(excluded, (root / "ChinaMedia.list").read_text())
 
+    def test_rabbit_latest_supplement_drops_ips_and_shared_hosts(self):
+        rules = {("DOMAIN-SUFFIX", "hanime.tv"), ("DOMAIN-SUFFIX", "sentry.io"),
+                 ("DOMAIN-SUFFIX", "disney.my.sentry.io"), ("DOMAIN-KEYWORD", "tiktok"),
+                 ("DOMAIN-KEYWORD", "qobuz"), ("IP-CIDR", "23.211.15.99/32"),
+                 ("IP-CIDR6", "2001:db8::/32")}
+        self.assertEqual(MEDIA.filter_rabbit_latest("GlobalMedia", rules), {
+            ("DOMAIN-SUFFIX", "hanime.tv"), ("DOMAIN-SUFFIX", "disney.my.sentry.io"),
+            ("DOMAIN-KEYWORD", "qobuz"),
+        })
+        china = {("DOMAIN-SUFFIX", "huya.com"), ("DOMAIN-SUFFIX", "163yun.com"),
+                 ("IP-CIDR", "59.111.21.14/31")}
+        self.assertEqual(MEDIA.filter_rabbit_latest("ChinaMedia", china),
+                         {("DOMAIN-SUFFIX", "huya.com")})
+
+    def test_media_sets_take_rabbit_latest_as_filtered_supplement(self):
+        for name in ("GlobalMedia", "ChinaMedia"):
+            with self.subTest(name=name):
+                sources = {source: url for source, url, _parser, _minimum in MEDIA.CONFIGS[name]}
+                self.assertIn("/01939bcf", sources["rabbit"])
+                self.assertTrue(sources["rabbit-latest"].startswith(MEDIA.RABBIT_MASTER))
+        for name in ("China",):
+            self.assertNotIn("rabbit-latest", {s for s, *_ in MEDIA.CONFIGS[name]})
+
     def test_reviewed_foreign_prefix_is_excluded_only_from_china_output(self):
         source = "IP-CIDR,14.167.176.0/20\nIP-CIDR,192.0.2.0/24\n"
         configs = {name: [("test", "https://example.com/rules", "surge", 1)]

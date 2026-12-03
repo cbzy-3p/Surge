@@ -2,11 +2,12 @@
 # NAME: Multi-source-GlobalMedia
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-12-01 06:56:38 UTC
-# RULE COUNT: 2741
+# UPDATED: 2026-12-03 10:28:43 UTC
+# RULE COUNT: 2761
 # SOURCE: https://ruleset.skk.moe/List/non_ip/stream.conf
 # SOURCE: https://ruleset.skk.moe/List/ip/stream.conf
 # SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/01939bcf3275acb310a4e14c1c5dede3bbbeea22/Rules/GlobalMedia.list
+# SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/GlobalMedia.list
 # SOURCE: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/GlobalMedia/GlobalMedia_All_No_Resolve.list
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/category-media.list
 # NOTE: Sources are normalized, merged, deduplicated and compacted without reducing coverage.
@@ -60,6 +61,7 @@ DOMAIN,news-edge.apple.com
 DOMAIN,news-events.apple.com
 DOMAIN,np-edge.itunes.apple.com
 DOMAIN,ocvideo.apple.com
+DOMAIN,p-bstarstatic.akamaized.net
 DOMAIN,p16-tiktokcdn-com.akamaized.net
 DOMAIN,play-edge.itunes.apple.com
 DOMAIN,prod-api.crackle.com
@@ -130,6 +132,10 @@ DOMAIN-SUFFIX,aiasahi.jp
 DOMAIN-SUFFIX,aiv-cdn.net
 DOMAIN-SUFFIX,aiv-delivery.net
 DOMAIN-SUFFIX,ajplus.net
+DOMAIN-SUFFIX,akabeesoft2.com
+DOMAIN-SUFFIX,akabeesoft3.com
+DOMAIN-SUFFIX,akatsukiworks.com
+DOMAIN-SUFFIX,alicesoft.com
 DOMAIN-SUFFIX,aljazeera.com
 DOMAIN-SUFFIX,aljazeera.net
 DOMAIN-SUFFIX,am730.com.hk
@@ -434,6 +440,9 @@ DOMAIN-SUFFIX,cool3c.com
 DOMAIN-SUFFIX,coolloud.org.tw
 DOMAIN-SUFFIX,corepublishingsolutions.com
 DOMAIN-SUFFIX,coronavirusnow.com
+DOMAIN-SUFFIX,cosmiccute.com
+DOMAIN-SUFFIX,cosplaytele.com
+DOMAIN-SUFFIX,cossora.stream
 DOMAIN-SUFFIX,couriermail.com.au
 DOMAIN-SUFFIX,cricketcountry.com
 DOMAIN-SUFFIX,cstatic.net
@@ -616,6 +625,7 @@ DOMAIN-SUFFIX,dmgmediaprivacy.co.uk
 DOMAIN-SUFFIX,dmm-extension.com
 DOMAIN-SUFFIX,dmm.co.jp
 DOMAIN-SUFFIX,dmm.com
+DOMAIN-SUFFIX,dmm.hk
 DOMAIN-SUFFIX,dmxleo.com
 DOMAIN-SUFFIX,dnai.in
 DOMAIN-SUFFIX,dnaindia.com
@@ -1038,6 +1048,8 @@ DOMAIN-SUFFIX,gwiki.net
 DOMAIN-SUFFIX,gwins.org
 DOMAIN-SUFFIX,hackday.com.au
 DOMAIN-SUFFIX,haiwaikan.com
+DOMAIN-SUFFIX,hanime.tv
+DOMAIN-SUFFIX,hanime1.me
 DOMAIN-SUFFIX,happyon.jp
 DOMAIN-SUFFIX,harperacademic.com
 DOMAIN-SUFFIX,harperapps.com
@@ -1082,9 +1094,11 @@ DOMAIN-SUFFIX,hbounify-prod.evergent.com
 DOMAIN-SUFFIX,hcpdts.com
 DOMAIN-SUFFIX,headlinejobs.hk
 DOMAIN-SUFFIX,heads4-ak-spotify-com.akamaized.net
+DOMAIN-SUFFIX,hembed.com
 DOMAIN-SUFFIX,hentaiverse.org
 DOMAIN-SUFFIX,heraldsun.com.au
 DOMAIN-SUFFIX,herringnetwork.com
+DOMAIN-SUFFIX,hibiki-site.com
 DOMAIN-SUFFIX,himalaya.com
 DOMAIN-SUFFIX,himalaya.exchange
 DOMAIN-SUFFIX,hinet.net
@@ -1361,6 +1375,7 @@ DOMAIN-SUFFIX,mings-fashion.com
 DOMAIN-SUFFIX,mings.hk
 DOMAIN-SUFFIX,mingshengbao.com
 DOMAIN-SUFFIX,mingwatch.com
+DOMAIN-SUFFIX,minori.ph
 DOMAIN-SUFFIX,mirailab.tech
 DOMAIN-SUFFIX,mirrormedia.com.tw
 DOMAIN-SUFFIX,mirrormedia.mg
@@ -1655,7 +1670,10 @@ DOMAIN-SUFFIX,pluto.tv
 DOMAIN-SUFFIX,pobeda.page
 DOMAIN-SUFFIX,polygon.com
 DOMAIN-SUFFIX,popo8.com
+DOMAIN-SUFFIX,porngub.com
+DOMAIN-SUFFIX,pornhub-deutsch.net
 DOMAIN-SUFFIX,pornhub.com
+DOMAIN-SUFFIX,pornhubapparel.com
 DOMAIN-SUFFIX,pornhubpremium.com
 DOMAIN-SUFFIX,post852.com
 DOMAIN-SUFFIX,potplayer.tv
@@ -2010,6 +2028,7 @@ DOMAIN-SUFFIX,techtudo.com
 DOMAIN-SUFFIX,techtudo.com.br
 DOMAIN-SUFFIX,teenchoice.com
 DOMAIN-SUFFIX,telemundo.com
+DOMAIN-SUFFIX,tenco.cc
 DOMAIN-SUFFIX,testonfox.com
 DOMAIN-SUFFIX,the-japan-news.com
 DOMAIN-SUFFIX,the-tls.co.uk
@@ -2279,6 +2298,7 @@ DOMAIN-SUFFIX,wenzhao.ca
 DOMAIN-SUFFIX,wetv.vip
 DOMAIN-SUFFIX,wetvinfo.com
 DOMAIN-SUFFIX,whatthefox.com
+DOMAIN-SUFFIX,wheel-soft.com
 DOMAIN-SUFFIX,whereilive.com.au
 DOMAIN-SUFFIX,whimn.com.au
 DOMAIN-SUFFIX,whosthehost.com
@@ -2548,6 +2568,7 @@ DOMAIN-KEYWORD,netflixdnstest
 DOMAIN-KEYWORD,nivod
 DOMAIN-KEYWORD,nowtv100
 DOMAIN-KEYWORD,olevod
+DOMAIN-KEYWORD,qobuz
 DOMAIN-KEYWORD,rthklive
 DOMAIN-KEYWORD,spotify
 DOMAIN-KEYWORD,spotify.com

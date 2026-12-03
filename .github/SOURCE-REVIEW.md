@@ -471,3 +471,31 @@ carries the same 12 networks with no-resolve.
 With these changes the full daily sequence (16 updaters, Telegram sync,
 supplemental comparison, classification audit, rule change review) passes
 against live sources; 343 fetches, none failed.
+
+## Rabbit-Spec Master as media supplement, 2026-12-03
+
+Compared the rebuilt Rabbit-Spec feeds with the other sources. Master China
+(110,268) shares 110,256 rules with Loyalsoldier direct.txt, and Master
+Proxy (27,310) shares 27,288 with Loyalsoldier proxy.txt, so taking Master
+there would only relay Loyalsoldier and grow China ~13x and Proxy ~4x. Both
+stay pinned to 01939bc / 3898296. blackmatrix7 GitHub stopped on 2026-10-27
+and MagicRule needs browser verification, so blackmatrix7 stays a frozen
+baseline in the union rather than being dropped (it still holds 2,052
+GlobalMedia rules no Rabbit-Spec Master feed has).
+
+GlobalMedia and ChinaMedia now also merge the Master feeds (390 and 150
+rules, relayed from Matrix-io) as `rabbit-latest`, beside the pinned
+revision. `RABBIT_LATEST_EXCLUDED` and the IP filter drop: every IP rule
+(no verified owner; one is a single Akamai address), sentry.io,
+byteoversea.com, the dynamic-DNS zone ddo.jp and the broad tiktok keyword
+from GlobalMedia; 163yun.com, bytednsdoc.com, hz.netease.com and
+mam.netease.com from ChinaMedia. Shared AWS endpoints and llnwd.net are
+already removed by the existing shared-infrastructure filter. Net result:
+GlobalMedia 3559 -> 3579 and ChinaMedia 854 -> 891 (Douyin, Kuaishou, Huya,
+Douyu, Ximalaya, Xigua and similar Chinese video and audio services).
+
+The same live replay stopped on the count guard: SukkaW china_ip_ipv6.conf
+went from 3444 to 1286 lines because it now aggregates adjacent prefixes
+(/30 and /31 entries appear). All 1286 prefixes lie inside the current
+ChinaCIDR IPv6 coverage, so the snapshot count ChinaCIDR/skk-ipv6 is reset
+to 1286. A full update_media_rules replay against live sources then passes.
