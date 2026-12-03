@@ -67,11 +67,11 @@ class SourcePolicyTest(unittest.TestCase):
         media = load("update_media_rules")
         alibaba = load("update_alibaba")
         urls = list(apple.SOURCES.values()) + list(icloud.SOURCES.values()) + list(proxy.SOURCES.values())
-        # AIGC reads V2Fly category-ai-!cn directly: Yuu518 (built from it)
-        # publishes an incomplete expansion.
-        # AIGC also reads dler-io's AI Suite, filtered by AIGC_SHARED_HOSTS.
+        # AIGC reads the V2Fly OpenAI, Anthropic and Google DeepMind lists
+        # directly: Yuu518 (built from them) publishes incomplete expansions.
+        # AIGC also reads dler-io's AI Suite, filtered to the three vendors.
         urls += [item[1] for name, config in media.CONFIGS.items() for item in config
-                 if (name, item[0]) not in {("AIGC", "v2fly"), ("AIGC", "dler")}]
+                 if not (name == "AIGC" and (item[0].startswith("v2fly-") or item[0] == "dler"))]
         urls += list(alibaba.SOURCES.values())
         invalid = [url for url in urls if not any(marker in url for marker in FIXED_HOST_MARKERS)]
         self.assertEqual(invalid, [])

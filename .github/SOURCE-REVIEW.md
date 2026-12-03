@@ -471,3 +471,33 @@ carries the same 12 networks with no-resolve.
 With these changes the full daily sequence (16 updaters, Telegram sync,
 supplemental comparison, classification audit, rule change review) passes
 against live sources; 343 fetches, none failed.
+
+## AIGC scoped to OpenAI, Gemini and Claude, 2026-12-03 (requested by the owner)
+
+The owner uses only ChatGPT/OpenAI, Google Gemini and Anthropic Claude, and
+asked for AIGC and its upstreams to cover just those three.
+
+- Vendor-dedicated sources are merged whole: Yuu518 openai, anthropic,
+  google-gemini, google-deepmind; V2Fly openai, anthropic, google-deepmind
+  (V2Fly google-gemini is an include of google-deepmind); ConnersHua
+  GenAI/Google.list; SukkaW ip/ai.conf (ChatGPT Voice ranges and AS399358).
+- Multi-vendor feeds (SukkaW non_ip, Rabbit-Spec master, ConnersHua AI,
+  dler-io AI Suite, Yuu518 category-ai-!cn) pass AIGC_SHARED_HOSTS and then
+  AIGC_VENDOR_RE; their IP rules are limited to Anthropic's allocations.
+  V2Fly category-ai-!cn and the Yuu518 Copilot, Perplexity, Cursor, xAI,
+  Groq, Poe, Hugging Face, JetBrains AI, Windsurf and ElevenLabs lists are
+  no longer read. Their reviewed supplements were removed.
+- Gemini scope includes Vertex AI (aiplatform), Gemini Code Assist
+  (businessaicode, cloudcode-pa, cloudaicompanion), Gemini Enterprise
+  (discoveryengine), AI Studio, and NotebookLM, Jules, Flow, Opal and
+  Antigravity, which V2Fly lists under google-deepmind with Gemini.
+- blackmatrix7 Gemini and BardAI were not added: colab and
+  developerprofiles keywords and the whole apis.google.com suffix.
+- GlobalMedia keeps excluding every AI service the multi-vendor feeds list,
+  so its output is unchanged (3559 rules).
+
+Result: AIGC 797 -> 683 rules (110 domain/keyword rules and 573 IP rules).
+Every rule of Claude.list and OpenAI.list, and every rule of the previous
+AIGC that matches the three vendors, is still matched; three Gemini
+clients6.google.com hosts were added. The change exceeds check_rule_changes
+limits, so the rule review baseline moves to the commit that publishes it.

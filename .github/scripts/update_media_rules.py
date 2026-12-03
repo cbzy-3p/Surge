@@ -35,32 +35,26 @@ V2FLY = "https://raw.githubusercontent.com/v2fly/domain-list-community/master/da
 
 CONFIGS = {
     "AIGC": [
-        ("skk-non-ip", f"{SKK}/non_ip/ai.conf", "surge", 20),
-        ("skk-ip", f"{SKK}/ip/ai.conf", "surge", 5),
-        # Moving Rabbit-Spec feed; shared infrastructure it aggregates is
-        # removed by AIGC_SHARED_HOSTS before merging.
-        ("rabbit", f"{RABBIT_MASTER}/AIGC.list", "surge", 300),
-        ("conners", f"{CONNERS}/AI.list", "surge", 20),
-        # DlerCloud's AI Suite: Vertex AI, Gemini Enterprise, Opal, Grok
-        # content and coding-agent endpoints. It also routes Google, Microsoft
-        # and JetBrains sign-in on the AI egress; AIGC_SHARED_HOSTS drops those.
-        ("dler", f"{DLER}/AI%20Suite.list", "surge", 120),
-        ("yuu", f"{YUU}/geosite/category-ai-!cn.list", "surge", 50),
-        # The V2Fly source of that category, with every include resolved.
-        # Yuu518's Surge build leaves most included vendor lists out (86 vs
-        # ~220 rules); MetaCubeX and DustinWin publish the full expansion.
-        ("v2fly", f"{V2FLY}/category-ai-!cn", "v2fly", 150),
-        # Yuu518's flattened category-ai-!cn misses entries that its per-vendor
-        # geosite lists carry (e.g. crixet.com, poecdn.net, Copilot
-        # telemetry), so merge the vendor lists directly. Mainland-only lists
-        # (trae, deepseek, category-ai-cn) stay out of this proxy set.
+        # Scoped to the three services in use: OpenAI (ChatGPT, Sora, API),
+        # Google Gemini (with AI Studio, NotebookLM and the other DeepMind
+        # products that share its endpoints) and Anthropic Claude.
+        # Vendor-dedicated lists are merged whole.
         *[(f"yuu-{vendor}", f"{YUU}/geosite/{vendor}.list", "surge", minimum) for vendor, minimum in (
-            ("openai", 15), ("anthropic", 10), ("google-gemini", 30),
-            ("google-deepmind", 30), ("github-copilot", 4), ("perplexity", 3),
-            ("cursor", 3), ("xai", 3), ("groq", 1), ("poe", 1),
-            ("huggingface", 2), ("jetbrains-ai", 2), ("windsurf", 2),
-            ("elevenlabs", 2),
+            ("openai", 15), ("anthropic", 10), ("google-gemini", 30), ("google-deepmind", 30),
         )],
+        *[(f"v2fly-{vendor}", f"{V2FLY}/{vendor}", "v2fly", minimum) for vendor, minimum in (
+            ("openai", 15), ("anthropic", 10), ("google-deepmind", 30),
+        )],
+        ("conners-google", f"{CONNERS}/GenAI/Google.list", "surge", 10),
+        # ChatGPT Voice ranges published by OpenAI plus Anthropic's AS399358.
+        ("skk-ip", f"{SKK}/ip/ai.conf", "surge", 5),
+        # Multi-vendor feeds contribute only rules that match the three
+        # vendors (AIGC_VENDOR_RE); everything else in them is dropped.
+        ("skk-non-ip", f"{SKK}/non_ip/ai.conf", "surge", 10),
+        ("rabbit", f"{RABBIT_MASTER}/AIGC.list", "surge", 40),
+        ("conners", f"{CONNERS}/AI.list", "surge", 10),
+        ("dler", f"{DLER}/AI%20Suite.list", "surge", 20),
+        ("yuu", f"{YUU}/geosite/category-ai-!cn.list", "surge", 20),
     ],
     "YouTube": [
         ("rabbit", f"{RABBIT}/YouTube.list", "surge", 150),
@@ -181,6 +175,38 @@ def filter_aigc_aggregate(rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
     return {rule for rule in rules if not shared(rule)}
 
 
+# Hosts, keywords and wildcards from multi-vendor feeds stay in AIGC only when
+# they belong to OpenAI, Google Gemini (and the DeepMind products on the same
+# endpoints) or Anthropic.
+AIGC_VENDOR_RE = re.compile(
+    r"openai|chatgpt|oaistatic|oaiusercontent|oaistatsig|(?:^|\.)sora\.com$"
+    r"|anthropic|claude"
+    r"|gemini|bard\.google|deepmind|generativelanguage|generativeai\.google"
+    r"|aistudio|(?:^|\.)ai\.studio$|ai\.google\.dev|makersuite|alkali\w*-pa"
+    r"|notebooklm|geller-pa|proactivebackend-pa|robinfrontend-pa|cloudaicompanion"
+    r"|cloudcode-pa|appsgenaiserver-pa|aisandbox-pa|antigravity"
+    # Gemini on Vertex AI, Gemini Code Assist, Gemini Enterprise, Jules, Opal
+    r"|(?:^|\.)aiplatform\.|(?:^|\.)businessaicode\.|discoveryengine\.|jules\.google"
+    r"|(?:^|\.)opal\.(?:goog|google|withgoogle\.com)$"
+)
+AIGC_VENDOR_IP_RULES = {
+    ("IP-ASN", "399358"),  # Anthropic
+    ("IP-CIDR", "160.79.104.0/21"),  # Anthropic
+    ("IP-CIDR6", "2607:6bc0::/32"),  # Anthropic
+}
+AIGC_VENDOR_SOURCES_FILTERED = {"skk-non-ip", "rabbit", "conners", "dler", "yuu"}
+
+
+def filter_aigc_vendors(rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
+    def keep(rule: tuple[str, str]) -> bool:
+        kind, value = rule
+        if kind in AIGC_IP_TYPES:
+            return rule in AIGC_VENDOR_IP_RULES
+        return AIGC_VENDOR_RE.search(value) is not None
+
+    return {rule for rule in filter_aigc_aggregate(rules) if keep(rule)}
+
+
 # AIGC also absorbs the published Claude and OpenAI sets (rebuilt earlier in the
 # same run by update_rules.py), so one AIGC rule set never covers less than the
 # three subscriptions did together.
@@ -251,17 +277,6 @@ REVIEWED_SUPPLEMENTS = {
         ("DOMAIN-SUFFIX", "opal.google.com"),
         ("DOMAIN-SUFFIX", "robinfrontend-pa.googleapis.com"),
         ("DOMAIN-SUFFIX", "stitch.withgoogle.com"),
-        # Rabbit-Spec AIGC and Yuu518 geosite/github-copilot.list
-        ("DOMAIN", "copilot-workspace.githubnext.com"),
-        ("DOMAIN", "copilotprodattachments.blob.core.windows.net"),
-        ("DOMAIN", "production-copilot-host-westus.webpubsub.azure.com"),
-        # Rabbit-Spec AIGC and Yuu518 geosite/perplexity.list
-        ("DOMAIN", "ppl-ai-file-upload.s3.amazonaws.com"),
-        ("DOMAIN-SUFFIX", "perplexity.com"),
-        # Rabbit-Spec AIGC and Yuu518 geosite/cursor.list
-        ("DOMAIN-SUFFIX", "cursorvm.com"),
-        # Rabbit-Spec AIGC and Yuu518 geosite/xai.list
-        ("DOMAIN-SUFFIX", "grokbot.com"),
         # Rabbit-Spec AIGC and Yuu518 geosite/openai.list
         ("DOMAIN", "openaiassets.blob.core.windows.net"),
         ("DOMAIN-SUFFIX", "oaistatsig.com"),
@@ -584,11 +599,12 @@ def drop_keyword_covered(rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
 
 
 def exclude_ai_services(media: set[tuple[str, str]], ai: set[tuple[str, str]]) -> set[tuple[str, str]]:
-    """Drop media rules the dedicated AIGC set already covers.
+    """Drop media rules that belong to AI services.
 
-    Upstream media collections bundle OpenAI, Claude, Gemini and their
-    dependencies. Keeping them in GlobalMedia sends AI traffic to the media
-    policy whenever GlobalMedia sits above AIGC, so AIGC owns them.
+    Upstream media collections bundle OpenAI, Claude, Gemini, Copilot and
+    other AI services with their dependencies. Keeping them in GlobalMedia
+    sends AI traffic to the media policy whenever GlobalMedia sits above AIGC;
+    AIGC owns the three vendors it covers and the rest fall to other rules.
     """
     suffixes = {value for kind, value in ai if kind == "DOMAIN-SUFFIX"}
     keywords = {value for kind, value in ai if kind == "DOMAIN-KEYWORD"}
@@ -673,6 +689,9 @@ def main() -> None:
                 jobs[future] = (name, source_name)
         for future in as_completed(jobs):
             fetched[jobs[future]] = future.result()
+    # Every AI service the multi-vendor feeds list, before vendor scoping:
+    # GlobalMedia still leaves these to the AI or proxy rules.
+    ai_services: set[tuple[str, str]] = set()
     for name, sources in CONFIGS.items():
         combined: set[tuple[str, str]] = set()
         urls: list[str] = []
@@ -680,8 +699,9 @@ def main() -> None:
             rules = fetched[(name, source_name)]
             if (name, source_name) == ("GlobalMedia", "rabbit"):
                 rules = filter_reviewed_rules(rules)
-            if name == "AIGC" and source_name in {"rabbit", "dler"}:
-                rules = filter_aigc_aggregate(rules)
+            if name == "AIGC" and source_name in AIGC_VENDOR_SOURCES_FILTERED:
+                ai_services.update(filter_aigc_aggregate(rules))
+                rules = filter_aigc_vendors(rules)
             if len(rules) < minimum:
                 raise RuntimeError(f"{name}/{source_name} source unexpectedly small: {len(rules)} < {minimum}")
             snapshot[f"{name}/{source_name}"] = len(rules)
@@ -709,7 +729,8 @@ def main() -> None:
         outputs[name] = output, urls
     if "AIGC" in outputs and "GlobalMedia" in outputs:
         media, media_urls = outputs["GlobalMedia"]
-        outputs["GlobalMedia"] = exclude_ai_services(media, outputs["AIGC"][0]), media_urls
+        ai_services.update(outputs["AIGC"][0])
+        outputs["GlobalMedia"] = exclude_ai_services(media, ai_services), media_urls
     for name, (output, _urls) in outputs.items():
         snapshot[f"{name}/output"] = len(output)
     validate_snapshot(load_snapshot(), snapshot)
