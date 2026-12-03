@@ -188,6 +188,34 @@ class MediaRuleTests(unittest.TestCase):
         }
         self.assertEqual(MEDIA.filter_aigc_aggregate(kept | dropped), kept)
 
+    def test_aigc_multi_vendor_feeds_keep_only_openai_gemini_and_claude(self):
+        kept = {
+            ("DOMAIN-SUFFIX", "chatgpt.com"),
+            ("DOMAIN-SUFFIX", "oaiusercontent.com"),
+            ("DOMAIN-SUFFIX", "sora.com"),
+            ("DOMAIN-KEYWORD", "openai"),
+            ("DOMAIN-SUFFIX", "claude.ai"),
+            ("DOMAIN-SUFFIX", "anthropic.com"),
+            ("DOMAIN-SUFFIX", "gemini.google.com"),
+            ("DOMAIN", "generativelanguage.googleapis.com"),
+            ("DOMAIN-SUFFIX", "aiplatform.googleapis.com"),
+            ("DOMAIN-SUFFIX", "opal.withgoogle.com"),
+            ("IP-ASN", "399358"),
+        }
+        dropped = {
+            ("DOMAIN-SUFFIX", "perplexity.ai"),
+            ("DOMAIN-SUFFIX", "grok.com"),
+            ("DOMAIN-SUFFIX", "copilot.microsoft.com"),
+            ("DOMAIN-SUFFIX", "cursor.com"),
+            ("DOMAIN-SUFFIX", "poe.com"),
+            ("DOMAIN-SUFFIX", "notsora.com"),
+            ("DOMAIN-SUFFIX", "apis.google.com"),
+            ("DOMAIN", "storage.googleapis.com"),
+            ("IP-ASN", "20473"),
+            ("IP-CIDR", "129.146.3.78/32"),
+        }
+        self.assertEqual(MEDIA.filter_aigc_vendors(kept | dropped), kept)
+
     def test_keyword_covered_rules_are_dropped(self):
         rules = {
             ("DOMAIN-KEYWORD", "openai"), ("DOMAIN-KEYWORD", "openaicom"),

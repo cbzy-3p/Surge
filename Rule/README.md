@@ -30,21 +30,21 @@ RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/XianYu.list,D
 
 两份规则都额外收录 iCloud 借用的 Google Cloud 存储传输端点 `content-storage-upload.googleapis.com` 与 `content-storage-download.googleapis.com`（如 `gcs-us-00003.content-storage-upload.googleapis.com`），iCloud 照片、iCloud 云盘、备份及 iMessage 附件的上传下载会走这些主机，证书由 Apple 签发。上游来源尚未收录，作为已复核补充项随每日更新保留。`Google.list` 与 `NonCN.list` 含 `DOMAIN-SUFFIX,googleapis.com`，需把 iCloud/Apple 规则放在它们之前，否则这部分流量会被 Google 或代理策略先匹配。
 
-`GlobalMedia.list` 生成时会去掉 `AIGC.list` 已覆盖的条目（OpenAI、Claude、Gemini、Copilot 等及其依赖域名），上游媒体集合混入的 AI 服务不再随 GlobalMedia 走流媒体策略，两份规则的先后顺序不再影响 AI 分流。同时去掉 blackmatrix7 媒体集合里整片的公共云与 CDN 后缀（`amazonaws.com`、`cloudfront.net`、`akamaized.net`、`firebaseio.com`、`llnwd.net`、`bootstrapcdn.com`）以及整个 AWS 区域或服务级端点（如 `us-west-2.amazonaws.com`），否则所有托管在这些平台上的网站和 App 都会被当成流媒体；各流媒体自己的具体主机（如 `abematv.akamaized.net`、具体的 CloudFront 分发）保留。
+`GlobalMedia.list` 生成时会去掉 AI 服务条目（`AIGC.list` 的全部规则，加上多厂商 AI 集合里 Copilot、Cursor、Perplexity 等其他服务及其依赖域名），上游媒体集合混入的 AI 服务不再随 GlobalMedia 走流媒体策略，两份规则的先后顺序不再影响 AI 分流。同时去掉 blackmatrix7 媒体集合里整片的公共云与 CDN 后缀（`amazonaws.com`、`cloudfront.net`、`akamaized.net`、`firebaseio.com`、`llnwd.net`、`bootstrapcdn.com`）以及整个 AWS 区域或服务级端点（如 `us-west-2.amazonaws.com`），否则所有托管在这些平台上的网站和 App 都会被当成流媒体；各流媒体自己的具体主机（如 `abematv.akamaized.net`、具体的 CloudFront 分发）保留。
 
 `WeChat.list` 把上游写成 `DOMAIN-KEYWORD,101.91.5` 这类 IP 前缀关键词转换为对应的 `/24` `IP-CIDR`，避免子串误匹配（如 101.91.50-59 段）并减少关键词扫描。`soulapp.list` 不再使用宽泛的 `soul` 关键词，改为 `soulapp` 关键词加明确域名，避免误匹配 `mahjongsoul.com`、`soul-plus.net` 等无关域名。
 
-`AIGC.list` 是 AI 服务总集，已完整包含 `Claude.list` 与 `OpenAI.list`：每次生成都会把同一轮刚更新的这两份规则并入。上游如下：
+`AIGC.list` 只覆盖三家：OpenAI（ChatGPT、Sora、API）、Google Gemini（含 AI Studio、Gemini API 与 Vertex AI、Gemini Code Assist、Gemini Enterprise，以及与 Gemini 共用端点的 NotebookLM、Jules、Flow、Opal、Antigravity 等 DeepMind 产品）和 Anthropic Claude。它已完整包含 `Claude.list` 与 `OpenAI.list`：每次生成都会把同一轮刚更新的这两份规则并入。上游如下：
 
-- SukkaW `ai.conf`（域名与 IP）、ConnersHua `AI.list`。
-- Yuu518 `category-ai-!cn` 及各厂商分类（openai、anthropic、google-gemini、google-deepmind、github-copilot、perplexity、cursor、xai、groq、poe、huggingface、jetbrains-ai、windsurf、elevenlabs）。
-- V2Fly `category-ai-!cn` 原始数据，递归展开全部 include。Yuu518 的 Surge 产物由它生成，但只展开了 86 条，完整展开约 220 条（与 MetaCubeX、DustinWin 的产物一致），漏掉的包括 Midjourney、Cerebras、Devin、Ollama、LM Studio、Manus、Kiro、Coze 国际版、copilot.com 等。带 `@cn` 标记的条目不收。
-- dler-io `AI Suite.list`：补充 Vertex AI（`aiplatform`）、Gemini Enterprise（`discoveryengine`、`businessaicode`）、Opal、`grokusercontent.com`、Dify（`udify.app`）、Augment、Trae 美国区和 Cursor 安装包等端点。它为了让登录走同一出口而放进去的 Google 字体/地图/Play、微软和 JetBrains 账户登录、WorkOS、SendGrid 不收。
-- Rabbit-Spec `AIGC.list` 最新版（不再钉旧版本）。它聚合了 Replicate、Suno、Character.AI、Stability、Runway、Civitai、v0、Lovable、Replit、MCP 等服务，同时混有共享基础设施；`update_media_rules.py` 里的 `AIGC_SHARED_HOSTS` 会排除 AWS 账户与遥测、MSN 和微软遥测、`storage.googleapis.com`、Cloudflare API、iCloud 专用代理、字节跳动共享端点等。Rabbit 与 dler-io 的 IP 规则只保留已核对的几条（Anthropic 的 AS399358、160.79.104.0/21、2607:6bc0::/32 和旧版已审的 4 条）；DigitalOcean 整个 AS14061，以及归属未核实的 AS401518、199.47.142.0/23、2604:f20::/32 不收。
+- 厂商专项整份合并：Yuu518 openai、anthropic、google-gemini、google-deepmind；V2Fly openai、anthropic、google-deepmind 原始数据（递归展开 include，`@cn` 条目不收）；ConnersHua `GenAI/Google.list`。
+- SukkaW `ip/ai.conf`：OpenAI 公布的 ChatGPT Voice 网段和 Anthropic 的 AS399358。
+- 多厂商集合只取属于这三家的条目：SukkaW `non_ip/ai.conf`、Rabbit-Spec `AIGC.list` 最新版、ConnersHua `AI.list`、dler-io `AI Suite.list`、Yuu518 `category-ai-!cn`。`update_media_rules.py` 的 `AIGC_VENDOR_RE` 按域名判断归属（openai、chatgpt、oaistatic、sora.com、anthropic、claude、gemini、deepmind、generativelanguage、aistudio、aiplatform、discoveryengine 等），其余厂商（Copilot、Perplexity、Grok、Cursor、Midjourney 等）一律不收；这些集合的 IP 规则只保留 Anthropic 的 AS399358、160.79.104.0/21、2607:6bc0::/32。`AIGC_SHARED_HOSTS` 继续排除 Google 字体、地图、`storage.googleapis.com` 等共享基础设施。
+
+其他 AI 服务不再由 `AIGC.list` 分流，会落到后面的 `Proxy.list` 或 `FINAL`。
 
 生成时先做父子域压缩和 CIDR 合并，再去掉已被关键词覆盖的规则：`DOMAIN-KEYWORD,openai` 已匹配所有含 openai 的主机，`openaiapi`、`openaicom` 关键词和 `openai.com`、`claude.ai`、`anthropic.com` 这类域名规则都不再单独列出，匹配范围不变。
 
-另外核对过、没有接入的上游：szkane `AiDomain.list` 混入 google、youtube、gmail、bing 等宽泛关键词和后缀；ACL4SSR、Repcz、Coldvvater、blackmatrix7 OpenAI/Gemini/Bard、ConnersHua GenAI 的内容已全部被覆盖；blackmatrix7 Copilot 多出的只有 MSN、Bing 和微软遥测。Yuu518 的 `DOMAIN-REGEX` 规则 Surge 规则集不支持，简单的主机正则转换为等价或更宽的 `DOMAIN-WILDCARD`，无法安全转换的丢弃。国内 AI 分类（`category-ai-cn`、deepseek、trae 国内域名）不并入，避免国内服务被代理。所有 AI 走同一策略时只订阅 `AIGC.list` 即可，不必再同时引用 Claude 与 OpenAI。
+另外核对过、没有接入的上游：szkane `AiDomain.list` 混入 google、youtube、gmail、bing 等宽泛关键词和后缀；blackmatrix7 Gemini/BardAI 带 `colab`、`developerprofiles` 关键词和整个 `apis.google.com`，范围过宽；ACL4SSR、Repcz、Coldvvater、blackmatrix7 OpenAI、ConnersHua GenAI OpenAI/Anthropic 的内容已全部被覆盖。Yuu518 的 `DOMAIN-REGEX` 规则 Surge 规则集不支持，简单的主机正则转换为等价或更宽的 `DOMAIN-WILDCARD`，无法安全转换的丢弃。国内 AI 分类（`category-ai-cn`、deepseek、trae 国内域名）不并入，避免国内服务被代理。这三家走同一策略时只订阅 `AIGC.list` 即可，不必再同时引用 Claude 与 OpenAI。
 
 `Claude.list` 与 `OpenAI.list` 继续每日更新，供需要给它们单独指定策略的配置使用，此时放在 `AIGC.list` 和 `Proxy.list` 前面。Claude 每日从 blackmatrix7、ConnersHua 和 Yuu518 的 Anthropic 分类合并：已核对的 Claude 域名和精确服务端点固定保留，上游新增的、域名标签含 claude 或 anthropic 的条目（如 `claude-code.mintlify.app`）自动并入；sentry.io、intercom.io 等共享 SaaS 依赖和宽泛关键词不进入 Claude 专项，由 AIGC 覆盖。blackmatrix7 GitHub 的 Anthropic 分类较薄，因此以它加上一份已发布规则作为基线。适用于 Surge iOS。
 
@@ -97,7 +97,7 @@ RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/AppleDownload
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/iCloud.list,DIRECT,extended-matching,no-resolve
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/AppleIntelligence.list,AI,extended-matching,no-resolve
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/Apple.list,DIRECT,extended-matching,no-resolve
-# 2. AI：AIGC 已包含 Claude 与 OpenAI；只有要给它们单独策略时才在 AIGC 前加 Claude.list / OpenAI.list
+# 2. AI：AIGC 只含 OpenAI、Gemini、Claude，已包含 Claude.list 与 OpenAI.list；只有要给它们单独策略时才在 AIGC 前加 Claude.list / OpenAI.list
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/AIGC.list,AI,extended-matching,no-resolve
 # 3. 流媒体与海外服务：TikTok 先于 China，避免国际版 CDN 被国内规则直连
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/YouTube.list,Media,extended-matching,no-resolve

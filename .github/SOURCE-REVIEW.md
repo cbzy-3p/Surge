@@ -567,3 +567,52 @@ DOMAIN-KEYWORD,sleep.pokemon and DOMAIN-WILDCARD,*-mihayo.akamaized.net cannot
 be expressed in a DOMAIN-SET and are listed as left out in the copy header.
 The validator now treats files under Rule/DomainSet as DOMAIN-SET and accepts
 ".tld" suffix entries, matching DOMAIN-SUFFIX,tld in RULE-SETs.
+
+## AIGC scoped to OpenAI, Gemini and Claude, 2026-12-03 (requested by the owner)
+
+The owner uses only ChatGPT/OpenAI, Google Gemini and Anthropic Claude, and
+asked for AIGC and its upstreams to cover just those three.
+
+- Vendor-dedicated sources are merged whole: Yuu518 openai, anthropic,
+  google-gemini, google-deepmind; V2Fly openai, anthropic, google-deepmind
+  (V2Fly google-gemini is an include of google-deepmind); ConnersHua
+  GenAI/Google.list; SukkaW ip/ai.conf (ChatGPT Voice ranges and AS399358).
+- Multi-vendor feeds (SukkaW non_ip, Rabbit-Spec master, ConnersHua AI,
+  dler-io AI Suite, Yuu518 category-ai-!cn) pass AIGC_SHARED_HOSTS and then
+  AIGC_VENDOR_RE; their IP rules are limited to Anthropic's allocations.
+  V2Fly category-ai-!cn and the Yuu518 Copilot, Perplexity, Cursor, xAI,
+  Groq, Poe, Hugging Face, JetBrains AI, Windsurf and ElevenLabs lists are
+  no longer read. Their reviewed supplements were removed.
+- Gemini scope includes Vertex AI (aiplatform), Gemini Code Assist
+  (businessaicode, cloudcode-pa, cloudaicompanion), Gemini Enterprise
+  (discoveryengine), AI Studio, and NotebookLM, Jules, Flow, Opal and
+  Antigravity, which V2Fly lists under google-deepmind with Gemini.
+- blackmatrix7 Gemini and BardAI were not added: colab and
+  developerprofiles keywords and the whole apis.google.com suffix.
+- GlobalMedia keeps excluding every AI service the multi-vendor feeds list,
+  so its output is unchanged (3559 rules).
+
+Result: AIGC 931 -> 953 rules (103 domain/keyword rules and 850 IP rules;
+SukkaW's ChatGPT Voice ranges grew from 575 to 844 upstream). Every rule of
+Claude.list and OpenAI.list, and every domain and IP range of the previous
+AIGC that belongs to the three vendors, is still matched. Of the old
+Rabbit-Spec IP allowlist only 129.146.3.78/32 (no recorded vendor) is gone.
+The change exceeds check_rule_changes
+limits, so the rule review baseline moves to the commit that publishes it.
+
+## Rabbit-Spec ChinaCIDR rebuild, 2026-12-08
+
+The scheduled updates of 2026-12-05, 12-06 and 12-08 failed with
+"ChinaCIDR/rabbit source unexpectedly small: 5426 < 9000". Rabbit-Spec Master
+ChinaCIDR.list was rebuilt as a manual section (the same 24 /32 hosts as
+before) plus a Loyalsoldier cncidr relay: 4156 IPv4 and 1269 IPv6 networks,
+down from 9759 rules; its IPv6 address coverage fell from 4493674631 to
+1678782334 (snapshot units).
+
+Regenerated ChinaCIDR with the new feed: IPv4 7556 -> 7543 networks
+(99.998% of the address space), IPv6 3904 -> 3896 (99.988%). The 13 IPv4
+and 7 IPv6 networks no longer fully covered came only from the previous
+Rabbit-Spec build and are mostly not mainland allocations (Zoho
+136.143.x, RIPE 2001:678::/29 and 2a0x blocks). The Rabbit-Spec minimum
+moves from 9000 to 4000 and its snapshot counts are refreshed (approved by
+the owner); SukkaW, blackmatrix7 and Yuu518 keep their minimums.
