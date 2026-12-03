@@ -81,8 +81,11 @@ jobs:
           python .github/scripts/test_skk_watermark.py
           python .github/scripts/test_supplemental_sources.py
           python .github/scripts/test_audit_classification.py
+          python .github/scripts/test_build_no_single_ip.py
       - name: Validate generated rule files
-        run: python .github/scripts/validate_rule_files.py
+        run: |
+          python .github/scripts/validate_rule_files.py
+          python .github/scripts/build_no_single_ip.py --check
       - name: Review committed rule changes
         run: python .github/scripts/check_rule_changes.py
       - name: Rebuild baseline multi-source rules
@@ -187,6 +190,7 @@ jobs:
           python .github/scripts/test_skk_watermark.py
           python .github/scripts/test_supplemental_sources.py
           python .github/scripts/test_audit_classification.py
+          python .github/scripts/test_build_no_single_ip.py
       - name: Validate committed rules before fetching
         run: python .github/scripts/validate_rule_files.py
       - name: Update all rule sources
@@ -311,6 +315,8 @@ jobs:
           for url, name in pairs:
               write_event(url, "success", (Path("Rule/Telegram") / name).read_text())
           PYTHON
+      - name: Build copies without single-IP rules
+        run: python .github/scripts/build_no_single_ip.py
       - name: Compare related supplemental sources
         run: python .github/scripts/check_supplemental_sources.py
       - name: Review generated classifications

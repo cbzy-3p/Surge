@@ -64,6 +64,33 @@ DOMAIN-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/CN-Addition
 
 格式依据：[Surge DOMAIN-SET 官方说明](https://manual.nssurge.com/rules/domain.html#domain-set-file-format)。跨规则集重复保留，以支持独立引用和不同策略；需要单独分流的细分类规则应放在可能覆盖它的总集之前。
 
+## 去掉单 IP 的副本（NoSingleIP）
+
+实测单 IP 规则较多时，Surge 的规则匹配耗时会明显增加（例：约 1.6ms 降到 1ms）。`Rule/NoSingleIP/` 为含单 IP 规则的规则集提供副本：只删除 `IP-CIDR` 的 `/32` 与 `IP-CIDR6` 的 `/128`，其余规则（更大的网段、IPv6 `/32` 这类大段、IP-ASN、域名与逻辑规则）原样保留，`RULE COUNT` 同步修正。副本在每日更新时由 `build_no_single_ip.py` 从原文件重新生成，原文件不受影响；原文件不再含单 IP 时副本会自动删除。
+
+| 副本 | 原规则数 → 副本规则数 |
+|---|---|
+| AIGC | 797 → 354 |
+| ChinaCIDR | 11459 → 11256 |
+| ChinaMedia | 854 → 780 |
+| Facebook | 574 → 562 |
+| GlobalMedia | 3559 → 2741 |
+| Netflix | 1160 → 1145 |
+| OpenAI | 41 → 39 |
+| Proxy | 7126 → 7106 |
+| WeChat | 1025 → 382 |
+| soulapp | 61 → 25 |
+
+（数字为生成时的快照，以文件头 `RULE COUNT` 为准。SafeW 几乎全是单 IP，不提供副本。）
+
+把原链接中的 `Rule/` 换成 `Rule/NoSingleIP/` 即可：
+
+```ini
+RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/NoSingleIP/AIGC.list,AI,extended-matching,no-resolve
+```
+
+取舍：这些单 IP 规则都带 `no-resolve`，只会命中直接用 IP 发起的连接，走域名的请求不受影响。AI、流媒体类副本基本无损；微信有大量写死 IP 的直连，`WeChat` 副本可能让这部分连接落到后面的规则或 FINAL；`ChinaCIDR` 副本少掉的国内 IP 会走 FINAL，FINAL 为代理时请留意。
+
 ## 推荐引用顺序
 
 Surge 自上而下匹配，命中即停止，规则集之间存在有意保留的交叉，顺序决定结果。原则是：越专项越靠前，域名规则先于 IP 规则，宽泛的代理总集与 IP 规则放最后。`DIRECT` 以外的策略名（`AI`、`Media`、`Proxy`）换成自己的策略组；其他专项规则（如 XiaoHongShu、douyin、XianYu、Alibaba、Crypto、PayPal）按其用途放进对应段落。

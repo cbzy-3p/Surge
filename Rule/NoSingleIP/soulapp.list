@@ -1,0 +1,26 @@
+# NOTE: Copy of Rule/soulapp.list with single-address IP rules removed (IP-CIDR /32, IP-CIDR6 /128): 36 rules removed, nothing else changed.
+DOMAIN-KEYWORD,soulapp
+DOMAIN-KEYWORD,zztfly
+DOMAIN,api.map.baidu.com
+DOMAIN,xlog.jd.com
+DOMAIN,apmplus.volces.com
+DOMAIN,janapi.jd.com
+DOMAIN,mssdk.volces.com
+DOMAIN,dsp-x.jd.com
+DOMAIN,vod-license-m.volccdn.com
+DOMAIN-SUFFIX,soulapp.cn
+DOMAIN-SUFFIX,soulapp.com
+DOMAIN-SUFFIX,soulapp-api.com
+DOMAIN-SUFFIX,soulapp-inc.cn
+DOMAIN-SUFFIX,soul-im.com
+DOMAIN-SUFFIX,soulsmile.cn
+DOMAIN-SUFFIX,soulfunny.cn
+DOMAIN-SUFFIX,soullaugh.cn
+DOMAIN-SUFFIX,soulfriendly.cn
+DOMAIN-SUFFIX,tnc3-alisc1.zijieapi.com
+DOMAIN-SUFFIX,upc.zztfly.com
+DOMAIN-SUFFIX,cdn-api-auth.zztfly.com
+DOMAIN-SUFFIX,vod-settings.volcvod.com
+DOMAIN-SUFFIX,mgw.mpaas.cn-hangzhou.aliyuncs.com
+DOMAIN-SUFFIX,dypnsapi.aliyuncs.com
+DOMAIN-SUFFIX,fdl.zztfly.com

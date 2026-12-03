@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / ".github" / "rule-review-policy.json"
 RULE_SUFFIXES = {".list", ".txt"}
 SHARED_ADDITION_LIMIT = 10
+# Derived copies of reviewed files; build_no_single_ip.py --check guards them.
+DERIVED_PREFIX = "Rule/NoSingleIP/"
 
 
 def canonical_rules(path: Path, text: str) -> set[str]:
@@ -96,7 +98,8 @@ def read_revision(root: Path, commit: str) -> tuple[dict[str, set[str]], list[st
     names = git(root, "ls-tree", "-r", "--name-only", "-z", commit, "--", "Rule").split("\0")
     snapshot = {}
     errors = []
-    for name in sorted(name for name in names if Path(name).suffix in RULE_SUFFIXES):
+    for name in sorted(name for name in names
+                       if Path(name).suffix in RULE_SUFFIXES and not name.startswith(DERIVED_PREFIX)):
         try:
             snapshot[name] = canonical_rules(Path(name), git(root, "show", f"{commit}:{name}"))
         except (RuntimeError, ValueError) as error:
@@ -113,6 +116,8 @@ def read_worktree(root: Path) -> tuple[dict[str, set[str]], list[str]]:
         if not path.is_file() or path.suffix not in RULE_SUFFIXES:
             continue
         name = path.relative_to(root).as_posix()
+        if name.startswith(DERIVED_PREFIX):
+            continue
         try:
             snapshot[name] = canonical_rules(path, path.read_text(encoding="utf-8"))
         except (RuntimeError, ValueError, OSError) as error:
