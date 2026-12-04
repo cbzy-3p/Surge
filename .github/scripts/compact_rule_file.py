@@ -74,7 +74,7 @@ def main(paths: list[str]) -> int:
     for raw_path in paths:
         path = Path(raw_path)
         text = path.read_text(encoding="utf-8")
-        output, removed = compact_text(text, domain_set=path.name == "CN-Additional.list")
+        output, removed = compact_text(text, domain_set=path.name == "CN-Additional.list" or path.parent.name == "DomainSet")
         if output != text:
             path.write_text(output, encoding="utf-8", newline="\n")
         print(f"compacted {path}: removed {removed} covered rules")

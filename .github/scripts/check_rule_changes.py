@@ -10,15 +10,16 @@ import re
 import subprocess
 from pathlib import Path, PurePosixPath
 
-from validate_rule_files import normalize_domain, strip_comment, validate_rule_line, validate_text
+from validate_rule_files import is_domain_set, normalize_domain, strip_comment, validate_rule_line, validate_text
 
 
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / ".github" / "rule-review-policy.json"
 RULE_SUFFIXES = {".list", ".txt"}
 SHARED_ADDITION_LIMIT = 10
-# Derived copies of reviewed files; build_no_single_ip.py --check guards them.
-DERIVED_PREFIX = "Rule/NoSingleIP/"
+# Derived copies of reviewed files; build_no_single_ip.py --check and
+# build_domain_set.py --check guard them.
+DERIVED_PREFIX = ("Rule/NoSingleIP/", "Rule/DomainSet/")
 
 
 def canonical_rules(path: Path, text: str) -> set[str]:
@@ -28,9 +29,9 @@ def canonical_rules(path: Path, text: str) -> set[str]:
         line = strip_comment(raw)
         if not line:
             continue
-        if path.name == "CN-Additional.list" and "," not in line:
+        if is_domain_set(path) and "," not in line:
             kind = "DOMAIN-SUFFIX" if line.startswith(".") else "DOMAIN"
-            rules.add(f"{kind},{normalize_domain(line.lstrip('.'))}")
+            rules.add(f"{kind},{normalize_domain(line.lstrip('.'), allow_tld=kind == 'DOMAIN-SUFFIX')}")
         else:
             canonical, _kind, _value = validate_rule_line(path, number, line)
             rules.add(canonical)

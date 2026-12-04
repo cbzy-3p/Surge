@@ -554,3 +554,16 @@ stopped the whole 2026-12-03 update when SukkaW merged adjacent IPv6 prefixes
 record address coverage (IPv4 /24 and IPv6 /48 units, after collapsing) as
 `@v4` / `@v6` snapshot keys, and the guard checks those instead of lines.
 Real shrinkage of covered address space is still rejected.
+
+## DOMAIN-SET copies of NonCN and China, 2026-12-04
+
+Rule/DomainSet/NonCN.list and Rule/DomainSet/China.list are DOMAIN-SET copies
+built by build_domain_set.py after every update (DOMAIN-SUFFIX,x -> ".x",
+DOMAIN,x -> "x"), so Surge can match these large domain sets with its
+DOMAIN-SET structure. They add no source and change no reviewed file; like
+Rule/NoSingleIP they are excluded from the change review and guarded by
+"build_domain_set.py --check" on push and pull requests. China's
+DOMAIN-KEYWORD,sleep.pokemon and DOMAIN-WILDCARD,*-mihayo.akamaized.net cannot
+be expressed in a DOMAIN-SET and are listed as left out in the copy header.
+The validator now treats files under Rule/DomainSet as DOMAIN-SET and accepts
+".tld" suffix entries, matching DOMAIN-SUFFIX,tld in RULE-SETs.
