@@ -8,11 +8,6 @@ cannot express (keywords, wildcards, ...) are left out and listed in the
 header. The copies are derived only from the reviewed originals, rebuilt after
 every update and checked for consistency instead of being reviewed separately.
 
-The NonCN copy also takes the DOMAIN / DOMAIN-SUFFIX rules of Rule/Proxy.list
-that NonCN does not cover yet, so a profile can use the fast NonCN DOMAIN-SET
-instead of the Proxy rule set without losing those domains. Proxy domains also
-covered by Rule/China.list are skipped, so nothing domestic moves to Proxy.
-
 Usage: build_domain_set.py [--check]
 """
 from __future__ import annotations
@@ -28,14 +23,9 @@ OUT_DIR = RULE_DIR / "DomainSet"
 # Large sets made (almost) entirely of DOMAIN / DOMAIN-SUFFIX rules.
 TARGETS = ("NonCN", "China")
 DOMAIN_TYPES = {"DOMAIN", "DOMAIN-SUFFIX"}
-# Extra reviewed sets merged into a target's copy (domain rules only).
-SUPPLEMENTS = {"NonCN": ("Proxy",)}
-# Domains claimed by these sets are never added from a supplement.
-SUPPLEMENT_EXCLUDE = {"NonCN": ("China",)}
 
 
-def domain_rules(text: str) -> tuple[set[str], set[str], list[str]]:
-    """Return (suffixes, exact domains, lines a DOMAIN-SET cannot express)."""
+def derive(name: str, text: str) -> str:
     suffixes: set[str] = set()
     exact: set[str] = set()
     dropped: list[str] = []
@@ -50,43 +40,6 @@ def domain_rules(text: str) -> tuple[set[str], set[str], list[str]]:
             continue
         value = parts[1].lower().rstrip(".")
         (suffixes if kind == "DOMAIN-SUFFIX" else exact).add(value)
-    return suffixes, exact, dropped
-
-
-def covered(domain: str, suffixes: set[str], exact: set[str]) -> bool:
-    if domain in exact:
-        return True
-    labels = domain.split(".")
-    return any(".".join(labels[i:]) in suffixes for i in range(len(labels)))
-
-
-def derive(name: str, text: str, supplements: dict[str, str] | None = None,
-           exclude: dict[str, str] | None = None) -> str:
-    suffixes, exact, dropped = domain_rules(text)
-    added: dict[str, int] = {}
-    if supplements:
-        blocked_s: set[str] = set()
-        blocked_e: set[str] = set()
-        for ex_text in (exclude or {}).values():
-            s, e, _ = domain_rules(ex_text)
-            blocked_s |= s
-            blocked_e |= e
-        for sup_name, sup_text in supplements.items():
-            s, e, _ = domain_rules(sup_text)
-            count = 0
-            for kind_set, values in ((suffixes, s), (exact, e)):
-                for value in sorted(values):
-                    if covered(value, suffixes, exact) or covered(value, blocked_s, blocked_e):
-                        continue
-                    kind_set.add(value)
-                    count += 1
-            added[sup_name] = count
-        # A supplement suffix may cover entries that were already present.
-        for value in sorted(suffixes):
-            parent = ".".join(value.split(".")[1:])
-            if parent and covered(parent, suffixes - {value}, set()):
-                suffixes.discard(value)
-        exact = {value for value in exact if not covered(value, suffixes, set())}
     exact -= suffixes  # ".x" already matches x itself
     if not suffixes and not exact:
         raise RuntimeError(f"{name}: no domain rules to convert")
@@ -96,10 +49,6 @@ def derive(name: str, text: str, supplements: dict[str, str] | None = None,
         "# NOTE: A leading dot matches the domain and all its subdomains.",
         f"# RULE COUNT: {len(suffixes) + len(exact)}",
     ]
-    for sup_name, count in added.items():
-        header.append(f"# NOTE: {count} domain rules from Rule/{sup_name}.list not covered by {name} were added"
-                      + (f" (domains in Rule/{', Rule/'.join(n + '.list' for n in (exclude or {}))} skipped)" if exclude else "")
-                      + ".")
     if dropped:
         header.append(f"# NOTE: {len(dropped)} rules a DOMAIN-SET cannot express are left out: "
                       + "; ".join(dropped))
@@ -108,15 +57,8 @@ def derive(name: str, text: str, supplements: dict[str, str] | None = None,
     return "\n".join(header + [""] + body) + "\n"
 
 
-def read(name: str) -> str:
-    return (RULE_DIR / f"{name}.list").read_text(encoding="utf-8")
-
-
 def build() -> dict[Path, str]:
-    return {OUT_DIR / f"{name}.list": derive(
-                name, read(name),
-                {n: read(n) for n in SUPPLEMENTS.get(name, ())} or None,
-                {n: read(n) for n in SUPPLEMENT_EXCLUDE.get(name, ())} or None)
+    return {OUT_DIR / f"{name}.list": derive(name, (RULE_DIR / f"{name}.list").read_text(encoding="utf-8"))
             for name in TARGETS}
 
 

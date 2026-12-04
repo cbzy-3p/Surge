@@ -2,7 +2,6 @@
 # NOTE: DOMAIN-SET copy of Rule/NonCN.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
 # RULE COUNT: 27008
-# NOTE: 38 domain rules from Rule/Proxy.list not covered by NonCN were added (domains in Rule/China.list skipped).
 
 .000webhost.com
 .01.org

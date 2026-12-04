@@ -80,18 +80,11 @@ RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/NoSingleIP/AI
 
 ## DOMAIN-SET 副本（DomainSet）
 
-`NonCN.list`（约 2.7 万条）和 `China.list`（约 8,700 条）几乎全是域名规则。Surge 对 DOMAIN-SET 使用专门的结构匹配，大量域名时比逐条匹配的 RULE-SET 更快。`Rule/DomainSet/` 提供这两份的 DOMAIN-SET 副本：`DOMAIN-SUFFIX,x` 写成 `.x`，`DOMAIN,x` 写成 `x`，内容与原文件一致。副本在每日更新时由 `build_domain_set.py` 从原文件重新生成，原文件不受影响。
+`Rule/DomainSet/` 提供 `NonCN.list`、`China.list` 的 DOMAIN-SET 格式副本：`DOMAIN-SUFFIX,x` 写成 `.x`，`DOMAIN,x` 写成 `x`，由 `build_domain_set.py` 每日从原文件重新生成，内容与原文件一致。
 
-DOMAIN-SET 无法表达关键字与通配规则：China 里的 `DOMAIN-KEYWORD,sleep.pokemon` 和 `DOMAIN-WILDCARD,*-mihayo.akamaized.net` 不在副本中，文件头注明了被略去的规则；需要它们时可在配置里单独写这两条。
+**两种格式任选，性能没有可测差异。** Surge 会把 RULE-SET 里的 `DOMAIN` / `DOMAIN-SUFFIX` 同样编译成域名索引（超过 1000 条时使用磁盘数据库），官方手册对两者的区别只说纯域名列表用 DOMAIN-SET 更易维护。2026-12-04 在 Surge iOS 4048 上用同样内容交替测试：DOMAIN-SET 中位 0.535 ms，RULE-SET 中位 0.526 ms，分流结果一致。推荐直接用原文件的 RULE-SET，副本仅为已在使用的配置保留。
 
-在推荐顺序中把对应的 RULE-SET 行换成 DOMAIN-SET 即可，位置不变（DOMAIN-SET 只含域名，不需要 `no-resolve`）：
-
-```ini
-DOMAIN-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/DomainSet/China.list,DIRECT,extended-matching
-DOMAIN-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/DomainSet/NonCN.list,Proxy,extended-matching
-```
-
-替换后可以像测单 IP 副本那样对比规则匹配耗时。
+DOMAIN-SET 无法表达关键字与通配规则：China 里的 `DOMAIN-KEYWORD,sleep.pokemon` 和 `DOMAIN-WILDCARD,*-mihayo.akamaized.net` 不在副本中，文件头注明了被略去的规则。
 
 ## 推荐引用顺序
 
@@ -164,7 +157,7 @@ MagicRule（bm7 的新入口）已无法自动拉取，相关代码已移除，�
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/NonCN.list,Proxy,extended-matching,no-resolve
 ```
 
-NonCN 拉取前校验旧文件，严格检查上游仅含 DOMAIN/DOMAIN-SUFFIX；生成后检查规则格式、条数、去重、父子域覆盖和异常增减。上游失败或验证异常时保留已提交文件，完整更新流程不发布部分结果。
+NonCN 还会并入 `Proxy.list` 中上游未覆盖的 `DOMAIN` / `DOMAIN-SUFFIX`（已被 `China.list` 覆盖的跳过，避免国内域名改走代理），因此单独订阅 NonCN 也不会漏掉 Proxy 里的境外域名；文件头 `# SUPPLEMENT` 注明并入数量。NonCN 拉取前校验旧文件，严格检查上游仅含 DOMAIN/DOMAIN-SUFFIX；生成后检查规则格式、条数、去重、父子域覆盖和异常增减。上游失败或验证异常时保留已提交文件，完整更新流程不发布部分结果。
 
 ## Apple 下载
 
