@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from source_health import record_source
-from magicrule_source import fetch_category
 import rabbit_spec_source
 
 import ipaddress
@@ -28,7 +27,8 @@ Rule = tuple[str, str]
 
 # BM7 defines fine-grained category boundaries. Fixed supplemental sources are
 # merged only when they provide the same category.
-MAGICRULE_TARGETS = {"Kingsoft", "GoogleVoice", "OKX", "Claude"}
+# blackmatrix7 category names that differ from the published file name.
+BM7_CATEGORY = {"Claude": "Anthropic"}
 CLAUDE_DOMAINS = {
     "anthropic.com", "claude.ai", "claude.com", "claude.dev", "clau.de",
     "claudemcpclient.com", "claudemcpcontent.com", "claudeusercontent.com",
@@ -472,29 +472,23 @@ def validate_change(name: str, target: Path, output: str) -> None:
             raise RuntimeError(f"output rule count grew too much for {name}: {previous} -> {current}")
 
 
-def fetch_magicrule_or_bm7(name: str) -> tuple[str, str]:
-    """Prefer MagicRule; fall back to the same blackmatrix7 category on GitHub.
+def fetch_bm7_baseline(name: str) -> tuple[str, str]:
+    """Fetch the blackmatrix7 GitHub category that is the baseline for name.
 
-    MagicRule artifacts were verified identical to the blackmatrix7 GitHub
-    files when the categories migrated. Its index format and access rules have
-    since changed without notice, so an unavailable or unreadable MagicRule
-    index must not stop the whole daily update while the GitHub copy exists.
-    Integrity and count checks on whichever text is used still apply.
+    MagicRule, blackmatrix7's successor, stopped serving its index (HTTP 404
+    since 2026-12-04, browser verification and rate limits before), so the
+    frozen GitHub copy is read directly. Claude uses the Anthropic category,
+    which is much thinner on GitHub, so the published Claude rules stay part
+    of its baseline.
     """
-    category = "Anthropic" if name == "Claude" else name
-    try:
-        return fetch_category(category, fetch)
-    except (RuntimeError, KeyError, ValueError, TypeError) as error:
-        url = f"{BM7_BASE}/{category}/{category}.list"
-        print(f"::warning::MagicRule {category} unavailable ({error}); using {url}")
-        text = fetch(url)
-        if name == "Claude":
-            # The GitHub Anthropic list is much thinner than MagicRule's, so
-            # keep the published Claude rules as part of the baseline.
-            published = OUT / f"{name}.list"
-            if published.exists():
-                text = text.rstrip("\n") + "\n" + published.read_text(encoding="utf-8")
-        return text, url
+    category = BM7_CATEGORY.get(name, name)
+    url = f"{BM7_BASE}/{category}/{category}.list"
+    text = fetch(url)
+    if name == "Claude":
+        published = OUT / f"{name}.list"
+        if published.exists():
+            text = text.rstrip("\n") + "\n" + published.read_text(encoding="utf-8")
+    return text, url
 
 
 def main() -> None:
@@ -503,11 +497,7 @@ def main() -> None:
     source_counts: dict[str, int] = {}
     output_stats: dict[str, tuple[int, int, int]] = {}
     for name, mapping in TARGETS.items():
-        bm7_url = f"{BM7_BASE}/{name}/{name}.list"
-        if name in MAGICRULE_TARGETS:
-            baseline_text, bm7_url = fetch_magicrule_or_bm7(name)
-        else:
-            baseline_text = fetch(bm7_url)
+        baseline_text, bm7_url = fetch_bm7_baseline(name)
         lines, _ = parse_bm7(baseline_text)
         if name == "Claude":
             lines = [f"{kind},{domain}" for kind, domain in sorted(

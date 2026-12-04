@@ -54,7 +54,6 @@ jobs:
         env:
           RULE_AUDIT_DIR: ""
         run: |
-          python .github/scripts/test_magicrule_source.py
           python .github/scripts/test_update_rules.py
           python .github/scripts/test_update_xiaohongshu.py
           python .github/scripts/test_update_douyin.py
@@ -164,7 +163,6 @@ jobs:
         env:
           RULE_AUDIT_DIR: ""
         run: |
-          python .github/scripts/test_magicrule_source.py
           python .github/scripts/test_update_rules.py
           python .github/scripts/test_update_xiaohongshu.py
           python .github/scripts/test_update_douyin.py

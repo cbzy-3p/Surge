@@ -62,6 +62,21 @@ class MediaRuleTests(unittest.TestCase):
         self.assertNotIn("relayed.cn", china)
         self.assertIn("relayed.cn", cidr)
 
+    def test_cidr_sources_are_guarded_by_coverage_not_line_count(self):
+        split = {("IP-CIDR6", f"2001:db8:{i:x}::/48") for i in range(64)}
+        merged = {("IP-CIDR6", "2001:db8::/42")}
+        self.assertEqual(MEDIA.cidr_coverage(split), MEDIA.cidr_coverage(merged))
+        self.assertIsNone(MEDIA.cidr_coverage({("DOMAIN", "example.com"), ("IP-CIDR", "1.0.0.0/24")}))
+        previous, current = {}, {}
+        MEDIA.record_count(previous, "ChinaCIDR/skk", split)
+        MEDIA.record_count(current, "ChinaCIDR/skk", merged)
+        self.assertEqual((previous["ChinaCIDR/skk"], current["ChinaCIDR/skk"]), (64, 1))
+        MEDIA.validate_snapshot(previous, current)  # same coverage: passes
+        shrunk = {}
+        MEDIA.record_count(shrunk, "ChinaCIDR/skk", {("IP-CIDR6", "2001:db8::/44")})
+        with self.assertRaisesRegex(RuntimeError, "ChinaCIDR/skk@v6: 64 -> 16"):
+            MEDIA.validate_snapshot(previous, shrunk)
+
     def test_reviewed_foreign_prefix_is_excluded_only_from_china_output(self):
         source = "IP-CIDR,14.167.176.0/20\nIP-CIDR,192.0.2.0/24\n"
         configs = {name: [("test", "https://example.com/rules", "surge", 1)]
