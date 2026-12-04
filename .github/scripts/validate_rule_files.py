@@ -117,6 +117,11 @@ def validate_logical_or(path: Path, number: int, line: str) -> None:
             )
 
 
+def is_domain_set(path: Path) -> bool:
+    """CN-Additional and the generated Rule/DomainSet copies use DOMAIN-SET format."""
+    return path.name == "CN-Additional.list" or path.parent.name == "DomainSet"
+
+
 def validate_text(path: Path, text: str) -> dict[str, int]:
     exact_lines: set[str] = set()
     domain_rules: list[tuple[str, str, tuple[str, ...]]] = []
@@ -126,13 +131,14 @@ def validate_text(path: Path, text: str) -> dict[str, int]:
         line = strip_comment(raw)
         if not line:
             continue
-        if path.name == "CN-Additional.list":
+        if is_domain_set(path):
             if "," in line:
                 raise RuntimeError(f"{path}:{number}: mixed RULE-SET and DOMAIN-SET format")
-            domain = normalize_domain(line.lstrip("."))
+            rule_type = "DOMAIN-SUFFIX" if line.startswith(".") else "DOMAIN"
+            # ".tld" is a valid suffix entry, as DOMAIN-SUFFIX,tld is in a RULE-SET.
+            domain = normalize_domain(line.lstrip("."), allow_tld=rule_type == "DOMAIN-SUFFIX")
             if not domain:
                 raise RuntimeError(f"{path}:{number}: invalid DOMAIN-SET entry: {line}")
-            rule_type = "DOMAIN-SUFFIX" if line.startswith(".") else "DOMAIN"
             canonical = f"{rule_type},{domain}"
             if canonical in exact_lines:
                 raise RuntimeError(f"{path}:{number}: duplicate rule: {line}")

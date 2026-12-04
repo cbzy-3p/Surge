@@ -78,6 +78,21 @@ RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/NoSingleIP/AI
 
 取舍：这些单 IP 规则都带 `no-resolve`，只会命中直接用 IP 发起的连接，走域名的请求不受影响。AI、流媒体类副本基本无损；微信有大量写死 IP 的直连，`WeChat` 副本可能让这部分连接落到后面的规则或 FINAL；`ChinaCIDR` 副本少掉的国内 IP 会走 FINAL，FINAL 为代理时请留意。
 
+## DOMAIN-SET 副本（DomainSet）
+
+`NonCN.list`（约 2.7 万条）和 `China.list`（约 8,700 条）几乎全是域名规则。Surge 对 DOMAIN-SET 使用专门的结构匹配，大量域名时比逐条匹配的 RULE-SET 更快。`Rule/DomainSet/` 提供这两份的 DOMAIN-SET 副本：`DOMAIN-SUFFIX,x` 写成 `.x`，`DOMAIN,x` 写成 `x`，内容与原文件一致。副本在每日更新时由 `build_domain_set.py` 从原文件重新生成，原文件不受影响。
+
+DOMAIN-SET 无法表达关键字与通配规则：China 里的 `DOMAIN-KEYWORD,sleep.pokemon` 和 `DOMAIN-WILDCARD,*-mihayo.akamaized.net` 不在副本中，文件头注明了被略去的规则；需要它们时可在配置里单独写这两条。
+
+在推荐顺序中把对应的 RULE-SET 行换成 DOMAIN-SET 即可，位置不变（DOMAIN-SET 只含域名，不需要 `no-resolve`）：
+
+```ini
+DOMAIN-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/DomainSet/China.list,DIRECT,extended-matching
+DOMAIN-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/DomainSet/NonCN.list,Proxy,extended-matching
+```
+
+替换后可以像测单 IP 副本那样对比规则匹配耗时。
+
 ## 推荐引用顺序
 
 Surge 自上而下匹配，命中即停止，规则集之间存在有意保留的交叉，顺序决定结果。原则是：越专项越靠前，域名规则先于 IP 规则，宽泛的代理总集与 IP 规则放最后。`DIRECT` 以外的策略名（`AI`、`Media`、`Proxy`）换成自己的策略组；其他专项规则（如 XiaoHongShu、douyin、XianYu、Alibaba、Crypto、PayPal）按其用途放进对应段落。
