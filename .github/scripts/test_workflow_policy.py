@@ -84,6 +84,17 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertLess(update.index("python .github/scripts/audit_cross_file_rules.py"),
                         update.index("git commit"))
 
+    def test_no_single_ip_copies_are_rebuilt_before_validation_and_checked_on_push(self):
+        text = read_workflow("update-rules")
+        self.assertEqual(text.count("python .github/scripts/test_build_no_single_ip.py"), 2)
+        validate = text.split("\n  update:\n", 1)[0]
+        self.assertIn("python .github/scripts/build_no_single_ip.py --check", validate)
+        update = text.split("\n  update:\n", 1)[1]
+        build = update.index("python .github/scripts/build_no_single_ip.py\n")
+        self.assertLess(update.index("rm -f \"$RAW_FILE\""), build)
+        self.assertLess(build, update.index("Validate all generated rules"))
+        self.assertLess(build, update.index("git add Rule"))
+
     def test_existing_pr_checks_are_retained(self):
         for name in ("update-douyin", "update-xiaohongshu"):
             with self.subTest(workflow=name):

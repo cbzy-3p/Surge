@@ -76,7 +76,8 @@ def configured_sources() -> dict:
     for name, entry in catalog.items():
         entry["path"] = f"Rule/{name}.list"
         paths.add(entry["path"])
-    actual = {p.relative_to(ROOT).as_posix() for p in (ROOT / "Rule").rglob("*.list")}
+    actual = {p.relative_to(ROOT).as_posix() for p in (ROOT / "Rule").rglob("*.list")
+              if not p.relative_to(ROOT).as_posix().startswith("Rule/NoSingleIP/")}
     telegram_copies = {p for p in actual if p.startswith("Rule/Telegram/") and p not in paths}
     if actual - telegram_copies != paths:
         raise RuntimeError(f"source inventory mismatch: {sorted((actual - telegram_copies) ^ paths)}")

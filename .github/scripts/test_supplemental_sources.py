@@ -46,7 +46,10 @@ class SupplementalSourceTests(unittest.TestCase):
         self.assertEqual(catalog["N26"]["mode"], "primary_with_related_fallback")
         self.assertEqual(len(catalog["AppleIntelligence"]["urls"]), 4)
         self.assertEqual(len(catalog["Telegram/Telegram_All"]["urls"]), 7)
-        self.assertTrue(any(source_kind(url) == "pinned_revision" for url in catalog["Proxy"]["urls"]))
+        # Every upstream follows its moving branch; no source is pinned.
+        for name, entry in catalog.items():
+            for url in entry["urls"]:
+                self.assertNotEqual(source_kind(url), "pinned_revision", (name, url))
 
 
 if __name__ == "__main__":

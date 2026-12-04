@@ -1,7 +1,7 @@
 # NAME: Alibaba (Taobao, Alipay, XianYu and Alibaba family)
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-12-01 06:56:30 UTC
+# UPDATED: 2026-12-03 11:14:03 UTC
 # SOURCE: sukka: https://ruleset.skk.moe/List/non_ip/domestic.conf
 # SOURCE: sukka_scope: https://raw.githubusercontent.com/SukkaW/Surge/master/Source/non_ip/domestic.ts
 # SOURCE: sukka_ua: https://raw.githubusercontent.com/SukkaW/Surge/master/Source/non_ip/domestic.conf
@@ -10,7 +10,7 @@
 # SOURCE: bm7_alipay: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/AliPay/AliPay.list
 # SOURCE: bm7_xianyu: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/XianYu/XianYu.list
 # SOURCE: bm7_dingtalk: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/DingTalk/DingTalk.list
-# SOURCE: rabbit: https://raw.githubusercontent.com/Rabbit-Spec/Surge/01939bcf3275acb310a4e14c1c5dede3bbbeea22/Rules/China.list
+# SOURCE: rabbit: https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/China.list
 # SOURCE: conners: https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Direct+.list
 # SOURCE: loyal: https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/direct.txt
 # SOURCE: yuu: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/alibaba.list
@@ -19,12 +19,12 @@
 # NOTE: Full Alibaba classification includes shared cloud/CDN networks and overseas ranges.
 # NOTE: Customer sites hosted on these networks may also match; first match wins.
 # DOMAIN: 3
-# DOMAIN-SUFFIX: 1392
+# DOMAIN-SUFFIX: 1393
 # IP-CIDR: 57
 # IP-CIDR6: 1
 # PROCESS-NAME: 1
 # USER-AGENT: 2
-# RULE COUNT: 1456
+# RULE COUNT: 1457
 
 DOMAIN,ali.wosms.cn
 DOMAIN,upos-sz-estgoss.bilivideo.com
@@ -82,6 +82,7 @@ DOMAIN-SUFFIX,alibabacloud.com.hk
 DOMAIN-SUFFIX,alibabacloud.com.my
 DOMAIN-SUFFIX,alibabacloud.com.sg
 DOMAIN-SUFFIX,alibabacloud.com.tw
+DOMAIN-SUFFIX,alibabacloudsso.com
 DOMAIN-SUFFIX,alibabacorp.com
 DOMAIN-SUFFIX,alibabadesign-enable.com
 DOMAIN-SUFFIX,alibabadesign.cn

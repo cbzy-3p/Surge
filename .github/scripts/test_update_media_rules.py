@@ -31,6 +31,37 @@ class MediaRuleTests(unittest.TestCase):
             self.assertIn(retained, global_media)
             self.assertIn(excluded, (root / "ChinaMedia.list").read_text())
 
+    def test_rabbit_shared_hosts_are_dropped_but_ip_rules_kept(self):
+        rules = {("DOMAIN-SUFFIX", "hanime.tv"), ("DOMAIN-SUFFIX", "sentry.io"),
+                 ("DOMAIN-SUFFIX", "disney.my.sentry.io"), ("DOMAIN-KEYWORD", "tiktok"),
+                 ("DOMAIN-KEYWORD", "qobuz"), ("IP-CIDR", "23.211.15.99/32")}
+        # Single IPs stay in the main sets; only Rule/NoSingleIP drops them.
+        self.assertEqual(MEDIA.filter_rabbit_shared("GlobalMedia", rules), {
+            ("DOMAIN-SUFFIX", "hanime.tv"), ("DOMAIN-SUFFIX", "disney.my.sentry.io"),
+            ("DOMAIN-KEYWORD", "qobuz"), ("IP-CIDR", "23.211.15.99/32"),
+        })
+        china = {("DOMAIN-SUFFIX", "huya.com"), ("DOMAIN-SUFFIX", "163yun.com"),
+                 ("IP-CIDR", "59.111.21.14/31")}
+        self.assertEqual(MEDIA.filter_rabbit_shared("ChinaMedia", china),
+                         {("DOMAIN-SUFFIX", "huya.com"), ("IP-CIDR", "59.111.21.14/31")})
+
+    def test_every_rabbit_source_follows_master(self):
+        for name, sources in MEDIA.CONFIGS.items():
+            for source, url, _parser, _minimum in sources:
+                if source.startswith("rabbit"):
+                    with self.subTest(name=name):
+                        self.assertTrue(url.startswith(MEDIA.rabbit_spec_source.MASTER), url)
+
+    def test_loyalsoldier_relay_is_stripped_only_from_china(self):
+        text = ("# ======= 手动维护规则 ========\nDOMAIN-SUFFIX,manual.cn\n"
+                "# ======= Loyalsoldier ========\nDOMAIN-SUFFIX,relayed.cn\n")
+        with patch.object(MEDIA, "fetch", return_value=text):
+            china = MEDIA.read_source("China", "rabbit", "https://example.com")
+            cidr = MEDIA.read_source("ChinaCIDR", "rabbit", "https://example.com")
+        self.assertIn("manual.cn", china)
+        self.assertNotIn("relayed.cn", china)
+        self.assertIn("relayed.cn", cidr)
+
     def test_reviewed_foreign_prefix_is_excluded_only_from_china_output(self):
         source = "IP-CIDR,14.167.176.0/20\nIP-CIDR,192.0.2.0/24\n"
         configs = {name: [("test", "https://example.com/rules", "surge", 1)]

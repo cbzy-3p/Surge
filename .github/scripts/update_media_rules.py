@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from source_health import record_source
+import rabbit_spec_source
 import ipaddress
 import json
 import re
@@ -20,12 +21,8 @@ RULE_DIR = ROOT / "Rule"
 SNAPSHOT = ROOT / ".github" / "media-source-snapshot.json"
 SNAPSHOT_VERSION = 1
 
-# Rabbit-Spec rebuilt its feeds from a single upstream in 1dc9557 (2026-11-30):
-# Apple 1957->29, Google 1147->25, Netflix 1620->40 rules, China 6431->110262.
-# Pin the last revision before that; see .github/SOURCE-REVIEW.md.
-RABBIT = "https://raw.githubusercontent.com/Rabbit-Spec/Surge/01939bcf3275acb310a4e14c1c5dede3bbbeea22/Rules"
-# AIGC and ChinaCIDR were not rebuilt and keep following the moving feed.
-RABBIT_MASTER = "https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules"
+# Every Rabbit-Spec input follows Master (see rabbit_spec_source).
+RABBIT = RABBIT_MASTER = rabbit_spec_source.MASTER
 BM7 = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge"
 SKK = "https://ruleset.skk.moe/List"
 CONNERS = "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra"
@@ -63,32 +60,34 @@ CONFIGS = {
         )],
     ],
     "YouTube": [
-        ("rabbit", f"{RABBIT}/YouTube.list", "surge", 150),
+        ("rabbit", f"{RABBIT}/YouTube.list", "surge", 8),
         ("bm7", f"{BM7}/YouTube/YouTube.list", "surge", 150),
         ("conners", f"{CONNERS}/Streaming/Video/YouTube.list", "surge", 10),
         ("yuu", f"{YUU}/geosite/youtube.list", "surge", 150),
     ],
     "Netflix": [
-        ("rabbit", f"{RABBIT}/Netflix.list", "surge", 1_000),
+        ("rabbit", f"{RABBIT}/Netflix.list", "surge", 25),
         ("bm7", f"{BM7}/Netflix/Netflix.list", "surge", 1_000),
         ("conners", f"{CONNERS}/Streaming/Video/Netflix.list", "surge", 10),
         ("yuu-domain", f"{YUU}/geosite/netflix.list", "surge", 20),
         ("yuu-ip", f"{YUU}/geoip/netflix.list", "surge", 100),
     ],
     "ChinaMedia": [
-        ("rabbit", f"{RABBIT}/ChinaMedia.list", "surge", 350),
+        ("rabbit", f"{RABBIT}/ChinaMedia.list", "surge", 100),
         ("bm7", f"{BM7}/ChinaMedia/ChinaMedia.list", "surge", 400),
         ("yuu", f"{YUU}/geosite/category-media-cn.list", "surge", 350),
     ],
     "GlobalMedia": [
         ("skk-non-ip", f"{SKK}/non_ip/stream.conf", "surge", 100),
         ("skk-ip", f"{SKK}/ip/stream.conf", "surge", 15),
-        ("rabbit", f"{RABBIT}/GlobalMedia.list", "surge", 1_500),
+        ("rabbit", f"{RABBIT}/GlobalMedia.list", "surge", 250),
         ("bm7", f"{BM7}/GlobalMedia/GlobalMedia_All_No_Resolve.list", "surge", 2_000),
         ("yuu", f"{YUU}/geosite/category-media.list", "surge", 1_400),
     ],
     "China": [
-        ("rabbit", f"{RABBIT}/China.list", "surge_or_domain_set", 3_500),
+        # Master China: manual rules plus a Loyalsoldier direct relay, which
+        # is stripped (see rabbit_spec_source and CN-Additional.list).
+        ("rabbit", f"{RABBIT}/China.list", "surge_or_domain_set", 5),
         ("bm7", f"{BM7}/China/China_Domain.list", "domain", 3_500),
         ("yuu", f"{YUU}/geosite/geolocation-cn.list", "surge", 5_000),
     ],
@@ -179,6 +178,28 @@ def filter_aigc_aggregate(rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
         return False
 
     return {rule for rule in rules if not shared(rule)}
+
+
+# Shared infrastructure, dynamic-DNS zones and keywords broader than the
+# existing suffix rules that the Rabbit-Spec media feeds (from Matrix-io) carry.
+RABBIT_SHARED_EXCLUDED = {
+    "GlobalMedia": {
+        ("DOMAIN-SUFFIX", "sentry.io"),  # error reporting SaaS used by everyone
+        ("DOMAIN-SUFFIX", "byteoversea.com"),  # ByteDance shared overseas infra
+        ("DOMAIN-SUFFIX", "ddo.jp"),  # public dynamic-DNS zone
+        ("DOMAIN-KEYWORD", "tiktok"),  # TikTok.list and suffix rules cover it
+    },
+    "ChinaMedia": {
+        ("DOMAIN-SUFFIX", "163yun.com"),  # NetEase cloud, shared by all its apps
+        ("DOMAIN-SUFFIX", "bytednsdoc.com"),  # ByteDance shared static CDN
+        ("DOMAIN-SUFFIX", "hz.netease.com"),  # NetEase-wide endpoints
+        ("DOMAIN-SUFFIX", "mam.netease.com"),
+    },
+}
+
+
+def filter_rabbit_shared(name: str, rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
+    return rules - RABBIT_SHARED_EXCLUDED.get(name, set())
 
 
 # AIGC also absorbs the published Claude and OpenAI sets (rebuilt earlier in the
@@ -296,6 +317,17 @@ def exclude_reviewed_networks(rules: set[tuple[str, str]]) -> set[tuple[str, str
                 result.update((kind, str(part)) for part in network.address_exclude(excluded))
     return result
 
+
+
+# Rule sets whose Rabbit-Spec input drops the relayed Loyalsoldier section.
+RABBIT_STRIP_RELAYS = {"China"}
+
+
+def read_source(name: str, source_name: str, url: str) -> str:
+    text = fetch(url)
+    if source_name == "rabbit" and name in RABBIT_STRIP_RELAYS:
+        text = rabbit_spec_source.strip_relayed_sections(text)
+    return text
 
 
 @record_source
@@ -669,7 +701,8 @@ def main() -> None:
     with ThreadPoolExecutor(max_workers=8) as executor:
         for name, sources in CONFIGS.items():
             for source_name, url, parser_name, _minimum in sources:
-                future = executor.submit(lambda source_url=url, parser=parser_name: PARSERS[parser](fetch(source_url)))
+                future = executor.submit(lambda source_url=url, parser=parser_name, target=name, source=source_name:
+                                         PARSERS[parser](read_source(target, source, source_url)))
                 jobs[future] = (name, source_name)
         for future in as_completed(jobs):
             fetched[jobs[future]] = future.result()
@@ -680,6 +713,8 @@ def main() -> None:
             rules = fetched[(name, source_name)]
             if (name, source_name) == ("GlobalMedia", "rabbit"):
                 rules = filter_reviewed_rules(rules)
+            if source_name == "rabbit":
+                rules = filter_rabbit_shared(name, rules)
             if name == "AIGC" and source_name in {"rabbit", "dler"}:
                 rules = filter_aigc_aggregate(rules)
             if len(rules) < minimum:

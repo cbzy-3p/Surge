@@ -10,6 +10,7 @@ from pathlib import Path
 
 from update_douyin import compact_rules, fetch_text, parse_surge_rules
 from update_media_rules import parse_rabbit_domain_set
+import rabbit_spec_source
 from validate_rule_files import normalize_domain, validate_text
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,7 +18,8 @@ TARGET = ROOT / "Rule" / "XianYu.list"
 SNAPSHOT = ROOT / ".github" / "xianyu-source-snapshot.json"
 SOURCES = {
     "bm7": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/XianYu/XianYu.list",
-    "rabbit": "https://raw.githubusercontent.com/Rabbit-Spec/Surge/01939bcf3275acb310a4e14c1c5dede3bbbeea22/Rules/China.list",  # pinned before the 1dc9557 rebuild
+    # Master; its Loyalsoldier relay is skipped so "loyal" is not counted twice.
+    "rabbit": rabbit_spec_source.url("China.list"),
     "loyal": "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/direct.txt",
     "yuu": "https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/alibaba.list",
 }
@@ -56,7 +58,7 @@ OBSERVED_HOSTS = {
     "orange-dc.m.taobao.com", "video-sdk-cert-cdn.aliyuncs.com",
     "zconfig.alibabausercontent.com",
 }
-MIN_SOURCE_RULES = {"bm7": 10, "rabbit": 3500, "loyal": 10000, "yuu": 100}
+MIN_SOURCE_RULES = {"bm7": 10, "rabbit": 5, "loyal": 10000, "yuu": 100}
 SOURCE_FETCH_ATTEMPTS = 3
 FORBIDDEN_SUFFIXES = {
     "taobao.com", "alicdn.com", "dingtalk.com", "dingtalk.cn",
@@ -67,6 +69,7 @@ FORBIDDEN_SUFFIXES = {
 
 def parse_source(name: str, text: str) -> set[tuple[str, str]]:
     if name == "rabbit":
+        text = rabbit_spec_source.strip_relayed_sections(text)
         return parse_surge_rules(text) | parse_rabbit_domain_set(text)
     if name != "loyal":
         return parse_surge_rules(text)

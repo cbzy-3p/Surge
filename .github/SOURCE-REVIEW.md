@@ -471,3 +471,70 @@ carries the same 12 networks with no-resolve.
 With these changes the full daily sequence (16 updaters, Telegram sync,
 supplemental comparison, classification audit, rule change review) passes
 against live sources; 343 fetches, none failed.
+
+## Rabbit-Spec Master as media supplement, 2026-12-03
+
+Compared the rebuilt Rabbit-Spec feeds with the other sources. Master China
+(110,268) shares 110,256 rules with Loyalsoldier direct.txt, and Master
+Proxy (27,310) shares 27,288 with Loyalsoldier proxy.txt, so taking Master
+there would only relay Loyalsoldier and grow China ~13x and Proxy ~4x. Both
+stay pinned to 01939bc / 3898296. blackmatrix7 GitHub stopped on 2026-10-27
+and MagicRule needs browser verification, so blackmatrix7 stays a frozen
+baseline in the union rather than being dropped (it still holds 2,052
+GlobalMedia rules no Rabbit-Spec Master feed has).
+
+GlobalMedia and ChinaMedia now also merge the Master feeds (390 and 150
+rules, relayed from Matrix-io) as `rabbit-latest`, beside the pinned
+revision. `RABBIT_LATEST_EXCLUDED` and the IP filter drop: every IP rule
+(no verified owner; one is a single Akamai address), sentry.io,
+byteoversea.com, the dynamic-DNS zone ddo.jp and the broad tiktok keyword
+from GlobalMedia; 163yun.com, bytednsdoc.com, hz.netease.com and
+mam.netease.com from ChinaMedia. Shared AWS endpoints and llnwd.net are
+already removed by the existing shared-infrastructure filter. Net result:
+GlobalMedia 3559 -> 3579 and ChinaMedia 854 -> 891 (Douyin, Kuaishou, Huya,
+Douyu, Ximalaya, Xigua and similar Chinese video and audio services).
+
+The same live replay stopped on the count guard: SukkaW china_ip_ipv6.conf
+went from 3444 to 1286 lines because it now aggregates adjacent prefixes
+(/30 and /31 entries appear). All 1286 prefixes lie inside the current
+ChinaCIDR IPv6 coverage, so the snapshot count ChinaCIDR/skk-ipv6 is reset
+to 1286. A full update_media_rules replay against live sources then passes.
+
+## Rabbit-Spec follows Master everywhere, 2026-12-03 (owner decision)
+
+The owner asked for every upstream to follow its latest data, with merging,
+deduplication, sorting and compaction handled here, and left the scope
+decision to this review. The Rabbit-Spec pins (01939bc for China, Google,
+TikTok, Instagram, Facebook, YouTube, Netflix, ChinaMedia, GlobalMedia and
+Apple; 3898296 for Proxy) are removed; all Rabbit-Spec inputs read Master
+through rabbit_spec_source.py. The earlier note about Master media feeds as a
+supplement is superseded.
+
+Master files are assembled from origin sections. China is 13 manual rules
+plus Loyalsoldier direct.txt (~110k), Proxy is manual + Telegram (Sukka) +
+GitHub (Matrix-io) + Loyalsoldier proxy.txt (~27k), ChinaCIDR is mostly
+Loyalsoldier cncidr, and the other categories come from Matrix-io. Files are
+merged whole except where a Loyalsoldier relay would duplicate another
+published set or another vote:
+- China and Proxy drop the relay. Merging it would grow China 8674 -> 110686
+  and Proxy 7126 -> 26714 as RULE-SETs, while the same scope already ships
+  as CN-Additional.list (a DOMAIN-SET) and NonCN.list (26,488 rules
+  identical to that Proxy). Both stay focused instead.
+- XianYu and Alibaba drop it so Rabbit-Spec China and Loyalsoldier never
+  count as two votes for one dataset.
+- ChinaCIDR keeps it; CIDRs compact into the existing networks.
+Media feeds keep their IP rules; single-address rules are removed only in
+the derived Rule/NoSingleIP copies.
+
+Result: China 8674 -> 8686, Proxy 7126 -> 657. The removed Proxy rules came
+from the deleted pre-rebuild Rabbit-Spec list; 61% of them are in NonCN and
+the rest fall to FINAL in the recommended order. AIGC gains 137 rules from
+SukkaW ai.conf IP additions on the same day. Classification audit and
+supplemental comparison pass. Apple.list keeps akadns.net and
+crashlytics.com, present from other sources before this change.
+
+The switch was applied once with the count guards that compare against the
+pinned revision disabled; snapshots now hold Master counts and the guards
+apply again from the next run. Because Proxy cannot return within 20% of the
+old baseline, the owner authorised moving baseline_commit to the commit that
+publishes these outputs.

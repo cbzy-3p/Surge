@@ -1,12 +1,12 @@
 # NAME: Multi-source-iCloud
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-12-01 06:56:34 UTC
-# RULE COUNT: 65
+# UPDATED: 2026-12-03 11:14:07 UTC
+# RULE COUNT: 66
 # SOURCE: https://raw.githubusercontent.com/SukkaW/Surge/master/Source/non_ip/apple_services.conf
 # SOURCE: https://raw.githubusercontent.com/SukkaW/Surge/master/Source/domainset/icloud_private_relay.conf
 # SOURCE: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/iCloud/iCloud.list
-# SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/01939bcf3275acb310a4e14c1c5dede3bbbeea22/Rules/Apple.list
+# SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/Apple.list
 # SOURCE: https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra/Apple/Apple.list
 # SOURCE: https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/ruleset/apple.txt
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/apple.list
@@ -37,6 +37,7 @@ DOMAIN-SUFFIX,icloud.cn
 DOMAIN-SUFFIX,icloud.com
 DOMAIN-SUFFIX,icloud.com.akadns.net
 DOMAIN-SUFFIX,icloud.com.cn
+DOMAIN-SUFFIX,icloud.com.edgekey.net
 DOMAIN-SUFFIX,icloud.de
 DOMAIN-SUFFIX,icloud.ee
 DOMAIN-SUFFIX,icloud.fi
