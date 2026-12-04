@@ -1,7 +1,8 @@
 # NAME: NonCN (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/NonCN.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 26975
+# RULE COUNT: 27008
+# NOTE: 38 domain rules from Rule/Proxy.list not covered by NonCN were added (domains in Rule/China.list skipped).
 
 .000webhost.com
 .01.org
@@ -518,6 +519,7 @@
 .77bank.co.jp
 .77maott.com
 .7capture.com
+7h15.ru1353t.1s.m4d3.by.5ukk4w.skk.moe
 .7mm.tv
 .7mmtv.sx
 .7mmtv.tv
@@ -1853,6 +1855,7 @@ angle.com.tw
 .annamilk.com
 .annas-archive.gd
 .annas-archive.gl
+.annas-archive.org
 .annas-archive.pk
 .annualpelvicexam.com
 .annualreviews.org
@@ -1951,8 +1954,6 @@ api-p.videomarket.jp
 .app-measurement.com
 .app-pay.jp
 .app-store.wang
-.app.box.com
-.app.smartmailcloud.com
 .app0le.com
 .app756.com
 .appadvice.com
@@ -2293,7 +2294,6 @@ api-p.videomarket.jp
 .appmedia.jp
 .appmediagroup.com
 .approvedusedbmw.com
-.apps.evozi.com
 .apps5.oingo.com
 .appshopper.com
 .appsmail.ru
@@ -2381,6 +2381,7 @@ api-p.videomarket.jp
 .artel.watch
 .arteldoc.com
 .arteldoc.tv
+.articles.sk
 .artificialanalysis.ai
 .artixlinux.org
 .artnudegalleries.com
@@ -2485,6 +2486,7 @@ api-p.videomarket.jp
 .asus.com
 .asuscloud.com
 .asuswebstorage.com
+.asuswrt-merlin.net
 .at.ua
 .atandt.com
 .atb.su
@@ -3594,6 +3596,7 @@ beck-online.beck.de
 .bethesdagamestudios.com
 .bethsoft.com
 .betterbim.com
+.betterdisplay.pro
 .betterexplained.com
 .bettergpt.chat
 .betterhash.net
@@ -3976,6 +3979,7 @@ blizzard.nefficient.co.kr
 .blogterest.net
 .bloodshed.net
 .bloomberg
+.bloomberg.cn
 .bloomberg.co.jp
 .bloomberg.co.kr
 .bloomberg.com
@@ -4553,6 +4557,7 @@ blizzard.nefficient.co.kr
 .bowenpress.com
 .bowlroll.net
 .bowsersinsidestory.com
+.box.com
 .box57.one
 .boxofficemojo.com
 .boxpn.com
@@ -4935,6 +4940,7 @@ bybit.ada.support
 .caime.xyz
 .cairn.info
 .cairnspost.com.au
+.caldigit.com
 .calebelston.com
 .calendarserver.org
 .calendarz.com
@@ -5805,6 +5811,7 @@ cisco.evergage.com
 .clstorage.net
 .club1069.com
 .clubhouse.com
+clubhouse.pubnubapi.com
 .clubhouseapi.com
 .clubseventeen.com
 .clubsweethearts.com
@@ -6482,6 +6489,7 @@ datarouter.apps.netherrealm.com
 .dbgjd.com
 .dbmoscow.ru
 .dbo-dengi.online
+.dbrand.com
 .dcapital.ru
 .dcard.cc
 .dcard.io
@@ -7630,6 +7638,7 @@ dl.begellhouse.com
 .earlytibet.com
 .earngeek.com
 .earpod.net
+.earthcam.com
 .earthdell.com
 .earthvpn.com
 .easic.com
@@ -8322,6 +8331,7 @@ elib.maruzen.co.jp
 .evolver.com
 .evolver3d.com
 .evolverpro.com
+.evozi.com
 .evrofinance.ru
 .evropaelire.org
 .evschool.net
@@ -8944,6 +8954,7 @@ faronics.kayako.com
 .fetlife.com
 .ff.im
 .ffacebook.com
+.ffbbbdc6d3c353211fe2ba39c9f744cd.com
 .ffddff.com
 .fffdm.com
 .fffucked.com
@@ -9638,6 +9649,7 @@ firstsearch.oclc.org
 .ftchinese.com
 .fteproxy.org
 .ftiecla.com
+.ftimg.net
 .ftop.ru
 .ftopx.com
 .ftv.com.tw
@@ -10209,6 +10221,7 @@ firstsearch.oclc.org
 .gitbook.com
 .gitbook.io
 .gitgud.io
+.githack.com
 github-api.arkoselabs.com
 .github.ai
 .github.blog
@@ -10341,6 +10354,7 @@ gitlab-assets.oss-cn-hongkong.aliyuncs.com
 .go-lang.com
 .go-lang.net
 .go-lang.org
+.go-to-library.sk
 .go-to-zlibrary.se
 .go.com
 .go.dev
@@ -11542,6 +11556,7 @@ hb4bbbbb.pmhcjk.com
 .hololens.com
 holoxx.f5.si
 .holyspiritspeaks.org
+.home-assistant.io
 .home-made-porn-movies.com
 .home-made-videos.com
 .home-sex-tapes.com
@@ -12285,6 +12300,7 @@ i.jeded.com
 .ifastnetwork.com
 .ifasttv.com
 .ifcss.org
+.ifixit.com
 .ifontcloud.com
 .iframejav.com
 .ifreewares.com
@@ -13136,6 +13152,7 @@ imperial.insendi.com
 .issquareup.com
 .issuu.com
 .istent.co.kr
+.istockphoto.com
 .istorytell.com
 .istripper.com
 .isupportuyghurs.org
@@ -13675,6 +13692,7 @@ imperial.insendi.com
 .justmysocks4.net
 .justmysockscn.com
 .justnudepic.com
+.justpaste.it
 .justpicsplease.com
 .justporn.com
 .justporn.link
@@ -15218,6 +15236,7 @@ live-patreon-marketing.pantheonsite.io
 .mediamatters.org
 .mediasama.com
 .mediawiki.org
+.medibang.com
 .medical-reserve.co.jp
 .medicalimplants-cadcam.com
 .medium.com
@@ -15886,6 +15905,7 @@ medone-education.thieme.com
 .mixi.co.jp
 .mixi.jp
 .mixi.net
+.mixlr.com
 .mixmaturesex.com
 .mixvintagesex.com
 .mixx.com
@@ -16392,7 +16412,6 @@ muse.jhu.edu
 .my-tbank.ru
 .my.com
 .my.games
-.my.pcloud.com
 .my13la.com
 .my1stflame.com
 .my20dc.com
@@ -16557,6 +16576,7 @@ muse.jhu.edu
 .mysimsracing.com
 .mysinchew.com
 .mysocialworklab.com
+.myspace.com
 .myspacecdn.com
 .mysql.com
 .mystrikingly.com
@@ -16886,6 +16906,7 @@ nbbb1bb7.pmhcjk.com
 .newton.com
 .newxxx24.cc
 .newyorker.com
+.newyorktimes.com
 .nexcat.com
 .nexitally.com
 .nexitallysafe.com
@@ -17576,6 +17597,7 @@ ntppool2.time.nl
 .nyti.ms
 .nytimes.com
 .nytimg.com
+.nytlog.com
 .nytstyle.com
 .o-courier.ru
 .o-uchi.ru
@@ -18351,6 +18373,7 @@ p16-tiktok-dm-sticker-sign-sg.ibyteimg.com
 .pchomeonline.com.tw
 .pchomepay.com.tw
 .pcij.org
+.pcloud.com
 .pcloud.tw
 .pcmarket.com.hk
 .pcre.org
@@ -19312,6 +19335,7 @@ p16-tiktok-dm-sticker-sign-sg.ibyteimg.com
 .privilege.tw
 .privoxy.org
 .prizrak.app
+.probit.com
 .procopytips.com
 .proctoscopeexam.com
 .prod-my.games
@@ -19716,7 +19740,6 @@ q676790b.pmhcjk.com
 .rationalwiki.org
 .ravensoftware.com
 .ravm.tv
-.raw.githack.com
 .rawgit.com
 .rawgithub.com
 .rawstory.com
@@ -19797,6 +19820,7 @@ q676790b.pmhcjk.com
 .readthedocs.com
 .readthedocs.io
 .readthedocs.org
+.readyatdawn.com
 .readydown.com
 .real-homemade-movies.com
 .real-mature-porn.com
@@ -20594,6 +20618,7 @@ scholar.google.cn
 .seaofsolitude.com
 .seaporn.org
 .search.aol.com
+search.arc.net
 .search.com
 .search.xxx
 .searchlightpictures.com
@@ -21168,6 +21193,7 @@ scholar.google.cn
 .singlelogin.app
 .singlelogin.me
 .singlelogin.re
+.singlelogin.rs
 .singlelogin.se
 .singlelogin.site
 .singpao.com.hk
@@ -21314,6 +21340,7 @@ scholar.google.cn
 .smartexpos.com
 .smartfea.com
 .smartline.com.au
+.smartmailcloud.com
 .smartnastran.com
 .smartone.com
 .smartoneholdings.com
@@ -21356,6 +21383,7 @@ scholar.google.cn
 .snapvolumes.com
 .snapwebcams.com
 .snbank.ru
+.snbforums.com
 .sndcdn.com
 .sngb.ru
 .snjulebu.com
@@ -21653,6 +21681,7 @@ scholar.google.cn
 .spideroak.com
 .spiderpool.com
 .spiedigitallibrary.org
+.spiegel.de
 .spigotmc.org
 .spiritofecstasy.com
 .spizoo.com
@@ -22559,6 +22588,7 @@ supercell.helpshift.com
 .the-tls.co.uk
 .the123d.com
 .theaffairs.com
+.theage.com.au
 .theatlantic.com
 .theatrum-belli.com
 .theaustralian.com.au
@@ -23432,6 +23462,7 @@ supercell.helpshift.com
 .twiggit.org
 .twilio.com
 .twilio.jp
+.twimg.co
 .twimg.com
 .twinkboyfriends.tv
 .twinkspornos.com
@@ -23977,6 +24008,7 @@ utcnist3.colorado.edu
 .venmo.info
 .venmo.net
 .venmo.org
+.venturebeat.com
 .ventureswell.com
 .veporn.com
 .vepornhd.club
@@ -25360,6 +25392,7 @@ widgets.stripst.com
 .workspaceone.com
 .workstations.tv
 .world3d.biz
+.worldcat.org
 .worldcuprussia.com
 .worldcurrencycard.co.za
 .worldemojiawards.com
@@ -26409,6 +26442,7 @@ yangzhi.app
 .yinac.xyz
 .yinac5.top
 .yingpianqu.com
+.yingwangtech.cloud
 .yinhdhan.sbs
 .yinhuafish.lat
 .yinmh.com
