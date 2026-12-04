@@ -13,6 +13,30 @@ class NonCNTests(unittest.TestCase):
         self.assertIn('DOMAIN,exact.other.com\n', output)
         self.assertEqual(counts, {'source': 3, 'output': 2})
 
+    def test_supplement_adds_only_uncovered_non_domestic_domains(self):
+        source = 'DOMAIN-SUFFIX,example.com\nDOMAIN,app.keep.org\n'
+        extra = m.domain_rules('DOMAIN-SUFFIX,sub.example.com\n'   # covered by source suffix
+                               'DOMAIN-SUFFIX,new.org\n'           # added
+                               'DOMAIN,exact.net\n'                # added
+                               'DOMAIN-SUFFIX,cn-only.cn\n'        # claimed by China
+                               'DOMAIN,api.cn-only.cn\n'           # covered by China suffix
+                               'DOMAIN-SUFFIX,keep.org\n'          # added, compacts app.keep.org
+                               'DOMAIN-KEYWORD,google\n'           # not a domain rule
+                               'IP-CIDR,1.1.1.0/24,no-resolve\n')
+        exclude = m.domain_rules('DOMAIN-SUFFIX,cn-only.cn\n')
+        with patch.object(m, 'MINIMUM', 1):
+            output, counts = m.build(source, extra, exclude)
+        body = [line for line in output.splitlines() if line and not line.startswith('#')]
+        self.assertEqual(body, ['DOMAIN,exact.net', 'DOMAIN-SUFFIX,example.com',
+                                'DOMAIN-SUFFIX,keep.org', 'DOMAIN-SUFFIX,new.org'])
+        self.assertIn('(3 added)', output)
+        self.assertEqual(counts, {'source': 2, 'output': 4})
+
+    def test_without_supplement_header_is_unchanged(self):
+        with patch.object(m, 'MINIMUM', 1):
+            output, _ = m.build('DOMAIN,example.com\n')
+        self.assertNotIn('SUPPLEMENT', output)
+
     def test_upstream_regex_is_not_published_as_a_literal(self):
         with patch.object(m, 'MINIMUM', 1):
             output, counts = m.build('DOMAIN,example.com\nDOMAIN-REGEX,foo[0-9]\n')
@@ -41,7 +65,8 @@ class NonCNTests(unittest.TestCase):
             old = ''.join(f'DOMAIN,x{i}.example.com\n' for i in range(30))
             target.write_text(old)
             with patch.object(m, 'TARGET', target), patch.object(m, 'SNAPSHOT', snapshot), \
-                 patch.object(m, 'MINIMUM', 1), patch.object(m, 'fetch', return_value='DOMAIN,only.example.com\n'):
+                 patch.object(m, 'MINIMUM', 1), patch.object(m, 'fetch', return_value='DOMAIN,only.example.com\n'), \
+                 patch.object(m, 'SUPPLEMENT', Path(directory) / 'none.list'):
                 with self.assertRaises(RuntimeError):
                     m.main()
             self.assertEqual(target.read_text(), old)
@@ -52,7 +77,8 @@ class NonCNTests(unittest.TestCase):
             target = Path(directory) / 'NonCN.list'
             snapshot = Path(directory) / 'snapshot.json'
             with patch.object(m, 'TARGET', target), patch.object(m, 'SNAPSHOT', snapshot), \
-                 patch.object(m, 'MINIMUM', 1), patch.object(m, 'fetch', return_value='DOMAIN,example.com\n'):
+                 patch.object(m, 'MINIMUM', 1), patch.object(m, 'fetch', return_value='DOMAIN,example.com\n'), \
+                 patch.object(m, 'SUPPLEMENT', Path(directory) / 'none.list'):
                 m.main()
             self.assertIn('DOMAIN,example.com', target.read_text())
             self.assertTrue(snapshot.exists())

@@ -13,6 +13,12 @@ TARGET = ROOT / 'Rule' / 'NonCN.list'
 SNAPSHOT = ROOT / '.github' / 'non-cn-source-snapshot.json'
 SOURCE = 'https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/geolocation-!cn.list'
 MINIMUM = 20_000
+# NonCN replaces Proxy.list in profiles, so it takes the domain rules of the
+# reviewed Proxy.list that the source misses. Domains that China.list claims
+# are skipped, so nothing domestic moves to Proxy. Both files are generated
+# earlier in the same workflow run.
+SUPPLEMENT = ROOT / 'Rule' / 'Proxy.list'
+SUPPLEMENT_EXCLUDE = ROOT / 'Rule' / 'China.list'
 
 
 # Expand only anchored literal sequences, finite character classes and literal
@@ -55,7 +61,32 @@ def expand_regex(pattern):
     return {(kind, domain) for domain in choices}
 
 
-def build(text):
+def domain_rules(text):
+    """DOMAIN / DOMAIN-SUFFIX rules of a reviewed rule file; other types are ignored."""
+    rules = set()
+    for raw in text.splitlines():
+        parts = [part.strip() for part in strip_comment(raw).split(',')]
+        if len(parts) >= 2 and parts[0] in {'DOMAIN', 'DOMAIN-SUFFIX'}:
+            rules.add((parts[0], parts[1].lower().rstrip('.')))
+    return rules
+
+
+def covered(rule, suffixes, exact):
+    kind, value = rule
+    return (kind == 'DOMAIN' and value in exact) or covering_suffix(value, suffixes) is not None
+
+
+def supplement(rules, extra, exclude):
+    """Rules from `extra` that neither `rules` nor `exclude` already cover."""
+    suffixes = {v for k, v in rules if k == 'DOMAIN-SUFFIX'}
+    exact = {v for k, v in rules if k == 'DOMAIN'}
+    ex_suffixes = {v for k, v in exclude if k == 'DOMAIN-SUFFIX'}
+    ex_exact = {v for k, v in exclude if k == 'DOMAIN'}
+    return {rule for rule in extra
+            if not covered(rule, suffixes, exact) and not covered(rule, ex_suffixes, ex_exact)}
+
+
+def build(text, extra=frozenset(), exclude=frozenset()):
     rules = set()
     regex_review = {}
     expanded = set()
@@ -94,10 +125,14 @@ def build(text):
             path.write_text(json.dumps({'expansions': regex_review, 'covered_by_suffix': covered}, indent=2, sort_keys=True) + '\n')
     if len(rules) < MINIMUM:
         raise RuntimeError(f'NonCN source unexpectedly small: {len(rules)}')
-    output_rules = compact(rules | expanded)
+    added = supplement(rules | expanded, extra, exclude)
+    output_rules = compact(rules | expanded | added)
+    header = ['# NAME: NonCN', '# FORMAT: Surge Rule Set', f'# SOURCE: {SOURCE}']
+    if extra:
+        header.append(f'# SUPPLEMENT: Rule/{SUPPLEMENT.name} domain rules not covered above, '
+                      f'excluding Rule/{SUPPLEMENT_EXCLUDE.name} ({len(added)} added)')
     output = '\n'.join([
-        '# NAME: NonCN', '# FORMAT: Surge Rule Set',
-        f'# SOURCE: {SOURCE}', f'# RULE COUNT: {len(output_rules)}',
+        *header, f'# RULE COUNT: {len(output_rules)}',
         '# NOTE: Maintained domain classification, not the complement of CN/IP ranges.',
         '# ORDER: Specific services and domestic DIRECT rules precede this broad Proxy set.',
         '', *[f'{kind},{value}' for kind, value in sorted(output_rules)], ''])
@@ -109,7 +144,9 @@ def main():
     previous = TARGET.read_text() if TARGET.exists() else ''
     if previous:
         validate_text(TARGET, previous)
-    output, counts = build(fetch(SOURCE))
+    extra = domain_rules(SUPPLEMENT.read_text()) if SUPPLEMENT.exists() else set()
+    exclude = domain_rules(SUPPLEMENT_EXCLUDE.read_text()) if SUPPLEMENT_EXCLUDE.exists() else set()
+    output, counts = build(fetch(SOURCE), extra, exclude)
     if SNAPSHOT.exists():
         snapshot = json.loads(SNAPSHOT.read_text())
         if snapshot.get('version') != 1:
