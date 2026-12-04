@@ -28,7 +28,7 @@ class SurgeRuleTests(unittest.TestCase):
             ("DOMAIN-SUFFIX", "claude-code.mintlify.app"),
         })
 
-    def test_magicrule_failure_does_not_replace_existing_output_or_snapshot(self):
+    def test_fetch_failure_does_not_replace_existing_output_or_snapshot(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             target = root / "Kingsoft.list"
@@ -38,7 +38,6 @@ class SurgeRuleTests(unittest.TestCase):
             with patch.object(UPDATE_RULES, "OUT", root), \
                  patch.object(UPDATE_RULES, "SNAPSHOT", snapshot), \
                  patch.object(UPDATE_RULES, "TARGETS", {"Kingsoft": {}}), \
-                 patch.object(UPDATE_RULES, "fetch_category", side_effect=RuntimeError("checksum mismatch")), \
                  patch.object(UPDATE_RULES, "fetch", side_effect=RuntimeError("github unavailable")), \
                  patch("builtins.print"):
                 with self.assertRaises(RuntimeError):
@@ -46,21 +45,21 @@ class SurgeRuleTests(unittest.TestCase):
             self.assertEqual(target.read_text(), "old rules")
             self.assertEqual(snapshot.read_text(), "old snapshot")
 
-    def test_magicrule_failure_falls_back_to_blackmatrix7_github(self):
+    def test_claude_baseline_is_bm7_anthropic_plus_published_rules(self):
         fetched = []
         def fetch(url):
             fetched.append(url)
             return "DOMAIN-SUFFIX,example.com\n"
         with tempfile.TemporaryDirectory() as directory, \
              patch.object(UPDATE_RULES, "OUT", Path(directory)), \
-             patch.object(UPDATE_RULES, "fetch_category", side_effect=KeyError("manifest")), \
-             patch.object(UPDATE_RULES, "fetch", side_effect=fetch), \
-             patch("builtins.print"):
+             patch.object(UPDATE_RULES, "fetch", side_effect=fetch):
             (Path(directory) / "Claude.list").write_text("DOMAIN-SUFFIX,claude.com\n")
-            text, url = UPDATE_RULES.fetch_magicrule_or_bm7("Claude")
+            text, url = UPDATE_RULES.fetch_bm7_baseline("Claude")
+            kingsoft_url = UPDATE_RULES.fetch_bm7_baseline("Kingsoft")[1]
         self.assertEqual(text, "DOMAIN-SUFFIX,example.com\nDOMAIN-SUFFIX,claude.com\n")
         self.assertEqual(url, f"{UPDATE_RULES.BM7_BASE}/Anthropic/Anthropic.list")
-        self.assertEqual(fetched, [url])
+        self.assertEqual(kingsoft_url, f"{UPDATE_RULES.BM7_BASE}/Kingsoft/Kingsoft.list")
+        self.assertEqual(fetched, [url, kingsoft_url])
 
     def test_update_log_reports_each_files_own_source_counts(self):
         mapping = {"rabbit": None, "conners": None, "loyal": None, "yuu": None}

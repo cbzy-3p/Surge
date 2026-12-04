@@ -538,3 +538,19 @@ pinned revision disabled; snapshots now hold Master counts and the guards
 apply again from the next run. Because Proxy cannot return within 20% of the
 old baseline, the owner authorised moving baseline_commit to the commit that
 publishes these outputs.
+
+## MagicRule removed; coverage guard for CIDR sources, 2026-12-04
+
+MagicRule's index (magicrule.pages.dev/data/index/Surge.json) returned HTTP
+404 on the 2026-12-04 run, after weeks of browser verification and 429s, so
+Kingsoft, GoogleVoice, OKX and Claude fell back to blackmatrix7 GitHub on
+every run. magicrule_source.py and its test are removed and update_rules.py
+reads the blackmatrix7 GitHub category directly (Claude keeps the published
+rules in its baseline). A live run produced byte-identical rule files.
+
+The media updater's count guard compared CIDR sources by line count, which
+stopped the whole 2026-12-03 update when SukkaW merged adjacent IPv6 prefixes
+(3444 -> 1286 lines, same coverage). CIDR-only sources and outputs now also
+record address coverage (IPv4 /24 and IPv6 /48 units, after collapsing) as
+`@v4` / `@v6` snapshot keys, and the guard checks those instead of lines.
+Real shrinkage of covered address space is still rejected.

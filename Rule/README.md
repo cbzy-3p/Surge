@@ -46,7 +46,7 @@ RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/XianYu.list,D
 
 另外核对过、没有接入的上游：szkane `AiDomain.list` 混入 google、youtube、gmail、bing 等宽泛关键词和后缀；ACL4SSR、Repcz、Coldvvater、blackmatrix7 OpenAI/Gemini/Bard、ConnersHua GenAI 的内容已全部被覆盖；blackmatrix7 Copilot 多出的只有 MSN、Bing 和微软遥测。Yuu518 的 `DOMAIN-REGEX` 规则 Surge 规则集不支持，简单的主机正则转换为等价或更宽的 `DOMAIN-WILDCARD`，无法安全转换的丢弃。国内 AI 分类（`category-ai-cn`、deepseek、trae 国内域名）不并入，避免国内服务被代理。所有 AI 走同一策略时只订阅 `AIGC.list` 即可，不必再同时引用 Claude 与 OpenAI。
 
-`Claude.list` 与 `OpenAI.list` 继续每日更新，供需要给它们单独指定策略的配置使用，此时放在 `AIGC.list` 和 `Proxy.list` 前面。Claude 每日从 MagicRule、ConnersHua 和 Yuu518 的 Anthropic 分类合并：已核对的 Claude 域名和精确服务端点固定保留，上游新增的、域名标签含 claude 或 anthropic 的条目（如 `claude-code.mintlify.app`）自动并入；sentry.io、intercom.io 等共享 SaaS 依赖和宽泛关键词不进入 Claude 专项，由 AIGC 覆盖。MagicRule 目录目前不再公开清单地址，Anthropic 分类会退回 blackmatrix7 GitHub 加上一份已发布规则作为基线。适用于 Surge iOS。
+`Claude.list` 与 `OpenAI.list` 继续每日更新，供需要给它们单独指定策略的配置使用，此时放在 `AIGC.list` 和 `Proxy.list` 前面。Claude 每日从 blackmatrix7、ConnersHua 和 Yuu518 的 Anthropic 分类合并：已核对的 Claude 域名和精确服务端点固定保留，上游新增的、域名标签含 claude 或 anthropic 的条目（如 `claude-code.mintlify.app`）自动并入；sentry.io、intercom.io 等共享 SaaS 依赖和宽泛关键词不进入 Claude 专项，由 AIGC 覆盖。blackmatrix7 GitHub 的 Anthropic 分类较薄，因此以它加上一份已发布规则作为基线。适用于 Surge iOS。
 
 `AIGC.list`、`GlobalMedia.list` 和 `ChinaCIDR.list` 在分类相符时优先使用 SukkaW，再按分类补充 blackmatrix7、Rabbit-Spec、ConnersHua 和 Yuu518。YouTube、Netflix、ChinaMedia、China 等更细分类不使用 SukkaW 的宽泛集合硬凑，改由 blackmatrix7 建立分类边界，其他固定来源补充。China 以域名为主，ChinaCIDR 专门合并并压缩中国 IPv4、IPv6 网段。
 
@@ -127,15 +127,15 @@ DOMAIN-SUFFIX,content-storage-download.googleapis.com,Proxy
 | Loyalsoldier | 每日更新 | 补充与国内集合对照 |
 | ConnersHua | 正常维护 | 补充 |
 | blackmatrix7 GitHub | 2026-10-27 起停更，作者转向 MagicRule | 保留为冻结基线，不再视为主力（取并集，停更不会减少覆盖） |
-| MagicRule | 规则清单改为网页验证后提供，并有限流，无法作为自动更新的主来源 | 仅 Kingsoft、GoogleVoice、OKX 在用，失败时自动退回 blackmatrix7 GitHub |
+| MagicRule | 2026-12-04 起目录地址返回 404，此前已改为网页验证并限流 | 不再使用；Kingsoft、GoogleVoice、OKX、Claude 直接读取 blackmatrix7 GitHub |
 
 合并方式是取并集，停更的上游不会删减已有覆盖，只是不再带来新增。每次更新的 Actions 摘要会列出声明更新日期超过 30 天的上游文件，用来尽早发现整库停更。
 
-## MagicRule 迁移与更新检查
+## 更新检查
 
-bm7 的新入口为 https://magicrule.pages.dev/#/c/Surge 。目前 Kingsoft、GoogleVoice、OKX 已改为从目录解析对应 manifest，再获取完整文本产物，检查分类、数量和 SHA-256 后合并。三项迁移前后规则正文一致。其余分类继续使用原来源，待分类差异和清单一致性核实后迁移，不直接替换成目录页面或固定带版本的产物地址。详细检查结果见 `.github/magicrule-review.json`。
+MagicRule（bm7 的新入口）已无法自动拉取，相关代码已移除，原迁移核对记录保留在 `.github/magicrule-review.json`。
 
-后续可按覆盖、分类准确性和稳定性自主替换或补充其他上游；SukkaW 仍为优先来源。无法确认可删除的覆盖保留，来源变更须记录证据并检查独立订阅。每次自动更新在拉取前校验已提交规则，拉取后校验全部输出并执行跨文件覆盖审计，最后一次提交规则和快照。来源失败、清单不一致或数量异常时不发布部分结果。
+后续可按覆盖、分类准确性和稳定性自主替换或补充其他上游；SukkaW 仍为优先来源。无法确认可删除的覆盖保留，来源变更须记录证据并检查独立订阅。每次自动更新在拉取前校验已提交规则，拉取后校验全部输出并执行跨文件覆盖审计，最后一次提交规则和快照。来源失败、清单不一致或数量异常时不发布部分结果。纯 IP 网段的来源（如 ChinaCIDR 的各上游）按覆盖的地址范围判断是否异常，上游合并或拆分网段只改变行数，不会误报。
 
 ## CN 与 NonCN
 

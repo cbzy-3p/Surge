@@ -33,10 +33,8 @@ MANUAL = {"AppStore", "Novel", "One", "SafeW", "soulapp", "web3"}
 def configured_sources() -> dict:
     catalog = {}
     for name, mapping in rules.TARGETS.items():
-        primary = f"{rules.BM7_BASE}/{name}/{name}.list"
-        if name in rules.MAGICRULE_TARGETS:
-            text = (ROOT / "Rule" / f"{name}.list").read_text(encoding="utf-8")
-            primary = re.search(r"^# SOURCE: (https://\S+)", text, re.MULTILINE).group(1)
+        category = rules.BM7_CATEGORY.get(name, name)
+        primary = f"{rules.BM7_BASE}/{category}/{category}.list"
         urls = [primary]
         for key, base in (("rabbit", rules.RABBIT_BASE), ("conners", rules.CONNERS_BASE),
                           ("loyal", rules.LOYAL_BASE), ("yuu", rules.YUU_BASE)):

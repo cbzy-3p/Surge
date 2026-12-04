@@ -645,10 +645,43 @@ def load_snapshot() -> dict[str, int]:
     return {key: int(value) for key, value in data.get("counts", {}).items()}
 
 
+COVERAGE_SUFFIXES = ("@v4", "@v6")
+# Coverage units: IPv4 in /24 networks, IPv6 in /48 networks.
+COVERAGE_SHIFT = {"IP-CIDR": 8, "IP-CIDR6": 80}
+
+
+def cidr_coverage(rules: set[tuple[str, str]]) -> dict[str, int] | None:
+    """Address coverage of a CIDR-only rule set, or None for any other set.
+
+    Line counts of CIDR lists swing whenever an upstream merges or splits
+    adjacent prefixes (SukkaW IPv6 went 3444 -> 1286 lines on 2026-12-03 with
+    unchanged coverage), so CIDR-only sets are guarded by coverage instead.
+    """
+    if not rules or any(kind not in COVERAGE_SHIFT for kind, _ in rules):
+        return None
+    coverage = {}
+    for kind, suffix in (("IP-CIDR", "@v4"), ("IP-CIDR6", "@v6")):
+        networks = [ipaddress.ip_network(value) for rule_kind, value in rules if rule_kind == kind]
+        addresses = sum(n.num_addresses for n in ipaddress.collapse_addresses(networks))
+        coverage[suffix] = addresses >> COVERAGE_SHIFT[kind]
+    return coverage
+
+
+def record_count(snapshot: dict[str, int], key: str, rules: set[tuple[str, str]]) -> None:
+    snapshot[key] = len(rules)
+    coverage = cidr_coverage(rules)
+    if coverage:
+        for suffix, value in coverage.items():
+            snapshot[key + suffix] = value
+
+
 def validate_snapshot(previous: dict[str, int], current: dict[str, int]) -> None:
     anomalies: list[str] = []
     for name, old in previous.items():
         if name not in current or old < 20:
+            continue
+        if any(name + suffix in current for suffix in COVERAGE_SUFFIXES):
+            # CIDR-only: the coverage keys below are checked instead.
             continue
         new = current[name]
         if new * 100 < old * 65 or new > old * 5 // 2:
@@ -719,7 +752,7 @@ def main() -> None:
                 rules = filter_aigc_aggregate(rules)
             if len(rules) < minimum:
                 raise RuntimeError(f"{name}/{source_name} source unexpectedly small: {len(rules)} < {minimum}")
-            snapshot[f"{name}/{source_name}"] = len(rules)
+            record_count(snapshot, f"{name}/{source_name}", rules)
             combined.update(rules)
             urls.append(url)
         if name == "ChinaCIDR":
@@ -746,7 +779,7 @@ def main() -> None:
         media, media_urls = outputs["GlobalMedia"]
         outputs["GlobalMedia"] = exclude_ai_services(media, outputs["AIGC"][0]), media_urls
     for name, (output, _urls) in outputs.items():
-        snapshot[f"{name}/output"] = len(output)
+        record_count(snapshot, f"{name}/output", output)
     validate_snapshot(load_snapshot(), snapshot)
     for name, (rules, urls) in outputs.items():
         write_if_changed(name, rules, urls)
