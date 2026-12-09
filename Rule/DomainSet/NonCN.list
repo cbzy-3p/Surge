@@ -1,7 +1,7 @@
 # NAME: NonCN (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/NonCN.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 27008
+# RULE COUNT: 27020
 
 .000webhost.com
 .01.org
@@ -518,7 +518,7 @@
 .77bank.co.jp
 .77maott.com
 .7capture.com
-7h15.ru1353t.1s.m4d3.by.5ukk4w.skk.moe
+7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe
 .7mm.tv
 .7mmtv.sx
 .7mmtv.tv
@@ -4886,6 +4886,9 @@ bybit.ada.support
 .bybit.biz
 .bybit.cloud
 .bybit.com
+.bybit.eu
+.bybit.kz
+.bybit.org
 .bybitglobal.com
 .bycbe.com
 .bycsi.com
@@ -8955,6 +8958,7 @@ faronics.kayako.com
 .ffacebook.com
 .ffbbbdc6d3c353211fe2ba39c9f744cd.com
 .ffddff.com
+.ffe390afd658c19dcbf707e0597b846d.de
 .fffdm.com
 .fffucked.com
 .fflick.com
@@ -14606,6 +14610,7 @@ live-patreon-marketing.pantheonsite.io
 .lrfz.com
 .lrip.org
 .lrysgee.xyz
+.ls0tls0tls0tls0tls0tls0tls0tls0k
 .lsawards.com
 .lsd.org.hk
 .lsj2.shop
@@ -17867,6 +17872,7 @@ ood.opsource.net
 .open.firstory.me
 .openai.com
 .openai.org
+.openaimerge.com
 .openamt.com
 .openapiplatform.com
 .openapiservice.com
@@ -18353,6 +18359,7 @@ p16-tiktok-dm-sticker-sign-sg.ibyteimg.com
 .paywb.com
 .paywb.ru
 .payypal.com
+.payzonaecom.com
 .pbabes.com
 .pbjar1205.pro
 .pbs.org
@@ -19519,6 +19526,7 @@ q676790b.pmhcjk.com
 .qcomgeo2.com
 .qctconnect.com
 .qdiehzz7.me
+.qgcmz.com
 .qgirl.com.tw
 .qi-gong.me
 .qianbai.tw
@@ -20620,6 +20628,7 @@ scholar.google.cn
 search.arc.net
 .search.com
 .search.xxx
+.searchgpt.com
 .searchlightpictures.com
 .searx.me
 .seasidestory.tokyo
@@ -24831,6 +24840,7 @@ vsmarketplacebadge.apphb.com
 .waccas.com
 .wadax.ne.jp
 .waffle1999.com
+.waifulabs.com
 .waildberies.ru
 .wainao.me
 .waisongcha.com
@@ -25448,6 +25458,7 @@ ws.audioscrobbler.com
 .wsjplus.com
 .wsjshop.com
 .wsjwine.com
+.wsot2022.com
 .wtfpass.com
 .wtfpeople.com
 .wtmobile.com
@@ -25832,6 +25843,7 @@ ws.audioscrobbler.com
 .xn--ruq8a011kt6y.xn--hxt814e
 .xn--sgt856gbjl.cc
 .xn--sjqr38j.com
+.xn--tiq30f9x7a5ym3tz.com
 .xn--tkry91n.com
 .xn--u2u927b.com
 .xn--ubt498knmf.com

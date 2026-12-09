@@ -1,7 +1,7 @@
 # NAME: Multi-source-Proxy
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-12-03 11:14:04 UTC
+# UPDATED: 2026-12-09 01:52:53 UTC
 # RULE COUNT: 657
 # SOURCE: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Proxy/Proxy.list
 # SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/Proxy.list
@@ -11,7 +11,7 @@
 # VERIFIED SUPPLEMENTS: oaistatic.com, oaiusercontent.com; BM7 OpenAI and Yuu518 openai, reviewed 2026-10-31.
 # NOTE: Sources are normalized, merged, deduplicated and compacted; Loyalsoldier is used for cross-checking; broad foreign coverage lives in NonCN.list.
 
-DOMAIN,7h15.ru1353t.1s.m4d3.by.5ukk4w.skk.moe
+DOMAIN,7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe
 DOMAIN,a248.e.akamai.net
 DOMAIN,a771.dscq.akamai.net
 DOMAIN,addons.mozilla.org
