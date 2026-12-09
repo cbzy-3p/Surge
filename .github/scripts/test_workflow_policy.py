@@ -58,10 +58,17 @@ class WorkflowPolicyTests(unittest.TestCase):
         rules = read_workflow("update-rules")
         self.assertNotIn("\nconcurrency:", rules)
         update = rules.split("\n  update:\n", 1)[1]
-        self.assertRegex(update, r"group: surge-generated-content-")
+        # The job-level concurrency block must be exactly these three settings,
+        # active (not commented out), so branch writes stay serialized and queued.
+        block = re.search(r"\n    concurrency:\n((?:      [^\n]*\n)+)", update)
+        self.assertIsNotNone(block, "update job has no concurrency block")
+        lines = [line.strip() for line in block.group(1).splitlines() if line.strip()]
+        self.assertEqual(lines, [
+            "group: surge-generated-content-${{ github.ref }}",
+            "cancel-in-progress: false",
+            "queue: max",
+        ])
         self.assertIn("ref: ${{ github.ref }}", update)
-        self.assertIn("cancel-in-progress: false", update)
-        self.assertIn("queue: max", update)
 
     def test_full_validation_precedes_joint_snapshot_commit(self):
         update = read_workflow("update-rules").split("\n  update:\n", 1)[1]
