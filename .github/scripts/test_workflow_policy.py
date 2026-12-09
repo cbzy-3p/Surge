@@ -57,18 +57,25 @@ class WorkflowPolicyTests(unittest.TestCase):
     def test_generated_content_writer_locks_and_refreshes_branch(self):
         rules = read_workflow("update-rules")
         self.assertNotIn("\nconcurrency:", rules)
-        update = rules.split("\n  update:\n", 1)[1]
-        # The job-level concurrency block must be exactly these three settings,
-        # active (not commented out), so branch writes stay serialized and queued.
-        block = re.search(r"\n    concurrency:\n((?:      [^\n]*\n)+)", update)
+        # Only the update job's own lines: stop at the next job (two-space key).
+        job = re.search(r"\n  update:\n((?:(?:    [^\n]*)?\n)*?)(?=  \S|\Z)", rules)
+        self.assertIsNotNone(job, "no update job")
+        body = job.group(1)
+        block = re.search(r"^    concurrency:\n((?:      [^\n]*\n)+)", body, re.M)
         self.assertIsNotNone(block, "update job has no concurrency block")
-        lines = [line.strip() for line in block.group(1).splitlines() if line.strip()]
-        self.assertEqual(lines, [
-            "group: surge-generated-content-${{ github.ref }}",
-            "cancel-in-progress: false",
-            "queue: max",
-        ])
-        self.assertIn("ref: ${{ github.ref }}", update)
+        settings = {}
+        for raw in block.group(1).splitlines():
+            line = raw.split(" #", 1)[0].strip()
+            if not line or line.startswith("#"):
+                continue
+            key, _, value = line.partition(":")
+            settings[key.strip()] = value.strip()
+        self.assertEqual(settings, {
+            "group": "surge-generated-content-${{ github.ref }}",
+            "cancel-in-progress": "false",
+            "queue": "max",
+        })
+        self.assertIn("ref: ${{ github.ref }}", body)
 
     def test_full_validation_precedes_joint_snapshot_commit(self):
         update = read_workflow("update-rules").split("\n  update:\n", 1)[1]
