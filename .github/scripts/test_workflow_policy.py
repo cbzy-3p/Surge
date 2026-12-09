@@ -54,19 +54,14 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertNotIn("workflow_call'", update)
         self.assertIn("contents: write", update)
 
-    def test_generated_content_writers_share_lock_and_refresh_branch(self):
+    def test_generated_content_writer_locks_and_refreshes_branch(self):
         rules = read_workflow("update-rules")
-        modules = read_workflow("update-modules")
         self.assertNotIn("\nconcurrency:", rules)
         update = rules.split("\n  update:\n", 1)[1]
-        group = re.search(r"group: (.+)", update).group(1)
-        self.assertIn("group: " + group.replace("${{ github.ref }}", "refs/heads/main"), modules)
+        self.assertRegex(update, r"group: surge-generated-content-")
         self.assertIn("ref: ${{ github.ref }}", update)
-        self.assertIn("ref: main", modules)
         self.assertIn("cancel-in-progress: false", update)
-        self.assertIn("cancel-in-progress: false", modules)
         self.assertIn("queue: max", update)
-        self.assertIn("queue: max", modules)
 
     def test_full_validation_precedes_joint_snapshot_commit(self):
         update = read_workflow("update-rules").split("\n  update:\n", 1)[1]
@@ -116,7 +111,7 @@ class WorkflowPolicyTests(unittest.TestCase):
                 self.assertIn("if: github.event_name == 'workflow_dispatch'", text)
 
     def test_schedules_are_unchanged(self):
-        for name, cron in (("update-rules", "17 16 * * *"), ("update-modules", "29 16 * * *"), ("audit-rules", "35 16 * * *")):
+        for name, cron in (("update-rules", "17 16 * * *"), ("audit-rules", "35 16 * * *")):
             with self.subTest(workflow=name):
                 self.assertIn(f'cron: "{cron}"', read_workflow(name))
 

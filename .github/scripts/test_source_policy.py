@@ -43,8 +43,6 @@ class SourcePolicyTest(unittest.TestCase):
         }
         preferred = {"SukkaW", "blackmatrix7", "Rabbit-Spec", "ConnersHua", "Loyalsoldier", "Yuu518"}
         for path in SCRIPT_DIR.glob("update_*.py"):
-            if path.name == "update_modules.py":
-                continue
             for node in ast.walk(ast.parse(path.read_text())):
                 if not isinstance(node, ast.Constant) or not isinstance(node.value, str) or not node.value.startswith("https://"):
                     continue
