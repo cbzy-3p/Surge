@@ -138,8 +138,9 @@ class MediaRuleTests(unittest.TestCase):
     def test_aigc_includes_claude_and_openai_sets(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "Claude.list").write_text("# h\nDOMAIN-SUFFIX,claude.example\n")
-            (root / "OpenAI.list").write_text("IP-ASN,20473,no-resolve\nDOMAIN,api.openai.example\n")
+            (root / "Claude.list").write_text("# h\nDOMAIN-SUFFIX,claude.ai\nDOMAIN-SUFFIX,sentry.io\n")
+            (root / "OpenAI.list").write_text(
+                "IP-ASN,20473,no-resolve\nDOMAIN,api.openai.com\nDOMAIN-SUFFIX,stripe.com\n")
             snapshot = root / "snapshot.json"
             with patch.object(MEDIA, "RULE_DIR", root), \
                  patch.object(MEDIA, "SNAPSHOT", snapshot), \
@@ -148,9 +149,113 @@ class MediaRuleTests(unittest.TestCase):
                  patch.object(MEDIA, "fetch", return_value="DOMAIN-SUFFIX,new.example\n"):
                 MEDIA.main()
             output = (root / "AIGC.list").read_text()
-            for line in ("DOMAIN-SUFFIX,claude.example", "DOMAIN,api.openai.example",
-                         "IP-ASN,20473,no-resolve", "DOMAIN-SUFFIX,new.example"):
+            # Included sets feed AIGC, but only the three vendors' rules are published.
+            for line in ("DOMAIN-SUFFIX,claude.ai", "DOMAIN,api.openai.com"):
                 self.assertIn(line, output)
+            for line in ("IP-ASN,20473", "DOMAIN-SUFFIX,stripe.com", "DOMAIN-SUFFIX,sentry.io",
+                         "DOMAIN-SUFFIX,new.example"):
+                self.assertNotIn(line, output)
+
+    def test_aigc_allowlist_keeps_only_three_vendors(self):
+        voice = {("IP-CIDR", "23.102.140.112/28"), ("IP-ASN", "1")}
+        kept = {
+            ("DOMAIN-SUFFIX", "chatgpt.com"), ("DOMAIN", "cdn.oaistatic.com"),
+            ("DOMAIN-SUFFIX", "crixet.com"), ("DOMAIN", "openai-api.arkoselabs.com"),
+            ("DOMAIN", "chatgpt.livekit.cloud"),
+            ("DOMAIN-WILDCARD", "chatgpt-async-webps-prod-*-*.webpubsub.azure.com"),
+            ("DOMAIN-SUFFIX", "claude.ai"), ("DOMAIN", "anthropic.auth0.com"),
+            ("DOMAIN-SUFFIX", "gemini.google.com"), ("DOMAIN", "geminiweb-pa.clients6.google.com"),
+            ("DOMAIN-SUFFIX", "aistudio.google.com"), ("DOMAIN-SUFFIX", "notebooklm.google.com"),
+            ("DOMAIN-SUFFIX", "labstailwind.pa.googleapis.com"),
+            ("IP-CIDR", "23.102.140.112/28"), ("IP-ASN", "399358"),
+        }
+        dropped = {
+            # shared third-party services, including from included vendor sets
+            ("DOMAIN-SUFFIX", "sentry.io"), ("DOMAIN-SUFFIX", "stripe.com"),
+            ("DOMAIN-SUFFIX", "auth0.com"), ("DOMAIN-SUFFIX", "intercom.io"),
+            ("DOMAIN-SUFFIX", "statsigapi.net"), ("DOMAIN-SUFFIX", "livekit.cloud"),
+            ("DOMAIN", "client-api.arkoselabs.com"), ("DOMAIN", "browser-intake-datadoghq.com"),
+            # keywords are never published, even vendor-named ones
+            ("DOMAIN-KEYWORD", "openai"), ("DOMAIN-KEYWORD", "claude"), ("DOMAIN-KEYWORD", "sift"),
+            ("URL-REGEX", "https://www\\.google\\.com/.*continue=https://gemini\\.google\\.com.+"),
+            # Vertex AI and Google AI products outside Gemini itself
+            ("DOMAIN-SUFFIX", "aiplatform.googleapis.com"), ("DOMAIN", "cloudaicompanion.googleapis.com"),
+            ("DOMAIN-SUFFIX", "cloudcode-pa.googleapis.com"), ("DOMAIN-SUFFIX", "discoveryengine.googleapis.com"),
+            ("DOMAIN-SUFFIX", "jules.google"), ("DOMAIN-SUFFIX", "flow.google"), ("DOMAIN-SUFFIX", "gemma.ai"),
+            ("DOMAIN-SUFFIX", "antigravity.google"), ("DOMAIN-SUFFIX", "deepmind.google"),
+            ("DOMAIN", "appsgenaiserver-pa.googleapis.com"),
+            # lookalikes and unrelated AI
+            ("DOMAIN-SUFFIX", "ai.com"), ("DOMAIN-SUFFIX", "notopenai.com"), ("DOMAIN-SUFFIX", "claude.example"),
+            ("DOMAIN-SUFFIX", "byteoversea.com"), ("DOMAIN-SUFFIX", "perplexity.ai"),
+            # IP rules: hosting networks and unverified hosts
+            ("IP-ASN", "20473"), ("IP-CIDR", "24.199.123.28/32"), ("IP-ASN", "1"),
+        }
+        self.assertEqual(MEDIA.allow_aigc(kept | dropped, voice), kept)
+
+    def test_aigc_exact_hosts_never_admit_subdomains(self):
+        rules = {
+            ("DOMAIN-SUFFIX", "chatgpt.livekit.cloud"), ("DOMAIN-SUFFIX", "turn.livekit.cloud"),
+            ("DOMAIN-SUFFIX", "anthropic.auth0.com"), ("DOMAIN-SUFFIX", "claude-code.mintlify.app"),
+            ("DOMAIN", "evil.chatgpt.livekit.cloud"), ("DOMAIN-SUFFIX", "x.anthropic.auth0.com"),
+            ("DOMAIN", "webchannel-alkalimakersuite-pa.clients6.google.com"),
+        }
+        self.assertEqual(MEDIA.allow_aigc(rules, set()), {
+            ("DOMAIN", "chatgpt.livekit.cloud"), ("DOMAIN", "turn.livekit.cloud"),
+            ("DOMAIN", "anthropic.auth0.com"), ("DOMAIN", "claude-code.mintlify.app"),
+        })
+
+    def test_aigc_drops_shared_services_from_supplements_and_vendor_feeds(self):
+        """Shared services entering through REVIEWED_SUPPLEMENTS or a vendor-only feed are not published."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "Claude.list").write_text("DOMAIN-SUFFIX,claude.ai\n")
+            (root / "OpenAI.list").write_text("DOMAIN-SUFFIX,openai.com\n")
+            snapshot = root / "snapshot.json"
+            feeds = {
+                "https://vendor.example": "DOMAIN-SUFFIX,gemini.google.com\nDOMAIN-SUFFIX,segment.io\n",
+            }
+            with patch.object(MEDIA, "RULE_DIR", root), \
+                 patch.object(MEDIA, "SNAPSHOT", snapshot), \
+                 patch.object(MEDIA, "REVIEWED_SUPPLEMENTS", {"AIGC": {
+                     ("DOMAIN-SUFFIX", "featuregates.org"), ("DOMAIN", "o33249.ingest.sentry.io"),
+                     ("DOMAIN-SUFFIX", "chatgpt.com"),
+                 }}), \
+                 patch.object(MEDIA, "CONFIGS", {"AIGC": [("vendor", "https://vendor.example", "surge", 1)]}), \
+                 patch.object(MEDIA, "fetch", side_effect=lambda url: feeds[url]):
+                MEDIA.main()
+            output = (root / "AIGC.list").read_text()
+            for line in ("DOMAIN-SUFFIX,chatgpt.com", "DOMAIN-SUFFIX,gemini.google.com",
+                         "DOMAIN-SUFFIX,claude.ai", "DOMAIN-SUFFIX,openai.com"):
+                self.assertIn(line, output)
+            for host in ("featuregates.org", "sentry.io", "segment.io"):
+                self.assertNotIn(host, output)
+
+    def test_aigc_allowlist_does_not_change_globalmedia_exclusion(self):
+        """GlobalMedia excludes AI services using the pre-allowlist AIGC set."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "Claude.list").write_text("DOMAIN-SUFFIX,claude.ai\n")
+            (root / "OpenAI.list").write_text("DOMAIN-SUFFIX,openai.com\nDOMAIN-SUFFIX,sentry.io\n")
+            snapshot = root / "snapshot.json"
+            feeds = {
+                "https://ai.example": "DOMAIN-SUFFIX,chatgpt.com\n",
+                "https://media.example": "DOMAIN-SUFFIX,sentry.io\nDOMAIN-SUFFIX,netflix.com\n",
+            }
+            with patch.object(MEDIA, "RULE_DIR", root), \
+                 patch.object(MEDIA, "SNAPSHOT", snapshot), \
+                 patch.object(MEDIA, "REVIEWED_SUPPLEMENTS", {}), \
+                 patch.object(MEDIA, "CONFIGS", {
+                     "AIGC": [("test", "https://ai.example", "surge", 1)],
+                     "GlobalMedia": [("test", "https://media.example", "surge", 1)],
+                 }), \
+                 patch.object(MEDIA, "fetch", side_effect=lambda url: feeds[url]):
+                MEDIA.main()
+            aigc = (root / "AIGC.list").read_text()
+            media = (root / "GlobalMedia.list").read_text()
+            self.assertNotIn("sentry.io", aigc)
+            # sentry.io came in through the included OpenAI set: still kept out of GlobalMedia
+            self.assertNotIn("sentry.io", media)
+            self.assertIn("DOMAIN-SUFFIX,netflix.com", media)
 
     def test_v2fly_includes_are_expanded_without_cn_entries(self):
         files = {

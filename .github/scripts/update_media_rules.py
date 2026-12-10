@@ -233,6 +233,88 @@ def filter_aigc_vendors(rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
 # same run by update_rules.py), so one AIGC rule set never covers less than the
 # three subscriptions did together.
 AIGC_INCLUDED_RULE_FILES = ("Claude.list", "OpenAI.list")
+
+# Final allowlist for the published AIGC set. Every source above (vendor-
+# dedicated lists, the included OpenAI/Claude sets and the reviewed
+# supplements) still feeds the candidate set, but only rules owned by the three
+# services in scope are published: OpenAI (ChatGPT, Sora, API, Prism), Anthropic
+# Claude, and Gemini itself (web, app, API, AI Studio, NotebookLM). Shared
+# third-party services (Sentry, Stripe, Auth0, Intercom, Statsig, Segment,
+# Algolia, LaunchDarkly, Datadog...), whole platforms (Vertex AI) and other
+# Google AI products (Flow, Jules, Opal, Antigravity, Gemma, Code Assist...) are
+# left to the later rules. A suffix also admits its subdomains; exact hosts and
+# wildcards admit only themselves, so a source DOMAIN-SUFFIX on an exact host
+# is published as DOMAIN. DOMAIN-KEYWORD, URL-REGEX and unknown IPs are never
+# published.
+AIGC_ALLOWED_SUFFIXES = {
+    # OpenAI
+    "openai.com", "openai.org", "chatgpt.com", "chatgpt.site", "chat.com",
+    "oaistatic.com", "oaiusercontent.com", "oaistatsig.com", "sora.com",
+    "searchgpt.com", "crixet.com", "openaimerge.com",
+    "openai.com.cdn.cloudflare.net", "openaiapi-site.azureedge.net",
+    "openaicom.imgix.net",
+    # Anthropic
+    "anthropic.com", "claude.ai", "claude.com", "claude.dev", "clau.de",
+    "claudeusercontent.com", "claudemcpclient.com", "claudemcpcontent.com",
+    "ant.dev", "antspace.dev",
+    # Gemini (web, app, API, AI Studio, NotebookLM)
+    "gemini.google", "gemini.google.com", "gemini.gstatic.com",
+    "generativelanguage.googleapis.com", "generativeai.google",
+    "aistudio.google.com", "ai.studio", "makersuite.google.com", "ai.google.dev",
+    "bard.google.com",
+    "notebooklm.google", "notebooklm.google.com", "notebook.google",
+    "notebook.google.com", "notebooklm.cloud.google.com",
+    "labstailwind.pa.googleapis.com",  # Tailwind became NotebookLM
+}
+AIGC_ALLOWED_HOSTS = {
+    # OpenAI-only hosts on third-party platforms
+    "openaiassets.blob.core.windows.net",
+    "openaicomproductionae4b.blob.core.windows.net",
+    "openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net",
+    "production-openaicom-storage.azureedge.net",
+    "openai-api.arkoselabs.com", "openai.qualtrics.com",
+    # ChatGPT voice on LiveKit, as listed by v2fly openai; the shared
+    # livekit.cloud suffix stays out.
+    "chatgpt.livekit.cloud", "host.livekit.cloud", "turn.livekit.cloud",
+    # Anthropic-only hosts on third-party platforms
+    "anthropic.auth0.com", "anthropic-com.ghost.io",
+    "anthropic.com.cdn.cloudflare.net", "servd-anthropic-website.b-cdn.net",
+    "claude-code.mintlify.app",
+    # Gemini
+    "generativelanguage.mtls.googleapis.com",
+    "geminiweb-pa.clients.google.com", "geminiweb-pa.clients6.google.com",
+    "alkalicore-pa.clients6.google.com", "alkalimakersuite-pa.clients6.google.com",
+    "notebooklm-pa.googleapis.com", "notebooklm.googleapis.com",
+}
+AIGC_ALLOWED_WILDCARDS = {"chatgpt-async-webps-prod-*-*.webpubsub.azure.com"}
+# IP rules other than these come only from the SukkaW AI source, whose ranges
+# are the ChatGPT Voice networks OpenAI publishes (openai.com/chatgpt-voice.json).
+AIGC_ALLOWED_IP_RULES = {
+    ("IP-ASN", "399358"),  # Anthropic
+    ("IP-CIDR", "160.79.104.0/21"),  # Anthropic
+    ("IP-CIDR6", "2607:6bc0::/32"),  # Anthropic
+}
+AIGC_ALLOWED_IP_SOURCE = "skk-ip"
+
+
+def allow_aigc(rules: set[tuple[str, str]], voice_ips: set[tuple[str, str]]) -> set[tuple[str, str]]:
+    """Keep only rules owned by OpenAI, Anthropic Claude or Gemini itself."""
+    allowed_ips = AIGC_ALLOWED_IP_RULES | {rule for rule in voice_ips if rule[0] in {"IP-CIDR", "IP-CIDR6"}}
+
+    def allowed(rule: tuple[str, str]) -> tuple[str, str] | None:
+        kind, value = rule
+        if kind in AIGC_IP_TYPES:
+            return rule if rule in allowed_ips else None
+        if kind in {"DOMAIN", "DOMAIN-SUFFIX"} and covering_suffix(value, AIGC_ALLOWED_SUFFIXES) is not None:
+            return rule
+        if kind in {"DOMAIN", "DOMAIN-SUFFIX"} and value in AIGC_ALLOWED_HOSTS:
+            # An exact host never admits its subdomains.
+            return ("DOMAIN", value)
+        if kind == "DOMAIN-WILDCARD" and value in AIGC_ALLOWED_WILDCARDS:
+            return rule
+        return None
+
+    return {kept for kept in map(allowed, rules) if kept is not None}
 # Simple anchored host regexes (Yuu518 emits DOMAIN-REGEX, which Surge rule
 # sets do not accept) become DOMAIN-WILDCARD: each regex wildcard turns into *,
 # which matches the same hosts and never fewer.
@@ -795,10 +877,17 @@ def main() -> None:
         output = compact(combined)
         if name == "AIGC":
             output = drop_keyword_covered(output)
+            # GlobalMedia keeps excluding everything the AI sources list, so it
+            # is computed from the set before the vendor allowlist below.
+            aigc_candidates = output
+            voice_ips = fetched.get(("AIGC", AIGC_ALLOWED_IP_SOURCE), set())
+            allowed = allow_aigc(combined, voice_ips)
+            print(f"AIGC allowlist dropped {len(combined) - len(allowed)} candidate rules")
+            output = compact(allowed)
         outputs[name] = output, urls
     if "AIGC" in outputs and "GlobalMedia" in outputs:
         media, media_urls = outputs["GlobalMedia"]
-        ai_services.update(outputs["AIGC"][0])
+        ai_services.update(aigc_candidates)
         outputs["GlobalMedia"] = exclude_ai_services(media, ai_services), media_urls
     for name, (output, _urls) in outputs.items():
         record_count(snapshot, f"{name}/output", output)
