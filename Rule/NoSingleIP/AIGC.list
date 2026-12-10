@@ -1,8 +1,8 @@
-# NOTE: Copy of Rule/AIGC.list with single-address IP rules removed (IP-CIDR /32, IP-CIDR6 /128): 839 rules removed, nothing else changed.
+# NOTE: Copy of Rule/AIGC.list with single-address IP rules removed (IP-CIDR /32, IP-CIDR6 /128): 861 rules removed, nothing else changed.
 # NAME: Multi-source-AIGC
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-12-08 14:52:10 UTC
+# UPDATED: 2026-12-10 06:16:39 UTC
 # RULE COUNT: 114
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/openai.list
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/anthropic.list
