@@ -616,3 +616,15 @@ Rabbit-Spec build and are mostly not mainland allocations (Zoho
 136.143.x, RIPE 2001:678::/29 and 2a0x blocks). The Rabbit-Spec minimum
 moves from 9000 to 4000 and its snapshot counts are refreshed (approved by
 the owner); SukkaW, blackmatrix7 and Yuu518 keep their minimums.
+
+## 2026-12-10 AIGC 发布白名单（只保留 OpenAI、Claude、Gemini 本体）
+
+AIGC 仍从原有专属来源、多厂商来源、`OpenAI.list`、`Claude.list` 和已审补充项合并候选规则，但发布前统一经过 `allow_aigc` 白名单：
+
+- 只发布 OpenAI（ChatGPT、Sora、API、Prism）、Anthropic Claude、Gemini 本体（网页、App、API、AI Studio、NotebookLM）的专属后缀与专属主机。
+- 共享第三方服务（Sentry、Stripe、Auth0、Intercom、Statsig、Segment、Algolia、LaunchDarkly、Datadog 等）、Vertex AI（`aiplatform`）、Gemini Code Assist（`cloudaicompanion`、`cloudcode-pa`）、Agentspace（`discoveryengine`）以及 Flow、Jules、Opal、Antigravity、Gemma、DeepMind 等其他 Google AI 产品不再发布，交由后续规则处理。
+- `DOMAIN-KEYWORD` 与 `URL-REGEX` 不发布。
+- IP 只发布 SukkaW AI 源中的网段（OpenAI 公布的 ChatGPT Voice 网段）和 Anthropic 已核实的 `AS399358`、`160.79.104.0/21`、`2607:6bc0::/32`。`AS20473`（Vultr 整网）与 `24.199.123.28/32`、`64.23.132.171/32`（DigitalOcean，无归属证据）移除。
+- ChatGPT 语音使用的 `chatgpt.livekit.cloud`、`host.livekit.cloud`、`turn.livekit.cloud` 作为已批准的精确例外保留；共享的 `livekit.cloud` 后缀不再发布。
+- 精确主机即使来源写成 `DOMAIN-SUFFIX`，也只发布为 `DOMAIN`，不放行其子域（如上述 LiveKit 主机，以及 Anthropic 托管在 Auth0、Ghost、Mintlify 上的主机）。
+- GlobalMedia 对 AI 服务的排除仍使用白名单之前的 AIGC 候选集合，输出不变（同一份录制输入回放，除 AIGC 外其余产物逐条一致）。

@@ -1,9 +1,9 @@
-# NOTE: Copy of Rule/AIGC.list with single-address IP rules removed (IP-CIDR /32, IP-CIDR6 /128): 861 rules removed, nothing else changed.
+# NOTE: Copy of Rule/AIGC.list with single-address IP rules removed (IP-CIDR /32, IP-CIDR6 /128): 859 rules removed, nothing else changed.
 # NAME: Multi-source-AIGC
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-12-10 06:16:39 UTC
-# RULE COUNT: 114
+# UPDATED: 2026-12-10 14:27:34 UTC
+# RULE COUNT: 72
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/openai.list
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/anthropic.list
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/google-gemini.list
@@ -21,109 +21,68 @@
 # NOTE: Sources are normalized, merged, deduplicated and compacted without reducing coverage.
 
 DOMAIN,alkalicore-pa.clients6.google.com
-DOMAIN,antigravity-auto-updater-974169037036.us-central1.run.app
-DOMAIN,antigravity-pa.googleapis.com
-DOMAIN,antigravity.googleapis.com
-DOMAIN,appsgenaiserver-pa.clients.google.com
-DOMAIN,appsgenaiserver-pa.clients6.google.com
-DOMAIN,appsgenaiserver-pa.googleapis.com
-DOMAIN,cloudaicompanion.googleapis.com
+DOMAIN,alkalimakersuite-pa.clients6.google.com
+DOMAIN,anthropic-com.ghost.io
+DOMAIN,anthropic.auth0.com
+DOMAIN,anthropic.com.cdn.cloudflare.net
+DOMAIN,chatgpt.livekit.cloud
+DOMAIN,claude-code.mintlify.app
+DOMAIN,geminiweb-pa.clients.google.com
+DOMAIN,geminiweb-pa.clients6.google.com
 DOMAIN,generativelanguage.mtls.googleapis.com
-DOMAIN,jules.googleapis.com
+DOMAIN,host.livekit.cloud
 DOMAIN,notebooklm-pa.googleapis.com
-DOMAIN,static.cloudflareinsights.com
-DOMAIN-SUFFIX,ai.com
+DOMAIN,notebooklm.googleapis.com
+DOMAIN,openai-api.arkoselabs.com
+DOMAIN,openai.qualtrics.com
+DOMAIN,openaiassets.blob.core.windows.net
+DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
+DOMAIN,openaicomproductionae4b.blob.core.windows.net
+DOMAIN,production-openaicom-storage.azureedge.net
+DOMAIN,servd-anthropic-website.b-cdn.net
+DOMAIN,turn.livekit.cloud
 DOMAIN-SUFFIX,ai.google.dev
 DOMAIN-SUFFIX,ai.studio
-DOMAIN-SUFFIX,aicode.googleapis.com
-DOMAIN-SUFFIX,aida.googleapis.com
-DOMAIN-SUFFIX,aiplatform.eu.rep.googleapis.com
-DOMAIN-SUFFIX,aiplatform.googleapis.com
-DOMAIN-SUFFIX,aiplatform.mtls.googleapis.com
-DOMAIN-SUFFIX,aiplatform.us.rep.googleapis.com
-DOMAIN-SUFFIX,aisandbox-pa.googleapis.com
 DOMAIN-SUFFIX,aistudio.google.com
-DOMAIN-SUFFIX,algolia.net
 DOMAIN-SUFFIX,ant.dev
-DOMAIN-SUFFIX,antigravity-unleash.goog
-DOMAIN-SUFFIX,antigravity.google
-DOMAIN-SUFFIX,antigravity.google.com
+DOMAIN-SUFFIX,anthropic.com
 DOMAIN-SUFFIX,antspace.dev
-DOMAIN-SUFFIX,api.statsig.com
-DOMAIN-SUFFIX,auth0.com
 DOMAIN-SUFFIX,bard.google.com
-DOMAIN-SUFFIX,businessaicode.eu.rep.googleapis.com
-DOMAIN-SUFFIX,businessaicode.googleapis.com
-DOMAIN-SUFFIX,businessaicode.mtls.googleapis.com
-DOMAIN-SUFFIX,businessaicode.us.rep.googleapis.com
-DOMAIN-SUFFIX,cdn.usefathom.com
 DOMAIN-SUFFIX,chat.com
 DOMAIN-SUFFIX,chatgpt.com
 DOMAIN-SUFFIX,chatgpt.site
 DOMAIN-SUFFIX,clau.de
-DOMAIN-SUFFIX,client-api.arkoselabs.com
-DOMAIN-SUFFIX,cloudcode-pa.googleapis.com
+DOMAIN-SUFFIX,claude.ai
+DOMAIN-SUFFIX,claude.com
+DOMAIN-SUFFIX,claude.dev
+DOMAIN-SUFFIX,claudemcpclient.com
+DOMAIN-SUFFIX,claudemcpcontent.com
+DOMAIN-SUFFIX,claudeusercontent.com
 DOMAIN-SUFFIX,crixet.com
-DOMAIN-SUFFIX,daily-cloudcode-pa.googleapis.com
-DOMAIN-SUFFIX,daily-cloudcode-pa.sandbox.googleapis.com
-DOMAIN-SUFFIX,deepmind.com
-DOMAIN-SUFFIX,deepmind.google
-DOMAIN-SUFFIX,discoveryengine.googleapis.com
-DOMAIN-SUFFIX,discoveryengine.mtls.googleapis.com
-DOMAIN-SUFFIX,eu-discoveryengine.googleapis.com
-DOMAIN-SUFFIX,eu-discoveryengine.mtls.googleapis.com
-DOMAIN-SUFFIX,featuregates.org
-DOMAIN-SUFFIX,flow.google
-DOMAIN-SUFFIX,flow.google.com
-DOMAIN-SUFFIX,geller-pa.googleapis.com
 DOMAIN-SUFFIX,gemini.google
 DOMAIN-SUFFIX,gemini.google.com
 DOMAIN-SUFFIX,gemini.gstatic.com
-DOMAIN-SUFFIX,gemma.ai
 DOMAIN-SUFFIX,generativeai.google
 DOMAIN-SUFFIX,generativelanguage.googleapis.com
-DOMAIN-SUFFIX,identrust.com
-DOMAIN-SUFFIX,intercom.io
-DOMAIN-SUFFIX,intercomcdn.com
-DOMAIN-SUFFIX,jules.google
-DOMAIN-SUFFIX,jules.google.com
 DOMAIN-SUFFIX,labstailwind.pa.googleapis.com
-DOMAIN-SUFFIX,launchdarkly.com
-DOMAIN-SUFFIX,livekit.cloud
 DOMAIN-SUFFIX,makersuite.google.com
 DOMAIN-SUFFIX,notebook.google
 DOMAIN-SUFFIX,notebook.google.com
 DOMAIN-SUFFIX,notebooklm.cloud.google.com
+DOMAIN-SUFFIX,notebooklm.google
+DOMAIN-SUFFIX,notebooklm.google.com
 DOMAIN-SUFFIX,oaistatic.com
 DOMAIN-SUFFIX,oaistatsig.com
 DOMAIN-SUFFIX,oaiusercontent.com
-DOMAIN-SUFFIX,observeit.net
-DOMAIN-SUFFIX,opal.goog
-DOMAIN-SUFFIX,opal.google
-DOMAIN-SUFFIX,opal.google.com
-DOMAIN-SUFFIX,opal.withgoogle.com
-DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com
-DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com
+DOMAIN-SUFFIX,openai.com
+DOMAIN-SUFFIX,openai.com.cdn.cloudflare.net
+DOMAIN-SUFFIX,openai.org
+DOMAIN-SUFFIX,openaiapi-site.azureedge.net
+DOMAIN-SUFFIX,openaicom.imgix.net
+DOMAIN-SUFFIX,openaimerge.com
 DOMAIN-SUFFIX,searchgpt.com
-DOMAIN-SUFFIX,segment.io
-DOMAIN-SUFFIX,sentry.io
 DOMAIN-SUFFIX,sora.com
-DOMAIN-SUFFIX,statsigapi.net
-DOMAIN-SUFFIX,stitch.withgoogle.com
-DOMAIN-SUFFIX,stripe.com
-DOMAIN-SUFFIX,us-discoveryengine.googleapis.com
-DOMAIN-SUFFIX,us-discoveryengine.mtls.googleapis.com
-DOMAIN-KEYWORD,alkalimakersuite-pa.clients6.google.com
-DOMAIN-KEYWORD,anthropic
-DOMAIN-KEYWORD,claude
-DOMAIN-KEYWORD,datadoghq
-DOMAIN-KEYWORD,geminiweb-pa.clients
-DOMAIN-KEYWORD,labs.google
-DOMAIN-KEYWORD,notebooklm.google
-DOMAIN-KEYWORD,openai
-DOMAIN-KEYWORD,sift
 DOMAIN-WILDCARD,chatgpt-async-webps-prod-*-*.webpubsub.azure.com
-URL-REGEX,https://www\.google\.com/.*continue=https://gemini\.google\.com.+
 IP-CIDR,134.138.50.120/31,no-resolve
 IP-CIDR,160.79.104.0/21,no-resolve
 IP-CIDR,172.128.34.220/31,no-resolve
@@ -132,5 +91,4 @@ IP-CIDR,74.152.64.2/31,no-resolve
 IP-CIDR,9.205.248.20/31,no-resolve
 IP-CIDR,9.205.94.184/31,no-resolve
 IP-CIDR6,2607:6bc0::/32,no-resolve
-IP-ASN,20473,no-resolve
 IP-ASN,399358,no-resolve
