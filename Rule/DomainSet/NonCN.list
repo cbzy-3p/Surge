@@ -1,7 +1,7 @@
 # NAME: NonCN (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/NonCN.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 27020
+# RULE COUNT: 27022
 
 .000webhost.com
 .01.org
@@ -17389,7 +17389,6 @@ nbbb1bb7.pmhcjk.com
 .nthlink.com
 .ntl.fyi
 .ntnews.com.au
-ntp-c.colorado.edu
 .ntp-os01.ocn.ad.jp
 .ntp-tk01.ocn.ad.jp
 .ntp-tk02.ocn.ad.jp
@@ -17407,7 +17406,7 @@ ntp-c.colorado.edu
 ntp.time.nl
 .ntp.tohoku.ac.jp
 .ntp.tut.ac.jp
-.ntp.ufe.cz
+ntp.ufe.cz
 ntp0.ntp-servers.net
 .ntp0.ring.gr.jp
 .ntp1.jst.mfeed.ad.jp
@@ -19644,6 +19643,8 @@ q676790b.pmhcjk.com
 .qwant.de
 .qwant.fr
 .qwant.it
+.qwen.ai
+.qwenlm.ai
 .qysg.cc
 .qysg7.buzz
 .qysg8.buzz
@@ -21933,6 +21934,7 @@ search.arc.net
 .stc.com.sa
 .stcroixmosquito.com
 .stcroixmosquitoproject.com
+stdtime.gov.hk
 .stealthex.io
 .steam-api.com
 .steam-chat.com
@@ -22921,9 +22923,13 @@ supercell.helpshift.com
 .tiltbrush.com
 .timdir.com
 .time-messenger.ru
+time.chu.nrc.ca
 .time.com
 .time.gov
-.time.nrc.ca
+time.hko.hk
+time.nrc.ca
+time.smg.gov.mo
+time.ufe.cz
 .timefxapp.com
 .timelinestoryteller.com
 .timerbank.ru
@@ -23794,10 +23800,6 @@ ubisoft.siteintercept.qualtrics.com
 .ustream.tv
 .usvimosquito.com
 .usvimosquitoproject.com
-ut1-time.colorado.edu
-utcnist.colorado.edu
-utcnist2.colorado.edu
-utcnist3.colorado.edu
 .utdstc.com
 .utopianpal.com
 .uug22.com

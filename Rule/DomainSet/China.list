@@ -1,7 +1,7 @@
 # NAME: China (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/China.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 8707
+# RULE COUNT: 8706
 # NOTE: 2 rules a DOMAIN-SET cannot express are left out: DOMAIN-KEYWORD,sleep.pokemon; DOMAIN-WILDCARD,*-mihayo.akamaized.net
 
 .0033.cn
@@ -6043,6 +6043,7 @@ p16-tiktokcdn-com.akamaized.net
 .qingstor.com
 .qingting.fm
 .qingtingai.net
+.qingtingfm.com
 .qingtingtrip.com
 .qingzhouip.com
 .qiniu.com
@@ -6135,8 +6136,6 @@ p16-tiktokcdn-com.akamaized.net
 .qweather.com
 .qweather.net
 .qweatherapi.com
-.qwen.ai
-.qwenlm.ai
 .qwps.cn
 .qy.net
 .qyer.com
