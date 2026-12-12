@@ -8,7 +8,7 @@
 
 所有可独立引用的分流规则均统一存放在 `Rule/`。`.list` 与 `.txt` 对 Surge 的匹配行为没有差别；本目录统一使用 `.list`，仅用于保持链接和命名一致。
 
-来源固定按 `SukkaW`、`blackmatrix7`、`Rabbit-Spec`、`ConnersHua`、`Loyalsoldier`、`Yuu518` 的顺序检查。SukkaW 优先用于存在同等分类的原生 Surge 规则，blackmatrix7 负责细分类基线，其余四个来源补充和交叉核对。六个来源均没有对应分类或覆盖明确不足时，才使用其他持续维护的来源。
+选源和核对时按 `SukkaW`、`blackmatrix7`、`Rabbit-Spec`、`ConnersHua`、`Loyalsoldier`、`Yuu518` 的顺序检查。SukkaW 优先用于存在同等分类的原生 Surge 规则，blackmatrix7 负责细分类基线，其余四个来源补充和交叉核对。这里的顺序只用于选择和核对来源，不是运行时的主备切换：同一分类接入的各来源取并集后统一去重，不按来源裁决条目归属，任一必需来源异常时整批不发布。各分类的接入方式不同，见下方「上游状态与优先级」中的分类来源表。六个来源均没有对应分类或覆盖明确不足时，才使用其他持续维护的来源。
 
 目标是轻量但不漏匹配。先合并可靠来源，再做不会缩小覆盖范围的精确去重、父子域压缩和 CIDR 合并；无法证明冗余的规则保留。小红书、抖音、微信和 Apple Intelligence 使用各自已核对过的专用来源。Soul 和 Web3 保留人工确认内容，不盲目合并宽泛的加密货币或云服务规则。
 
@@ -134,10 +134,35 @@ DOMAIN-SUFFIX,content-storage-download.googleapis.com,Proxy
 | Rabbit-Spec | 2026-11-30 起每份文件按「来源分节」拼装（Matrix-io、手动维护、Loyalsoldier 转发等），多数分类条数变少 | 所有分类都跟随 Master 最新版，不钉版本，整份合并后统一去重、排序、压缩。China 和 Proxy 里转发的 Loyalsoldier 全量（约 11 万、2.7 万条）不并入，它们的覆盖已由 `CN-Additional.list`（DOMAIN-SET）和 `NonCN.list` 提供，避免在 RULE-SET 里重复一份 |
 | Loyalsoldier | 每日更新 | 补充与国内集合对照 |
 | ConnersHua | 正常维护 | 补充 |
-| blackmatrix7 GitHub | 2026-10-27 起停更，作者转向 MagicRule | 保留为冻结基线，不再视为主力（取并集，停更不会减少覆盖） |
+| blackmatrix7 GitHub | 2026-10-27 起停更，作者转向 MagicRule | 保留为停更基线，不再视为主力（取并集，停更不会减少覆盖）。仍从 `master` 分支读取，没有锁定提交 |
 | MagicRule | 2026-12-04 起目录地址返回 404，此前已改为网页验证并限流 | 不再使用；Kingsoft、GoogleVoice、OKX、Claude 直接读取 blackmatrix7 GitHub |
 
 合并方式是取并集，停更的上游不会删减已有覆盖，只是不再带来新增。每次更新的 Actions 摘要会列出声明更新日期超过 30 天的上游文件，用来尽早发现整库停更。
+
+各分类实际接入的来源（由 `audit_source_inventory.py` 的配置清单整理，2026-12-12）：
+
+| 分类 | 方式 | 来源 |
+|---|---|---|
+| Bybit、N26 | 主源＋V2Fly 备用 | Yuu518、V2Fly |
+| AppStore、Novel、One、SafeW、soulapp、web3 | 人工或实机维护 | — |
+| CN-Additional | 单一来源 | static-file-global.353355.xyz |
+| NonCN | 单一来源 | Yuu518（另补 Proxy 中未覆盖的域名） |
+| AIGC | 取并集 | SukkaW、Rabbit-Spec、ConnersHua、Yuu518、V2Fly、dler-io |
+| AppleMusic、AppleTV、Claude、Cryptocurrency、OpenAI、PayPal | 取并集 | blackmatrix7、ConnersHua、Yuu518 |
+| Binance、GitHub、Kingsoft、OKX | 取并集 | blackmatrix7、Yuu518 |
+| China、ChinaMedia、Facebook | 取并集 | blackmatrix7、Rabbit-Spec、Yuu518 |
+| ChinaCIDR、GlobalMedia | 取并集 | SukkaW、blackmatrix7、Rabbit-Spec、Yuu518 |
+| Crypto、GoogleVoice | 取并集 | blackmatrix7、ConnersHua |
+| Google | 取并集 | blackmatrix7、Rabbit-Spec、ConnersHua、Loyalsoldier、Yuu518 |
+| Instagram、Netflix、TikTok、YouTube | 取并集 | blackmatrix7、Rabbit-Spec、ConnersHua、Yuu518 |
+| Telegram_All | 取并集 | SukkaW、blackmatrix7、Rabbit-Spec、ConnersHua、Loyalsoldier、Yuu518 |
+| AppleIntelligence | 取并集＋保留实机证据 | SukkaW、blackmatrix7、ConnersHua、Yuu518 |
+| douyin、Twitter | 取并集＋保留实机证据 | blackmatrix7、Yuu518 |
+| WeChat | 取并集＋保留实机证据 | blackmatrix7、ConnersHua |
+| XiaoHongShu | 取并集＋保留实机证据 | blackmatrix7、Yuu518、wresource、bgpeer、dl123100 |
+| Alibaba、Apple、AppleDownload、iCloud | 取并集＋范围检查 | SukkaW、blackmatrix7、Rabbit-Spec、ConnersHua、Loyalsoldier、Yuu518 |
+| Proxy | 取并集＋范围检查 | blackmatrix7、Rabbit-Spec、ConnersHua、Loyalsoldier、Yuu518 |
+| XianYu | 取并集＋范围检查 | blackmatrix7、Rabbit-Spec、Loyalsoldier、Yuu518 |
 
 ## 更新检查
 
@@ -176,7 +201,7 @@ Apple 与 GlobalMedia 的共享新增单独检查。相对固定基准新增共�
 
 每次统一更新生成 Actions 摘要和 `rule-review-update` 附件，保留 14 天。附件包含实际下载原文、URL、内容哈希、时间、失败记录、来源清单、规则在来源中的出现记录、分类交叉、补充来源差集以及候选补丁。下载成功、语法通过和分类核实分别记录。出现记录用于追溯，CIDR 压缩、精确范围筛选及人工条目仍需查看生成逻辑。失败的可选补充比较会显示不可用；必需来源或发布审查失败时，当前在线文件继续可用。
 
-多源按分类边界接入。CN-Additional 保留单一活动源，并与国内多源集合做语义比较；NonCN 与 Loyalsoldier 做相关数据比较；Bybit、N26 每次额外核对 V2Fly，保留原主源和备用逻辑。Novel、One、SafeW、Soul 和 Web3 按人工或实机证据维护。Rabbit 转发、Loyalsoldier/V2Fly 相关数据、Yuu 尚未证实的血缘和 Proxy 固定版本输入都会标注在来源清单中。新增可靠同分类来源时，先检查精确域名与后缀语义、差集、共享云范围及现有覆盖，再接入合并。
+多源按分类边界接入。CN-Additional 保留单一活动源，并与国内多源集合做语义比较；NonCN 与 Loyalsoldier 做相关数据比较；Bybit、N26 每次额外核对 V2Fly，保留原主源和备用逻辑。Novel、One、SafeW、Soul 和 Web3 按人工或实机证据维护。Rabbit 转发、Loyalsoldier/V2Fly 相关数据、Yuu 尚未证实的血缘都会标注在来源清单中。Proxy 的 Rabbit-Spec 输入与其他分类一样跟随 Master，去掉其中转发的 Loyalsoldier 全量后再合并。新增可靠同分类来源时，先检查精确域名与后缀语义、差集、共享云范围及现有覆盖，再接入合并。
 
 遇到审查失败，先看该次附件的差集及原文，修正异常来源或核实有效新增，重新运行验证。确认内容后再更新固定基准。排查时应保留阈值和基准的审阅记录。
 
