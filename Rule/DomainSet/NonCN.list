@@ -1,7 +1,7 @@
 # NAME: NonCN (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/NonCN.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 27022
+# RULE COUNT: 27023
 
 .000webhost.com
 .01.org
@@ -19644,6 +19644,7 @@ q676790b.pmhcjk.com
 .qwant.fr
 .qwant.it
 .qwen.ai
+.qwen.com
 .qwenlm.ai
 .qysg.cc
 .qysg7.buzz
