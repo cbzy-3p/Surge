@@ -1,7 +1,7 @@
 # NAME: NonCN (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/NonCN.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 27023
+# RULE COUNT: 27026
 
 .000webhost.com
 .01.org
@@ -1403,6 +1403,7 @@ agb9r0ad.qllfkl.com
 .alexanderstreet.com
 .alfa.me
 .alfabank.ru
+.alfabank.sale
 .alfabank.st
 .alfadirect.ru
 .alfera.com.hk
@@ -22299,6 +22300,7 @@ supercell.helpshift.com
 .t-ofp.ru
 .t-pulse.ru
 .t-splines.com
+.t-static-wv.ru
 .t-static.ru
 .t-stekovka.ru
 .t-tech.dev
@@ -22410,6 +22412,7 @@ supercell.helpshift.com
 .taylorfrancis.com
 .tb-esim.ru
 .tb.pro
+.tb.ru
 .tbank-online.com
 .tbank.ru
 .tbcollege.org
