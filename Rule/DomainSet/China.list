@@ -1,7 +1,7 @@
 # NAME: China (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/China.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 8706
+# RULE COUNT: 8709
 # NOTE: 2 rules a DOMAIN-SET cannot express are left out: DOMAIN-KEYWORD,sleep.pokemon; DOMAIN-WILDCARD,*-mihayo.akamaized.net
 
 .0033.cn
@@ -887,6 +887,7 @@ app.moegirl.org.cn
 .applogcdn.com
 .applysquare.com
 .applysquare.net
+.appmiaoda.com
 .appracle.com
 .appshike.com
 .appsimg.com
@@ -5327,6 +5328,7 @@ izattime.qcomgeo2.com
 .mnc015.mcc460.pub.3gppnetwork.org
 .mndqlib.net
 .mnw.cn
+.moark.com
 .mob.com
 .mobike.com
 .mobmore.com
@@ -6729,6 +6731,7 @@ storage.moegirl.org.cn
 .t3go.cn
 .t8tms.com
 .t9tms.com
+.tabbit.com
 .tacool.com
 .tadu.com
 .tai3.cn
