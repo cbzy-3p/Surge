@@ -1,7 +1,7 @@
 # NAME: NonCN (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/NonCN.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 27033
+# RULE COUNT: 27089
 
 .000webhost.com
 .01.org
@@ -518,7 +518,6 @@
 .77bank.co.jp
 .77maott.com
 .7capture.com
-7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe
 .7mm.tv
 .7mmtv.sx
 .7mmtv.tv
@@ -837,6 +836,7 @@ a4e8s8k3.map2.ssl.hwcdn.net
 .addtodropbox.com
 .addyoutube.com
 .adelaidenow.com.au
+.adfox.ru
 .adgoogle.net
 .adguard-dns.com
 .adguard-dns.io
@@ -937,6 +937,7 @@ a4e8s8k3.map2.ssl.hwcdn.net
 .adidasusnews.com
 .adinst.com
 .admeld.com
+.admetrica.ru
 .admob-cn.com
 .admob.com
 .adobe-aemassets-value.com
@@ -987,8 +988,13 @@ adobeereg.com
 .adpl.org.hk
 .adporn.cc
 .adpornu.xyz
+.ads-pixiv.net
 .ads-twitter.com
+.adsadvisor.io
 .adsense.com
+.adsensecustomsearchads.com
+.adsenseformobileapps.com
+.adsgram.ai
 .adskcloud.com
 .adskcloud.net
 .adskeng.net
@@ -1064,6 +1070,10 @@ adobeereg.com
 .adventuresbydisney.com
 .advertfan.com
 .advertisercommunity.com
+.advertiserscommunity.com
+.adwords-community.com
+.adwords.com
+.adwordsexpress.com
 .adx.promo
 .aebn.com
 .aecexcellence.com
@@ -1645,6 +1655,7 @@ agb9r0ad.qllfkl.com
 .amatura.com
 .amazingcuckold.com
 .amazon
+.amazon-adsystem.com
 .amazon-fashions.com
 .amazon-jp-recruiting.com
 .amazon-lantern.com
@@ -1948,6 +1959,8 @@ api-p.videomarket.jp
 .apornotube.net
 .aporntv.com
 .apornvideo.com
+.app-ads-services.com
+.app-analytics-services-att.com
 .app-analytics-services.com
 .app-dynamics.com
 .app-measurement-cn.com
@@ -2305,6 +2318,7 @@ api-p.videomarket.jp
 .appstore.hk
 .appstore.my
 .appstore.ph
+.apptracer.ru
 .appule.com
 .appye.com
 .appyq.com
@@ -3757,6 +3771,7 @@ beck-online.beck.de
 .bing.com
 .bing.net
 .bing123.com
+.bingads.com
 .bingagencyawards.com
 .bingapis.com
 .bingapistatistics.com
@@ -4036,6 +4051,7 @@ blizzard.nefficient.co.kr
 .bluefootcms.com
 .bluehatil.com
 .bluehatnights.com
+.bluekai.com
 .bluemix.com
 .bluemix.net
 .bluestacks.com
@@ -4705,6 +4721,7 @@ blizzard.nefficient.co.kr
 .brookings.edu
 .brotli.org
 .brourou.com
+browser-intake-datadoghq.com
 .browser.kagi.com
 .browser.run
 .browserleaks.com
@@ -5684,6 +5701,7 @@ cisco.evergage.com
 .clamwin.com
 .clannad-movie.jp
 .claravenger.com
+.clarity.ms
 .clarivate.com
 .clash.com
 .clashmi.app
@@ -5724,7 +5742,6 @@ cisco.evergage.com
 .click-url.com
 .clickedu.co.uk
 .clickserve.cc-dt.com
-.clickserver.googleads.com
 .climate-server.com
 .cline.bot
 .clinica-tibet.ru
@@ -5775,6 +5792,7 @@ cisco.evergage.com
 .cloudflarechallenge.com
 .cloudflareclient.com
 .cloudflarecp.com
+.cloudflareinsights-cn.com
 .cloudflareinsights.com
 .cloudflareok.com
 .cloudflarepartners.com
@@ -6329,6 +6347,7 @@ crl.versign.net
 .cw.com.tw
 .cwcams.com
 .cxacg.com
+.cxhub.ru
 .cy22.tv
 .cyber-bay.info
 .cyber-bay.org
@@ -6737,6 +6756,7 @@ datarouter.apps.netherrealm.com
 .deluxe.com.hk
 .delvenetworks.com
 .demandware.com
+.demdex.net
 .demo.unlock-music.dev
 .democracy.earth
 .demonoid.is
@@ -7282,6 +7302,8 @@ dl.begellhouse.com
 .doubibackup.com
 .doubiyunbackup.com
 .doubleclick-cn.net
+.doubleclick.com
+.doubleclick.ne.jp
 .doubleclick.net
 .doublethinklab.org
 .douchi.space
@@ -8508,6 +8530,7 @@ f3b7q2p3.ssl.hwcdn.net
 .facebook30.net
 .facebook30.org
 .facebook4business.com
+.facebookads.com
 .facebookadvertisingsecrets.com
 .facebookappcenter.info
 .facebookappcenter.net
@@ -9309,6 +9332,7 @@ firstsearch.oclc.org
 .fountmedia.io
 .fourthinternational.org
 .fourthns.systems
+.fout.jp
 .fox
 .fox-corporation.com
 .fox-news.com
@@ -10343,6 +10367,7 @@ gitlab-assets.oss-cn-hongkong.aliyuncs.com
 .gmoney.org
 .gmopg.jp
 .gmosign.com
+.gmossp-sp.jp
 .gmossp.jp
 .gmp4.com
 .gnai-dh.sbs
@@ -10673,6 +10698,9 @@ gog-cdn-lumen.secure2.footprint.net
 .google.vu
 .google.ws
 .googleacquisitionmigration.com
+.googleadapis.com
+.googleads-cn.com
+.googleads.com
 .googleadservices-cn.com
 .googleadservices.com
 .googleanalytics.com
@@ -12079,6 +12107,7 @@ hub.slarker.me
 .i-book.net
 .i-cable.com
 .i-cablecomm.com
+.i-mobile.co.jp
 .i-o-u.info
 .i-scmp.com
 .i.111666.best
@@ -12466,6 +12495,7 @@ i.jeded.com
 .iloveinterracial.com
 .ilovelongtoes.com
 .ilovexs.com
+.im-apps.net
 .im88.tw
 .imac-apple.com
 .imac-applecomputer.com
@@ -12534,6 +12564,7 @@ i.jeded.com
 .imovie.eu
 .imoviegallery.com
 .imoviestage.com
+.impact-ad.jp
 .impactdesignhub.com
 imperial.insendi.com
 .imperialbusiness.school
@@ -14135,6 +14166,7 @@ imperial.insendi.com
 .labo.wovs.tk
 .lacomics.org
 .ladies.com
+.ladsp.com
 .ladybaba.net
 .ladyboygold.com
 .ladyboygold.eu
@@ -15399,6 +15431,8 @@ medone-education.thieme.com
 .mickey.tv
 .mickybells.com
 .micoach.com
+.microad.co.jp
+.microad.jp
 .microbit.org
 .microsoft
 .microsoft-falcon.io
@@ -15448,6 +15482,7 @@ medone-education.thieme.com
 .microsoft365.com
 .microsoftaccountguard.com
 .microsoftadc.com
+.microsoftads.com
 .microsoftadvertising.com
 .microsoftadvertisingregionalawards.com
 .microsoftaffiliates.com
@@ -16287,6 +16322,7 @@ medone-education.thieme.com
 .ms365surfaceoffer.com
 .ms4dre.com
 .msa-it.org
+.msads.net
 .msauth.net
 .mschallenge2018.com
 .msdn.com
@@ -16426,6 +16462,7 @@ muse.jhu.edu
 .my45.com
 .my9nj.com
 .myaccountglobalcash.com
+.myadx.net
 .myamateurgirls.net
 .myamateurtv.com
 .myapelsin.ru
@@ -16762,6 +16799,7 @@ nbbb1bb7.pmhcjk.com
 .nekora.main.jp
 .nekoslovakia.net
 .nekoxxx.com
+.nelreports.net
 .nenastran.com
 .nenitas.club
 .nentindo.net
@@ -17872,6 +17910,8 @@ ood.opsource.net
 .open.firstory.me
 .openai.com
 .openai.org
+openai.qualtrics.com
+.openaifoundation.org
 .openaimerge.com
 .openamt.com
 .openapiplatform.com
@@ -19644,6 +19684,7 @@ q676790b.pmhcjk.com
 .qwant.de
 .qwant.fr
 .qwant.it
+.qwapi.com
 .qwen.ai
 .qwen.com
 .qwenlm.ai
@@ -19986,6 +20027,7 @@ q676790b.pmhcjk.com
 .replit.com
 .repo.new
 .report-megafon.ru
+report.ap.yandex-net.ru
 .repotama.com
 .repsils.no
 .resao.com
@@ -20416,6 +20458,8 @@ rsshub2.asailor.org
 .sambaporno.com
 .samsung
 .samsung.com
+.samsungadhub.com
+.samsungads.com
 .samsungapps.com
 .samsungcloud.com
 .samsungconsent.com
@@ -20562,7 +20606,6 @@ rsshub2.asailor.org
 .schema.org
 .schemer.com
 .schiffvitamins.com
-scholar.google.cn
 .scholarpedia.org
 .schwab.co.uk
 .schwab.com
@@ -20737,6 +20780,7 @@ search.arc.net
 .services-exchange.com
 .serviceshp.com
 .servicetalk.io
+.serving-sys.com
 .serviporno.com
 .sesawe.net
 .seselah.com
@@ -21385,6 +21429,7 @@ search.arc.net
 .snap-dev.net
 .snap-telemetry.io
 .snap.com
+.snapads.com
 .snapchat.com
 .snapcraft.io
 .snapdragonbooth.com
@@ -21416,6 +21461,7 @@ search.arc.net
 .soccerfanz.com.my
 .soccerfinancier.ca
 .soccermatchpass.com
+.socdm.com
 .social.com
 .social.datalabour.com
 .social.edu.ci
@@ -22315,6 +22361,7 @@ supercell.helpshift.com
 .t66y.com
 .taa-usa.org
 .taaze.tw
+.tabbit.ai
 .taboola.com
 .tabooporn.tv
 .tabooporns.com
@@ -23142,6 +23189,7 @@ time.ufe.cz
 .tpi.org.tw
 .tpornstars.com
 .tr.com
+.trace-flow.ru
 .tracfone.com
 .tracker.gg
 .tracker.network
@@ -23340,6 +23388,7 @@ time.ufe.cz
 .tubeislam.com
 .tubelombia.net
 .tubemature.tv
+.tubemogul.com
 .tubemovies4k.com
 .tubeorigin.com
 .tubepatrol.org
@@ -24423,6 +24472,7 @@ ubisoft.siteintercept.qualtrics.com
 .vixvids.to
 .vjav.com
 .vjmedia.com.hk
+.vk-analytics.ru
 .vk-apps.com
 .vk-apps.ru
 .vk-cdn.me
@@ -25050,6 +25100,8 @@ vsmarketplacebadge.apphb.com
 .webtoons.com
 .webtoonscorp.com
 .webtype.com
+.webvisor.com
+.webvisor.org
 .webwarper.net
 .wechatlawsuit.com
 .weebly.com
@@ -26166,6 +26218,7 @@ ws.audioscrobbler.com
 .yaddal.tv
 .yadi.sk
 .yadori.club
+.yads.tech
 .yaeby.info
 .yaeby.pro
 .yahoo
@@ -26340,6 +26393,7 @@ ws.audioscrobbler.com
 .yande.re
 .yandex
 .yandex-bank.net
+.yandex-metrica.ru
 .yandex-team.com
 .yandex-team.ru
 .yandex.aero
@@ -26390,7 +26444,9 @@ ws.audioscrobbler.com
 .yandexdataschool.ru
 .yandexgo.com
 .yandexlyceum.ru
+.yandexmetrica.com
 .yandexwebcache.net
+.yango-ads.com
 .yango-b2b.com
 .yango-team.com
 .yango-tech.com
