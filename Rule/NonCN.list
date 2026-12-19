@@ -2,7 +2,7 @@
 # FORMAT: Surge Rule Set
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/geolocation-!cn.list
 # SUPPLEMENT: Rule/Proxy.list domain rules not covered above, excluding Rule/China.list (36 added)
-# RULE COUNT: 27089
+# RULE COUNT: 27090
 # NOTE: Maintained domain classification, not the complement of CN/IP ranges.
 # ORDER: Specific services and domestic DIRECT rules precede this broad Proxy set.
 
@@ -16077,6 +16077,7 @@ DOMAIN-SUFFIX,mobilepornmovies.com
 DOMAIN-SUFFIX,mobileview.page
 DOMAIN-SUFFIX,mobilevrxxx.com
 DOMAIN-SUFFIX,mobileways.de
+DOMAIN-SUFFIX,mobilism.org
 DOMAIN-SUFFIX,mobimon.com.tw
 DOMAIN-SUFFIX,mobmyanmar.com
 DOMAIN-SUFFIX,moby.to

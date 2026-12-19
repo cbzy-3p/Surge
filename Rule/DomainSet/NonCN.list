@@ -1,7 +1,7 @@
 # NAME: NonCN (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/NonCN.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 27089
+# RULE COUNT: 27090
 
 .000webhost.com
 .01.org
@@ -16014,6 +16014,7 @@ medone-education.thieme.com
 .mobileview.page
 .mobilevrxxx.com
 .mobileways.de
+.mobilism.org
 .mobimon.com.tw
 .mobmyanmar.com
 .moby.to
