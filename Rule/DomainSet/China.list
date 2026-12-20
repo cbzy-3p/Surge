@@ -1,7 +1,7 @@
 # NAME: China (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/China.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 8709
+# RULE COUNT: 8711
 # NOTE: 2 rules a DOMAIN-SET cannot express are left out: DOMAIN-KEYWORD,sleep.pokemon; DOMAIN-WILDCARD,*-mihayo.akamaized.net
 
 .0033.cn
@@ -3051,6 +3051,8 @@ end.shallow.ink
 .fjctyiptv.cn
 .fjhps.com
 .fjsen.com
+.flashcat.cloud
+.flashduty.com
 .flgff.cn
 .fliggy.com
 .fliggy.hk
