@@ -1,7 +1,7 @@
 # NAME: NonCN (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/NonCN.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 27091
+# RULE COUNT: 27104
 
 .000webhost.com
 .01.org
@@ -4494,6 +4494,7 @@ blizzard.nefficient.co.kr
 .boldgrid.com
 .bolehvpn.net
 .bollywoodlife.com
+.bolt.new
 .boltdns.net
 .bondagecomixxx.net
 .bondagesex-xxx.com
@@ -10770,6 +10771,8 @@ gog-cdn-lumen.secure2.footprint.net
 .gopivotal.com
 .gopivotal.net
 .goporngate.com
+.goq.co.jp
+.goqsystem.com
 .goragay.com
 .gordonmoore.com
 .goreforum.com
@@ -14607,6 +14610,9 @@ live-patreon-marketing.pantheonsite.io
 .lostbetsgames.com
 .lotcrap.com
 .louisvuitton.com
+.lovable.app
+.lovable.dev
+.lovableproject.com
 .lovart.ai
 .love-sextoys.co.uk
 .love4porn.com
@@ -21004,6 +21010,7 @@ search.arc.net
 .sh-xuxingda.com
 .sh83.xyz
 .shadbase.com
+.shadcn.com
 .shadeyouvpn.com
 .shadowcomplex.com
 .shadowlaunch.com
@@ -23437,6 +23444,7 @@ time.ufe.cz
 .turbogvideos.com
 .turbohide.com
 .turbopages.org
+.turborepo.dev
 .turborepo.org
 .turbotax.com
 .turkeyblocks.org
@@ -23910,6 +23918,9 @@ ubisoft.siteintercept.qualtrics.com
 .v.gd
 .v.ps
 .v.recipes
+.v0.app
+.v0.com
+.v0.dev
 .v2.help
 .v2.hysteria.network
 .v2ex.co
@@ -24084,7 +24095,9 @@ ubisoft.siteintercept.qualtrics.com
 .vepornhd.club
 .veporno.net
 .vercel-dns.com
+.vercel-insights.com
 .vercel-status.com
+.vercel-storage.com
 .vercel.app
 .vercel.blog
 .vercel.com

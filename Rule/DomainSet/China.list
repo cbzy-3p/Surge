@@ -1,7 +1,7 @@
 # NAME: China (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/China.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 8711
+# RULE COUNT: 8715
 # NOTE: 2 rules a DOMAIN-SET cannot express are left out: DOMAIN-KEYWORD,sleep.pokemon; DOMAIN-WILDCARD,*-mihayo.akamaized.net
 
 .0033.cn
@@ -3644,6 +3644,7 @@ end.shallow.ink
 .hitevision-solutions.com
 .hitv.com
 .hiu58.cn
+.hivoice.cn
 .hiyd.com
 .hjapi.com
 .hjfile.cn
@@ -6644,6 +6645,7 @@ roovza.skadsdk.appsflyersdk.com
 .steam302.xyz
 .steamcommunity-a.akamaihd.net
 .steampp.net
+.stepfun.com
 .stkfanli.com
 .sto-express.cn
 .sto-express.com
@@ -7366,6 +7368,7 @@ umami.mao.fan
 .unisdigital.com
 .unisemicon.com
 .unisoc.com
+.unisound.com
 .unispc.com
 .uniswdc.com
 .unity.cn
@@ -8415,6 +8418,7 @@ xtratime.qcomgeo2.com
 .yunxinfw.com
 .yunxiu.com
 .yunzhijia.com
+.yunzhisheng.cn
 .yunzhuxue.com
 .yupao.com
 .yupaowang.com
