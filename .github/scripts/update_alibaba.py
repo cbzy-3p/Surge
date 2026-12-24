@@ -101,7 +101,8 @@ def sukka_domain_fields(scope: str) -> dict[str, list[str]]:
     """Return the string arrays of DOMESTICS.ALIBABA, keyed by field name.
 
     Bracket depth decides where the block ends, so Tencent and the ALIBABA entry
-    in DOH_BOOTSTRAP are never read. Anything unexpected raises.
+    in DOH_BOOTSTRAP are never read. Properties of the block must be written as
+    "name: value", and domain fields as plain lists of single-quoted strings.
     """
     start = re.search(r"^export const DOMESTICS\b[^=]*=\s*(?=\{)", scope, re.M)
     if not start:
@@ -121,6 +122,9 @@ def sukka_domain_fields(scope: str) -> dict[str, list[str]]:
                 fields[path[2]].append(token[1:-1])
             elif token != "," or not previous.startswith("'"):
                 raise RuntimeError(f"Sukka classification syntax changed: {token}")
+        elif (len(path) == 2 and path[1] == "ALIBABA" and not key and token != ":"
+              and re.fullmatch(r"\w+", previous)):
+            raise RuntimeError(f"Sukka classification property has no value: {previous}")
         elif len(path) == 2 and path[1] == "ALIBABA" and "domains" in key and token != "[":
             raise RuntimeError(f"Sukka classification field is not a list: {key}")
         elif token in {"{", "["}:
@@ -138,6 +142,8 @@ def sukka_domain_fields(scope: str) -> dict[str, list[str]]:
                 break
         elif token == ":":
             key = previous.strip("'")
+        elif token == ",":
+            key = ""
         elif len(path) == 2 and path[1] == "ALIBABA" and token == ".":
             raise RuntimeError("Sukka classification syntax changed: spread")
         previous = token

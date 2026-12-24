@@ -115,14 +115,14 @@ class AlibabaTests(unittest.TestCase):
                      "    domains: ['$bootstrap.example.com']\n  }\n};\n")
         native = {("DOMAIN-SUFFIX", "example.com")}
         selected = updater.select_sukka(self.sukka_scope(fields, bootstrap), native)
-        self.assertLessEqual({("DOMAIN-SUFFIX", "last.example.com"), ("DOMAIN-SUFFIX", "cdn.example.com"),
-                              ("DOMAIN", "exact.example.com"), ("DOMAIN-SUFFIX", "global.example.com")}, selected)
-        self.assertEqual(len(selected), 64)
+        plain = {("DOMAIN-SUFFIX", f"owned{i}.example.com") for i in range(60)} | {("DOMAIN-SUFFIX", "last.example.com")}
+        self.assertEqual(selected, plain | {("DOMAIN-SUFFIX", "cdn.example.com"), ("DOMAIN", "exact.example.com"),
+                                            ("DOMAIN-SUFFIX", "global.example.com")})
         for host in ("tencent.example.com", "tencent-cdn.example.com", "bootstrap.example.com",
                      "commented.example.com", "dns.example.com"):
             self.assertFalse(updater.xianyu.covered(host, selected), host)
         # The earlier upstream layout had only the domains field.
-        self.assertEqual(len(updater.select_sukka(self.sukka_scope(""), native)), 61)
+        self.assertEqual(updater.select_sukka(self.sukka_scope(""), native), plain)
 
     def test_sukka_optional_fields_work_alone(self):
         native = {("DOMAIN-SUFFIX", "example.com")}
@@ -132,7 +132,8 @@ class AlibabaTests(unittest.TestCase):
                 self.assertIn(("DOMAIN-SUFFIX", "cdn.example.com"), updater.select_sukka(scope, native))
 
     def test_sukka_exact_endpoint_is_not_widened_to_a_native_suffix(self):
-        scope = self.sukka_scope(",\n    cdn_download_domains: ['$media.customer.example']")
+        # Uses the earlier layout, so only the widening can make this fail.
+        scope = self.sukka_scope("").replace("'last.example.com'", "'$media.customer.example'")
         native = {("DOMAIN-SUFFIX", "example.com"), ("DOMAIN-SUFFIX", "media.customer.example")}
         selected = updater.select_sukka(scope, native)
         self.assertIn(("DOMAIN", "media.customer.example"), selected)
@@ -147,6 +148,10 @@ class AlibabaTests(unittest.TestCase):
             "spread in array": self.sukka_scope(",\n    cdn_download_domains: [...SHARED]"),
             "spread in block": self.sukka_scope(",\n    ...SHARED"),
             "unknown global field": self.sukka_scope(",\n    cdn_stream_domains_global: ['p2p.example.com']"),
+            "shorthand last": self.sukka_scope(",\n    cdn_download_domains_global"),
+            "shorthand before a field": self.sukka_scope(",\n    cdn_download_domains,\n    ruleset: true"),
+            "shorthand after a value": self.sukka_scope(",\n    ruleset: true,\n    cdn_download_domains,"),
+            "unknown shorthand": self.sukka_scope(",\n    p2p_domains // note\n"),
             "list by reference": self.sukka_scope(",\n    cdn_download_domains: SHARED"),
             "list by call": self.sukka_scope(",\n    cdn_download_domains: join(['p2p.example.com'])"),
             "missing comma": valid.replace("'owned1.example.com',", "'owned1.example.com'"),
