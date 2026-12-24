@@ -94,6 +94,75 @@ class AlibabaTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "lost classified host"):
             updater.select_sukka(scope, native - {("DOMAIN-SUFFIX", hosts[0])})
 
+    def sukka_scope(self, fields, after=""):
+        """A DOMESTICS source shaped like upstream, with 60 filler domains."""
+        hosts = "\n".join(f"      'owned{i}.example.com'," for i in range(60))
+        return (
+            "import type { DNSMapping } from './direct';\n\n"
+            "export const DOMESTICS: Record<string, DNSMapping> = {\n  ALIBABA: {\n"
+            "    hosts: { 'dns.example.com': ['192.0.2.1'] },\n"
+            "    dns: 'https://dns.example.com/dns-query',\n    realip: false,\n"
+            "    domains: [\n      // 'commented.example.com', // it's [not] {used}\n"
+            + hosts + "\n      'last.example.com' // no trailing comma\n    ]" + fields + "\n  },\n"
+            "  TENCENT: {\n    domains: ['tencent.example.com'],\n"
+            "    cdn_download_domains: ['tencent-cdn.example.com']\n  }\n};\n" + after)
+
+    def test_sukka_split_cdn_fields_stay_in_the_classification(self):
+        fields = (",\n    cdn_download_domains: [\n      '+cdn.example.com',\n      // note\n"
+                  "      '$exact.example.com'\n    ],\n"
+                  "    cdn_download_domains_global: [\n      'global.example.com'\n    ]")
+        bootstrap = ("export const DOH_BOOTSTRAP: Record<string, DNSMapping> = {\n  ALIBABA: {\n"
+                     "    domains: ['$bootstrap.example.com']\n  }\n};\n")
+        native = {("DOMAIN-SUFFIX", "example.com")}
+        selected = updater.select_sukka(self.sukka_scope(fields, bootstrap), native)
+        self.assertLessEqual({("DOMAIN-SUFFIX", "last.example.com"), ("DOMAIN-SUFFIX", "cdn.example.com"),
+                              ("DOMAIN", "exact.example.com"), ("DOMAIN-SUFFIX", "global.example.com")}, selected)
+        self.assertEqual(len(selected), 64)
+        for host in ("tencent.example.com", "tencent-cdn.example.com", "bootstrap.example.com",
+                     "commented.example.com", "dns.example.com"):
+            self.assertFalse(updater.xianyu.covered(host, selected), host)
+        # The earlier upstream layout had only the domains field.
+        self.assertEqual(len(updater.select_sukka(self.sukka_scope(""), native)), 61)
+
+    def test_sukka_optional_fields_work_alone(self):
+        native = {("DOMAIN-SUFFIX", "example.com")}
+        for field in ("cdn_download_domains", "cdn_download_domains_global"):
+            with self.subTest(field):
+                scope = self.sukka_scope(f",\n    {field}: ['+cdn.example.com']")
+                self.assertIn(("DOMAIN-SUFFIX", "cdn.example.com"), updater.select_sukka(scope, native))
+
+    def test_sukka_exact_endpoint_is_not_widened_to_a_native_suffix(self):
+        scope = self.sukka_scope(",\n    cdn_download_domains: ['$media.customer.example']")
+        native = {("DOMAIN-SUFFIX", "example.com"), ("DOMAIN-SUFFIX", "media.customer.example")}
+        selected = updater.select_sukka(scope, native)
+        self.assertIn(("DOMAIN", "media.customer.example"), selected)
+        self.assertNotIn(("DOMAIN-SUFFIX", "media.customer.example"), selected)
+
+    def test_sukka_layout_changes_stop_the_update(self):
+        native = {("DOMAIN-SUFFIX", "example.com")}
+        valid = self.sukka_scope("")
+        bad = {
+            "unknown field": self.sukka_scope(",\n    p2p_domains: ['p2p.example.com']"),
+            "repeated field": self.sukka_scope(",\n    domains: ['again.example.com']"),
+            "spread in array": self.sukka_scope(",\n    cdn_download_domains: [...SHARED]"),
+            "spread in block": self.sukka_scope(",\n    ...SHARED"),
+            "unknown global field": self.sukka_scope(",\n    cdn_stream_domains_global: ['p2p.example.com']"),
+            "list by reference": self.sukka_scope(",\n    cdn_download_domains: SHARED"),
+            "list by call": self.sukka_scope(",\n    cdn_download_domains: join(['p2p.example.com'])"),
+            "missing comma": valid.replace("'owned1.example.com',", "'owned1.example.com'"),
+            "wildcard": valid.replace("owned1.example.com", "*.owned1.example.com"),
+            "domains renamed": valid.replace("    domains: [\n", "    cdn_download_domains: [\n"),
+            "block renamed": valid.replace("ALIBABA", "ALI"),
+            "truncated": valid[:valid.index("last.example.com")],
+        }
+        for name, scope in bad.items():
+            with self.subTest(name), self.assertRaises(RuntimeError):
+                updater.select_sukka(scope, native)
+        bootstrap_only = ("export const DOMESTICS = {\n  TENCENT: { domains: ['qq.com'] }\n};\n"
+                          "export const DOH_BOOTSTRAP = {\n  ALIBABA: { domains: ['$dns.example.com'] }\n};\n")
+        with self.assertRaisesRegex(RuntimeError, "block missing"):
+            updater.select_sukka(bootstrap_only, native)
+
     def test_sections_stop_at_next_service(self):
         text = "# > Alibaba\nDOMAIN,log.mmstat.com\n# > Tencent\nDOMAIN,qq.com\n# > Umeng\nDOMAIN,msg.umeng.com\n# ------\nDOMAIN,unrelated.com\n"
         selected = updater.parse_surge("conners", updater.sections(text, {"Alibaba", "Umeng"}))

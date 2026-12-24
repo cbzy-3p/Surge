@@ -8,7 +8,7 @@
 
 | 来源 | 使用方式 |
 | --- | --- |
-| SukkaW | 从 `Source/non_ip/domestic.ts` 的 `DOMESTICS.ALIBABA` 块确定分类，再对照原生 `List/non_ip/domestic.conf`。`Source/non_ip/domestic.conf` 的 Alibaba User-Agent 块同时保留。 |
+| SukkaW | 从 `Source/non_ip/domestic.ts` 的 `DOMESTICS.ALIBABA` 块确定分类（`domains` 及 2026-12-23 起拆出的 `cdn_download_domains`、`cdn_download_domains_global`），再对照原生 `List/non_ip/domestic.conf`。`Source/non_ip/domestic.conf` 的 Alibaba User-Agent 块同时保留。 |
 | blackmatrix7 | 完整合并 `Alibaba/Alibaba_All.list`，再合并 `Alibaba/Alibaba.list` 中前者缺少的 `.alibaba`、`.taobao`、`.tmall` 等条目，以及 AliPay、XianYu、DingTalk 专用集合。 |
 | Rabbit-Spec | `Rules/China.list` 只提取已被专用分类确认的域名及子域名，不导入整个 China 集合或泛化关键词。 |
 | ConnersHua | 保留 `Surge/Ruleset/Direct+.list` 的 Alibaba 与 Umeng 块，不导入相邻腾讯、Google 或其他服务。 |
