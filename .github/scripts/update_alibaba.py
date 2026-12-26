@@ -42,6 +42,9 @@ RULE_TYPES = DOMAIN_TYPES | {"IP-CIDR", "IP-CIDR6", "IP-ASN", "USER-AGENT", "PRO
 BRAND_TLDS = {"alibaba", "taobao", "tmall", "alipay"}
 DEDICATED = ("bm7", "bm7_extra", "bm7_alipay", "bm7_xianyu", "bm7_dingtalk", "yuu", "yuu_cloud")
 OUTPUT_LIMITS = (1000, 4000)
+# Upstream getDNSMappingDomains() joins these three; the last two are optional.
+SUKKA_DOMAIN_FIELDS = {"domains", "cdn_download_domains", "cdn_download_domains_global"}
+SUKKA_TOKEN = re.compile(r"//[^\n]*|/\*.*?\*/|'[^'\n]*'|\w+|\S", re.S)
 
 
 def parse_surge(name: str, text: str, general: bool = False) -> set[tuple[str, str]]:
@@ -94,20 +97,67 @@ def sections(text: str, headings: set[str]) -> str:
     return "\n".join(lines)
 
 
-def select_sukka(scope: str, native: set[tuple[str, str]]) -> set[tuple[str, str]]:
-    # Read only the first ALIBABA block in DOMESTICS, never Tencent or DOH_BOOTSTRAP.
-    match = re.search(r"export const DOMESTICS\b.*?\bALIBABA:\s*\{.*?domains:\s*\[(.*?)\]\s*\}", scope, re.S)
-    if not match:
-        raise RuntimeError("Sukka Alibaba classification block missing")
-    selectors = set()
-    for raw in match.group(1).splitlines():
-        line = raw.split("//", 1)[0].strip()
-        if not line:
+def sukka_domain_fields(scope: str) -> dict[str, list[str]]:
+    """Return the string arrays of DOMESTICS.ALIBABA, keyed by field name.
+
+    Bracket depth decides where the block ends, so Tencent and the ALIBABA entry
+    in DOH_BOOTSTRAP are never read. Properties of the block must be written as
+    "name: value", and domain fields as plain lists of single-quoted strings.
+    """
+    start = re.search(r"^export const DOMESTICS\b[^=]*=\s*(?=\{)", scope, re.M)
+    if not start:
+        raise RuntimeError("Sukka DOMESTICS missing")
+    fields: dict[str, list[str]] = {}
+    path: list[str] = []  # Key of every open bracket; the outermost has none.
+    key = previous = ""
+    for match in SUKKA_TOKEN.finditer(scope, start.end()):
+        token = match.group()
+        if token.startswith(("//", "/*")):
             continue
-        token = re.fullmatch(r"'([+$]?[a-z0-9.-]+)'\s*,?", line)
-        if not token:
-            raise RuntimeError(f"Sukka classification syntax changed: {line}")
-        value = token.group(1)
+        inside = len(path) == 3 and path[1] == "ALIBABA"
+        if inside and path[2] in fields:
+            if token == "]":
+                path.pop()
+            elif token.startswith("'") and previous in {"[", ","}:
+                fields[path[2]].append(token[1:-1])
+            elif token != "," or not previous.startswith("'"):
+                raise RuntimeError(f"Sukka classification syntax changed: {token}")
+        elif (len(path) == 2 and path[1] == "ALIBABA" and not key and token != ":"
+              and re.fullmatch(r"\w+", previous)):
+            raise RuntimeError(f"Sukka classification property has no value: {previous}")
+        elif len(path) == 2 and path[1] == "ALIBABA" and "domains" in key and token != "[":
+            raise RuntimeError(f"Sukka classification field is not a list: {key}")
+        elif token in {"{", "["}:
+            path.append(key)
+            if token == "[" and len(path) == 3 and path[1] == "ALIBABA":
+                if key in fields:
+                    raise RuntimeError(f"Sukka classification field repeated: {key}")
+                fields[key] = []
+            key = ""
+        elif token in {"}", "]"}:
+            if len(path) == 2 and path[1] == "ALIBABA":
+                return fields
+            path.pop()
+            if not path:
+                break
+        elif token == ":":
+            key = previous.strip("'")
+        elif token == ",":
+            key = ""
+        elif len(path) == 2 and path[1] == "ALIBABA" and token == ".":
+            raise RuntimeError("Sukka classification syntax changed: spread")
+        previous = token
+    raise RuntimeError("Sukka Alibaba classification block missing")
+
+
+def select_sukka(scope: str, native: set[tuple[str, str]]) -> set[tuple[str, str]]:
+    fields = sukka_domain_fields(scope)
+    if "domains" not in fields or not set(fields) <= SUKKA_DOMAIN_FIELDS:
+        raise RuntimeError(f"Sukka classification fields changed: {sorted(fields)}")
+    selectors = set()
+    for value in (value for values in fields.values() for value in values):
+        if not re.fullmatch(r"[+$]?[a-z0-9.-]+", value):
+            raise RuntimeError(f"Sukka classification syntax changed: {value}")
         kind = "DOMAIN" if value.startswith("$") else "DOMAIN-SUFFIX"
         host = normalize_domain(value.lstrip("+$"))
         if not host:
@@ -115,7 +165,7 @@ def select_sukka(scope: str, native: set[tuple[str, str]]) -> set[tuple[str, str
         selectors.add((kind, host))
     if len(selectors) < 60:
         raise RuntimeError("Sukka Alibaba classification unexpectedly small")
-    selected = {rule for rule in native if rule[0] in DOMAIN_TYPES and xianyu.covered(rule[1], selectors)}
+    selected = select_domains(native, selectors)
     for kind, host in selectors:
         if not xianyu.covered(host, native):
             raise RuntimeError(f"Sukka native output lost classified host: {host}")
