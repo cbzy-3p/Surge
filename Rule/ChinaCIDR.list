@@ -1,8 +1,8 @@
 # NAME: Multi-source-ChinaCIDR
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-12-22 21:30:15 UTC
-# RULE COUNT: 11437
+# UPDATED: 2026-12-26 06:11:09 UTC
+# RULE COUNT: 11441
 # SOURCE: https://ruleset.skk.moe/List/ip/china_ip.conf
 # SOURCE: https://ruleset.skk.moe/List/ip/china_ip_ipv6.conf
 # SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/ChinaCIDR.list
@@ -3903,6 +3903,7 @@ IP-CIDR,160.22.230.0/23,no-resolve
 IP-CIDR,160.22.244.0/22,no-resolve
 IP-CIDR,160.22.58.0/23,no-resolve
 IP-CIDR,160.22.82.0/23,no-resolve
+IP-CIDR,160.222.168.0/21,no-resolve
 IP-CIDR,160.236.148.0/23,no-resolve
 IP-CIDR,160.236.162.0/23,no-resolve
 IP-CIDR,160.236.235.0/24,no-resolve
@@ -4896,6 +4897,7 @@ IP-CIDR,202.65.96.0/20,no-resolve
 IP-CIDR,202.66.143.225/32,no-resolve
 IP-CIDR,202.66.168.0/22,no-resolve
 IP-CIDR,202.67.0.0/22,no-resolve
+IP-CIDR,202.68.96.0/21,no-resolve
 IP-CIDR,202.69.16.0/20,no-resolve
 IP-CIDR,202.69.4.0/22,no-resolve
 IP-CIDR,202.70.0.0/19,no-resolve
@@ -5988,6 +5990,7 @@ IP-CIDR,203.98.210.0/32,no-resolve
 IP-CIDR,203.99.16.0/20,no-resolve
 IP-CIDR,203.99.8.0/21,no-resolve
 IP-CIDR,203.99.80.0/20,no-resolve
+IP-CIDR,204.10.96.0/21,no-resolve
 IP-CIDR,204.114.176.0/23,no-resolve
 IP-CIDR,204.217.160.0/23,no-resolve
 IP-CIDR,204.217.163.0/24,no-resolve
@@ -6207,6 +6210,7 @@ IP-CIDR,27.0.160.0/21,no-resolve
 IP-CIDR,27.0.188.0/22,no-resolve
 IP-CIDR,27.0.204.0/22,no-resolve
 IP-CIDR,27.0.208.0/21,no-resolve
+IP-CIDR,27.0.80.0/21,no-resolve
 IP-CIDR,27.103.0.0/16,no-resolve
 IP-CIDR,27.105.61.224/27,no-resolve
 IP-CIDR,27.106.128.0/18,no-resolve
@@ -9816,7 +9820,7 @@ IP-CIDR6,2407:fc80::/32,no-resolve
 IP-CIDR6,2407:fd80::/32,no-resolve
 IP-CIDR6,2408:4000::/22,no-resolve
 IP-CIDR6,2408:6000::/24,no-resolve
-IP-CIDR6,2408:8000::/20,no-resolve
+IP-CIDR6,2408:8000::/17,no-resolve
 IP-CIDR6,2409:1000::/20,no-resolve
 IP-CIDR6,2409:2000::/21,no-resolve
 IP-CIDR6,2409:6000::/20,no-resolve
@@ -11276,7 +11280,6 @@ IP-CIDR6,2a0a:d687:f200::/39,no-resolve
 IP-CIDR6,2a0a:d687:f400::/38,no-resolve
 IP-CIDR6,2a0a:d687:f800::/37,no-resolve
 IP-CIDR6,2a0b:4340:550::/44,no-resolve
-IP-CIDR6,2a0b:4340:97::/48,no-resolve
 IP-CIDR6,2a0c:3b80:434e::/48,no-resolve
 IP-CIDR6,2a0c:3b80:636e::/48,no-resolve
 IP-CIDR6,2a0c:7880::/32,no-resolve
@@ -11403,6 +11406,7 @@ IP-CIDR6,2a12:49c4:f400::/39,no-resolve
 IP-CIDR6,2a12:49c4:f600::/40,no-resolve
 IP-CIDR6,2a12:6f40:800::/37,no-resolve
 IP-CIDR6,2a12:cb41:1200::/44,no-resolve
+IP-CIDR6,2a12:cb41:1300::/44,no-resolve
 IP-CIDR6,2a12:cb41:13f0::/44,no-resolve
 IP-CIDR6,2a12:dd47:db2c::/48,no-resolve
 IP-CIDR6,2a13:1800::/29,no-resolve

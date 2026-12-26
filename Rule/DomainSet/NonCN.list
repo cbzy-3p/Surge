@@ -1,7 +1,7 @@
 # NAME: NonCN (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/NonCN.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 27135
+# RULE COUNT: 27140
 
 .000webhost.com
 .01.org
@@ -3755,6 +3755,7 @@ beck-online.beck.de
 .binance.vision
 .binanceapi.com
 .binancecnt.com
+.binancefuture.com
 .binanceru.net
 .binancezh.be
 .binancezh.biz
@@ -6758,6 +6759,7 @@ datarouter.apps.netherrealm.com
 .delltechnologies.com
 .delltechnologiescapital.com
 .delltechnologiesworld.com
+.delta-dubbing.online
 .deltacredit.ru
 .deluxe.com.hk
 .delvenetworks.com
@@ -19985,6 +19987,7 @@ q676790b.pmhcjk.com
 .redditspace.com
 .redditstatic.com
 .redditstatus.com
+.reddituploads.com
 .redfaptube.com
 .redgifs.com
 .redhat.com
@@ -24123,6 +24126,7 @@ ubisoft.siteintercept.qualtrics.com
 .veporn.com
 .vepornhd.club
 .veporno.net
+.vercel-analytics.com
 .vercel-dns.com
 .vercel-insights.com
 .vercel-status.com
@@ -24132,6 +24136,7 @@ ubisoft.siteintercept.qualtrics.com
 .vercel.com
 .vercel.dev
 .vercel.events
+.vercel.link
 .vercel.live
 .vercel.pub
 .vercel.sh

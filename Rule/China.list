@@ -1,8 +1,8 @@
 # NAME: Multi-source-China
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-12-21 23:03:23 UTC
-# RULE COUNT: 8717
+# UPDATED: 2026-12-26 06:11:09 UTC
+# RULE COUNT: 8719
 # SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/China.list
 # SOURCE: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/China/China_Domain.list
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/geolocation-cn.list
@@ -3284,6 +3284,7 @@ DOMAIN-SUFFIX,geekpark.net
 DOMAIN-SUFFIX,geektool.top
 DOMAIN-SUFFIX,geely.com
 DOMAIN-SUFFIX,geetest.com
+DOMAIN-SUFFIX,geevisit.com
 DOMAIN-SUFFIX,gefund.com.cn
 DOMAIN-SUFFIX,gei6.com
 DOMAIN-SUFFIX,geilicdn.com
@@ -3422,6 +3423,7 @@ DOMAIN-SUFFIX,grzq.com
 DOMAIN-SUFFIX,gsadds.com
 DOMAIN-SUFFIX,gsctyiptv.cn
 DOMAIN-SUFFIX,gseen.com
+DOMAIN-SUFFIX,gsensebot.com
 DOMAIN-SUFFIX,gsgh.cn
 DOMAIN-SUFFIX,gsjtyiptv.cn
 DOMAIN-SUFFIX,gslbdns.com
