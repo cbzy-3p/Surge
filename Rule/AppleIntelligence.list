@@ -1,15 +1,22 @@
 # > Apple Intelligence
-# UpdateTime: 2026-12-27 00:48:11
-# RuleCount: 17
+# UpdateTime: 2026-12-27 01:00:42
+# RuleCount: 24
 # AutoUpdate: daily at 00:17 Beijing time; upstream rules merged and deduplicated
 # Sources: SukkaW apple_intelligence, blackmatrix7 Siri, ConnersHua Intelligence, Yuu518 apple-intelligence
 
 DOMAIN,api-siri-prod.apple.com
+DOMAIN,apple-carry-relay.cloudflare.com
+DOMAIN,apple-relay.akamaized.net
+DOMAIN,gateway-oblivious.apple.com
 DOMAIN,guzzoni.apple.com
 DOMAIN,mask-api.fe.apple-dns.net
+DOMAIN,mask-api.fe2.apple-dns.net
 DOMAIN,mask-api.icloud.com
 DOMAIN,mask-t.apple-dns.net
 DOMAIN,mask.apple-dns.net
+DOMAIN,ropes.apple.com
+DOMAIN,seed.siri.apple.com
+DOMAIN,staging.apple-carry-relay.cloudflare.com
 DOMAIN-SUFFIX,apple-relay.apple.com
 DOMAIN-SUFFIX,apple-relay.cloudflare.com
 DOMAIN-SUFFIX,apple-relay.fastly-edge.com
