@@ -628,3 +628,13 @@ AIGC 仍从原有专属来源、多厂商来源、`OpenAI.list`、`Claude.list` 
 - ChatGPT 语音使用的 `chatgpt.livekit.cloud`、`host.livekit.cloud`、`turn.livekit.cloud` 作为已批准的精确例外保留；共享的 `livekit.cloud` 后缀不再发布。
 - 精确主机即使来源写成 `DOMAIN-SUFFIX`，也只发布为 `DOMAIN`，不放行其子域（如上述 LiveKit 主机，以及 Anthropic 托管在 Auth0、Ghost、Mintlify 上的主机）。
 - GlobalMedia 对 AI 服务的排除仍使用白名单之前的 AIGC 候选集合，输出不变（同一份录制输入回放，除 AIGC 外其余产物逐条一致）。
+
+## 第一批规则精度与文档校正，2026-12-27（待独立验收）
+
+审核基准：`59267dc6acc096cc11ffbf1b46b03eed0bc0b013`。使用该次定时更新保留的原始上游响应重放，未更换活动来源、引入共享后缀或扩大通配范围，也未重置固定发布审阅基准或改变更新计划。
+
+- **GitHub**：依据 [GitHub Copilot allowlist](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference) 的 WebSocket 连接主机，补齐 `production-copilot-host`、`production-copilot-host-centralus`、`production-copilot-host-centralus-02`、`production-copilot-host-eastasia`、`production-copilot-host-austriaeast`、`production-copilot-host-westus3`（均为 `.webpubsub.azure.com` 下精确主机，已有 westus 保留）。生成结果 65 → 71，新增 6、删除 0。推荐 GitHub 在 Alibaba 和 China 等宽泛集合之前，避免 Actions/Azure Blob 或 avatars 依赖先走国内规则。
+- **China**：blackmatrix7 原始 `China_Domain.list` 为 DOMAIN-SET；17 个无前导点的主机必须按 DOMAIN 读取。因其他来源或父后缀已有覆盖，压缩后的 China 恰好 14 个值由 DOMAIN-SUFFIX 修正为 DOMAIN，8,719 条保持不变，根主机匹配保留，不再额外匹配任意子域。DomainSet/China 同步 14 个值的前导点，纯域名条目仍 8,717。NonCN 回放无变化。保留来源中的 `origin-a.akamaihd.ne` 原值，不推测修正为其他域名。
+- **AIGC / README**：明确白名单并不完整包含 OpenAI 或 Claude，现行 IP 来源范围和共享依赖的取舍仍需单独审核。来源记录中归并后的 Voice 地址为 859 个，NoSingleIP/AIGC 保留 12 个（不是实际连接成功率）。官方 Voice JSON 本次未直接取得；不改 IP 和通配正文。Loyalsoldier 国内集合 108,094 项，现有 China+CN-Additional 未直接覆盖 94,412 项，CN-Additional 单独未直接覆盖 97,238 项；不把差集直接导入。暂不扩大 .cn 后缀，不改变 NonCN 的 89 条待审正则。
+
+本次仅变更上述第一批内容，未调整 OpenAI/Claude、AIGC 或 NonCN 规则正文。实际 Surge 实机连接验证不在本批验收范围内。

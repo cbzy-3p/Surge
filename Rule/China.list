@@ -1,32 +1,46 @@
 # NAME: Multi-source-China
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-12-26 06:11:09 UTC
+# UPDATED: 2026-12-27 13:27:33 UTC
 # RULE COUNT: 8719
 # SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/China.list
 # SOURCE: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/China/China_Domain.list
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/geolocation-cn.list
 # NOTE: Sources are normalized, merged, deduplicated and compacted without reducing coverage.
 
+DOMAIN,analytics.strava.com
 DOMAIN,api.blipsandchitz.me
 DOMAIN,app.moegirl.org.cn
+DOMAIN,blzddist1-a.akamaihd.net
 DOMAIN,bytedance.map.fastly.net
+DOMAIN,cdn.angruo.com
 DOMAIN,cdp.cloud.unity3d.com
+DOMAIN,client.amplifi.com
 DOMAIN,config.uca.cloud.unity3d.com
 DOMAIN,ctdsb.clouddiffuse.xyz
+DOMAIN,download.jetbrains.com
+DOMAIN,download.microsoft.com
 DOMAIN,end-api.shallow.ink
 DOMAIN,end.shallow.ink
+DOMAIN,images-cn.ssl-images-amazon.com
+DOMAIN,ip.istatmenus.app
 DOMAIN,izattime.qcomgeo2.com
+DOMAIN,ntservicepack.microsoft.com
+DOMAIN,origin-a.akamaihd.ne
+DOMAIN,origin-a.akamaihd.net
 DOMAIN,p16-tiktokcdn-com.akamaized.net
 DOMAIN,roovza-launches.appsflyersdk.com
 DOMAIN,roovza.inapps.appsflyersdk.com
 DOMAIN,roovza.launches.appsflyersdk.com
 DOMAIN,roovza.skadsdk.appsflyersdk.com
+DOMAIN,sms.imagetasks.com
+DOMAIN,steamcommunity-a.akamaihd.net
 DOMAIN,storage.moegirl.org.cn
 DOMAIN,time.izatcloud.net
 DOMAIN,time.xtracloud.net
 DOMAIN,umami.mao.fan
 DOMAIN,upos-hz-mirrorakam.akamaized.net
+DOMAIN,www.yxssp.com
 DOMAIN,xtratime.qcomgeo2.com
 DOMAIN-SUFFIX,0033.cn
 DOMAIN-SUFFIX,00cdn.com
@@ -833,7 +847,6 @@ DOMAIN-SUFFIX,amzndns-cn.cn
 DOMAIN-SUFFIX,amzndns-cn.com
 DOMAIN-SUFFIX,amzndns-cn.net
 DOMAIN-SUFFIX,analog.com
-DOMAIN-SUFFIX,analytics.strava.com
 DOMAIN-SUFFIX,anav.com
 DOMAIN-SUFFIX,ancientbooks.cn
 DOMAIN-SUFFIX,andfx.cn
@@ -1255,7 +1268,6 @@ DOMAIN-SUFFIX,blueos.com.cn
 DOMAIN-SUFFIX,bluepoch.com
 DOMAIN-SUFFIX,blurdev.com
 DOMAIN-SUFFIX,blyun.com
-DOMAIN-SUFFIX,blzddist1-a.akamaihd.net
 DOMAIN-SUFFIX,bmac.com.cn
 DOMAIN-SUFFIX,bmj.com
 DOMAIN-SUFFIX,bobbns.com
@@ -1569,7 +1581,6 @@ DOMAIN-SUFFIX,cd120.com
 DOMAIN-SUFFIX,cd120.info
 DOMAIN-SUFFIX,cdkeynogap.com
 DOMAIN-SUFFIX,cdn-go.cn
-DOMAIN-SUFFIX,cdn.angruo.com
 DOMAIN-SUFFIX,cdn20.com
 DOMAIN-SUFFIX,cdn30.org
 DOMAIN-SUFFIX,cdnbuild.com
@@ -1968,7 +1979,6 @@ DOMAIN-SUFFIX,cleargrass.com
 DOMAIN-SUFFIX,clewm.net
 DOMAIN-SUFFIX,cli.im
 DOMAIN-SUFFIX,click.qianqian.com
-DOMAIN-SUFFIX,client.amplifi.com
 DOMAIN-SUFFIX,clink.cn
 DOMAIN-SUFFIX,clk1.cn
 DOMAIN-SUFFIX,clk1.top
@@ -2697,8 +2707,6 @@ DOMAIN-SUFFIX,douyucdn2.cn
 DOMAIN-SUFFIX,douyuscdn.com
 DOMAIN-SUFFIX,douyutv.com
 DOMAIN-SUFFIX,downcc.com
-DOMAIN-SUFFIX,download.jetbrains.com
-DOMAIN-SUFFIX,download.microsoft.com
 DOMAIN-SUFFIX,downxia.com
 DOMAIN-SUFFIX,downyi.com
 DOMAIN-SUFFIX,dpfile.com
@@ -4074,7 +4082,6 @@ DOMAIN-SUFFIX,im2maker.com
 DOMAIN-SUFFIX,im9.com
 DOMAIN-SUFFIX,imacos.top
 DOMAIN-SUFFIX,images-amazon.com
-DOMAIN-SUFFIX,images-cn.ssl-images-amazon.com
 DOMAIN-SUFFIX,imaicai.mobi
 DOMAIN-SUFFIX,imc-oneaccess.cn
 DOMAIN-SUFFIX,imcapptest.com
@@ -4129,7 +4136,6 @@ DOMAIN-SUFFIX,iot-tencent.com
 DOMAIN-SUFFIX,iotronic.tech
 DOMAIN-SUFFIX,ip-cdn.com
 DOMAIN-SUFFIX,ip.cn
-DOMAIN-SUFFIX,ip.istatmenus.app
 DOMAIN-SUFFIX,ip.la
 DOMAIN-SUFFIX,ip138.com
 DOMAIN-SUFFIX,ipanda.cn
@@ -5630,7 +5636,6 @@ DOMAIN-SUFFIX,nssd.cn
 DOMAIN-SUFFIX,ntalker.com
 DOMAIN-SUFFIX,ntp.ntsc.ac.cn
 DOMAIN-SUFFIX,ntp.org.cn
-DOMAIN-SUFFIX,ntservicepack.microsoft.com
 DOMAIN-SUFFIX,nubia.cn
 DOMAIN-SUFFIX,nubia.com
 DOMAIN-SUFFIX,nuomi.com
@@ -5741,8 +5746,6 @@ DOMAIN-SUFFIX,orayer.com
 DOMAIN-SUFFIX,orayimg.com
 DOMAIN-SUFFIX,orence.net
 DOMAIN-SUFFIX,orient-fund.com
-DOMAIN-SUFFIX,origin-a.akamaihd.ne
-DOMAIN-SUFFIX,origin-a.akamaihd.net
 DOMAIN-SUFFIX,originalimg.com
 DOMAIN-SUFFIX,originalstatic.com
 DOMAIN-SUFFIX,originalvod.com
@@ -6532,7 +6535,6 @@ DOMAIN-SUFFIX,smartmidea.net
 DOMAIN-SUFFIX,smartont.net
 DOMAIN-SUFFIX,smgbb.cn
 DOMAIN-SUFFIX,smgv.cn
-DOMAIN-SUFFIX,sms.imagetasks.com
 DOMAIN-SUFFIX,sms18.com
 DOMAIN-SUFFIX,smtcdns.com
 DOMAIN-SUFFIX,smtcdns.net
@@ -6655,7 +6657,6 @@ DOMAIN-SUFFIX,statuslarkoffice.com
 DOMAIN-SUFFIX,stcn.com
 DOMAIN-SUFFIX,stdaily.com
 DOMAIN-SUFFIX,steam302.xyz
-DOMAIN-SUFFIX,steamcommunity-a.akamaihd.net
 DOMAIN-SUFFIX,steampp.net
 DOMAIN-SUFFIX,stepfun.com
 DOMAIN-SUFFIX,stkfanli.com
@@ -7914,7 +7915,6 @@ DOMAIN-SUFFIX,wutheringwaves.cn
 DOMAIN-SUFFIX,wuuxiang.com
 DOMAIN-SUFFIX,wuximediaglobal.com
 DOMAIN-SUFFIX,wuyou.net
-DOMAIN-SUFFIX,www.yxssp.com
 DOMAIN-SUFFIX,wxaurl.cn
 DOMAIN-SUFFIX,wxcloudrun.com
 DOMAIN-SUFFIX,wxdw.top

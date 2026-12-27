@@ -354,6 +354,58 @@ class MediaRuleTests(unittest.TestCase):
             ("DOMAIN-SUFFIX", "example.org"),
         })
 
+    def test_bm7_china_uses_domain_set_without_promoting_exact_hosts(self):
+        source, _url, parser, _minimum = next(
+            item for item in MEDIA.CONFIGS["China"] if item[0] == "bm7"
+        )
+        self.assertEqual((source, parser), ("bm7", "domain_set"))
+        rules = MEDIA.PARSERS[parser](
+            "# DOMAIN-SET\nEXACT.example.com\n.suffix.example.net\n"
+        )
+        self.assertEqual(rules, {
+            ("DOMAIN", "exact.example.com"),
+            ("DOMAIN-SUFFIX", "suffix.example.net"),
+        })
+        # The other source formats still have their original semantics.
+        self.assertEqual(MEDIA.parse_domains("exact.example.com\n"),
+                         {("DOMAIN-SUFFIX", "exact.example.com")})
+        # An independently sourced child must not be removed under an exact host.
+        self.assertEqual(MEDIA.compact(rules | {
+            ("DOMAIN", "child.exact.example.com"),
+            ("DOMAIN", "child.suffix.example.net"),
+        }), rules | {("DOMAIN", "child.exact.example.com")})
+
+    def test_china_domain_set_parser_is_used_by_generator(self):
+        configs = {"China": [("bm7", "https://example.com/bm7", "domain_set", 1),
+                             ("yuu", "https://example.com/yuu", "surge", 1)]}
+        bodies = {"https://example.com/bm7": "exact.example.com\n.suffix.example.net\n",
+                  "https://example.com/yuu": "DOMAIN,child.exact.example.com\n"}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch.object(MEDIA, "RULE_DIR", root), \
+                 patch.object(MEDIA, "SNAPSHOT", root / "snapshot.json"), \
+                 patch.object(MEDIA, "CONFIGS", configs), \
+                 patch.object(MEDIA, "REVIEWED_SUPPLEMENTS", {}), \
+                 patch.object(MEDIA, "fetch", side_effect=bodies.__getitem__), \
+                 patch("builtins.print"):
+                MEDIA.main()
+            output = (root / "China.list").read_text()
+            self.assertEqual(MEDIA.parse_surge(output), {
+                ("DOMAIN", "exact.example.com"),
+                ("DOMAIN", "child.exact.example.com"),
+                ("DOMAIN-SUFFIX", "suffix.example.net"),
+            })
+            from build_domain_set import derive
+            body = derive("China", output).splitlines()
+            self.assertIn("exact.example.com", body)
+            self.assertNotIn(".exact.example.com", body)
+            self.assertIn(".suffix.example.net", body)
+
+    def test_aigc_header_describes_final_allowlist(self):
+        output = MEDIA.render("AIGC", {("DOMAIN-SUFFIX", "chatgpt.com")}, [])
+        self.assertIn("filtered by the scoped AIGC allowlist", output)
+        self.assertNotIn("without reducing coverage", output)
+
     def test_full_domain_stays_exact(self):
         self.assertEqual(
             MEDIA.parse_domains("full:api.example.com\n"),
