@@ -78,6 +78,20 @@ VERIFIED_SUPPLEMENTS = {
     "TikTok": {
         ("DOMAIN", "lf19-pkgcdn.pitaya-clientai.com"),
     },
+    # Official Copilot allowlist, WebSocket connection endpoints. Keep only
+    # the six missing hosts, not the shared webpubsub.azure.com suffix.
+    "GitHub": {
+        ("DOMAIN", "production-copilot-host.webpubsub.azure.com"),
+        ("DOMAIN", "production-copilot-host-centralus.webpubsub.azure.com"),
+        ("DOMAIN", "production-copilot-host-centralus-02.webpubsub.azure.com"),
+        ("DOMAIN", "production-copilot-host-eastasia.webpubsub.azure.com"),
+        ("DOMAIN", "production-copilot-host-austriaeast.webpubsub.azure.com"),
+        ("DOMAIN", "production-copilot-host-westus3.webpubsub.azure.com"),
+    },
+}
+VERIFIED_SUPPLEMENT_EVIDENCE = {
+    "TikTok": "iOS App Privacy Report",
+    "GitHub": "GitHub Copilot official allowlist",
 }
 
 MIN_SOURCE_RULES = {
@@ -439,7 +453,8 @@ def render(
         f"# RULE COUNT: {len(all_lines)}",
         f"# SOURCE: {baseline_source or f'{BM7_BASE}/{name}/{name}.list'}",
         *[f"# MERGED SOURCE: {source}" for source in sources],
-        *[f"# VERIFIED SUPPLEMENT: {rule_type},{value} from iOS App Privacy Report" for rule_type, value in sorted(verified_supplements)],
+        *[f"# VERIFIED SUPPLEMENT: {rule_type},{value} from {VERIFIED_SUPPLEMENT_EVIDENCE.get(name, 'reviewed source')}"
+          for rule_type, value in sorted(verified_supplements)],
         ("# NOTE: Scoped to reviewed Claude domains and exact service endpoints." if name == "Claude"
          else "# NOTE: BM7 coverage is preserved; supplemental DOMAIN and DOMAIN-SUFFIX semantics are retained and compacted."),
         "",

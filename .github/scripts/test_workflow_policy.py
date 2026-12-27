@@ -115,6 +115,12 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertLess(build, update.index("Validate all generated rules"))
         self.assertLess(build, update.index("git add Rule"))
 
+    def test_readme_order_check_is_validate_only(self):
+        validate, update = read_workflow("update-rules").split("\n  update:\n", 1)
+        command = "python .github/scripts/test_readme_rule_order.py"
+        self.assertEqual(validate.count(command), 1)
+        self.assertNotIn("test_readme_rule_order.py", update)
+
     def test_existing_pr_checks_are_retained(self):
         for name in ("update-douyin", "update-xiaohongshu"):
             with self.subTest(workflow=name):

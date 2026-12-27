@@ -6,10 +6,10 @@ relays, ...). Rule sets merge the whole file; the union removes anything
 another source already supplies. Relayed Loyalsoldier sections are stripped
 only where they would duplicate another rule set or another vote:
 - China and Proxy: the relays are Loyalsoldier direct.txt (~110k) and
-  proxy.txt (~27k). Their broad scope is already published as
-  CN-Additional.list (a DOMAIN-SET, which Surge matches efficiently at that
-  size) and NonCN.list (26,488 of the 27k rules are identical), so China and
-  Proxy stay focused instead of copying them into RULE-SETs.
+  proxy.txt (~27k). China and Proxy stay focused instead of copying the
+  entire relays into RULE-SETs; CN-Additional.list and NonCN.list have
+  separate broad sources and are compared against Loyalsoldier. This is a
+  classification choice, not a claim of equivalent domain coverage.
 - XianYu and Alibaba: Rabbit-Spec China votes beside Loyalsoldier to
   corroborate dependency hosts; one dataset must not count twice.
 ChinaCIDR keeps its Loyalsoldier cncidr section: CIDRs compact into the

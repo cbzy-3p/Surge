@@ -10,7 +10,7 @@
 
 选源和核对时按 `SukkaW`、`blackmatrix7`、`Rabbit-Spec`、`ConnersHua`、`Loyalsoldier`、`Yuu518` 的顺序检查。SukkaW 优先用于存在同等分类的原生 Surge 规则，blackmatrix7 负责细分类基线，其余四个来源补充和交叉核对。这里的顺序只用于选择和核对来源，不是运行时的主备切换：同一分类接入的各来源取并集后统一去重，不按来源裁决条目归属，任一必需来源异常时整批不发布。各分类的接入方式不同，见下方「上游状态与优先级」中的分类来源表。六个来源均没有对应分类或覆盖明确不足时，才使用其他持续维护的来源。
 
-目标是轻量但不漏匹配。先合并可靠来源，再做不会缩小覆盖范围的精确去重、父子域压缩和 CIDR 合并；无法证明冗余的规则保留。小红书、抖音、微信和 Apple Intelligence 使用各自已核对过的专用来源。Soul 和 Web3 保留人工确认内容，不盲目合并宽泛的加密货币或云服务规则。
+目标是轻量、精准并避免漏匹配。先按分类边界筛选可靠来源，再做不改变已选规则语义覆盖的去重、父子域压缩和 CIDR 合并；有意排除的共享依赖与冗余压缩不是同一回事。小红书、抖音、微信和 Apple Intelligence 使用各自已核对过的专用来源。Soul 和 Web3 保留人工确认内容，不盲目合并宽泛的加密货币或云服务规则。
 
 `Proxy.list` 是代理服务专项，合并 blackmatrix7、Rabbit-Spec、ConnersHua 和 Yuu518 的代理分类，Loyalsoldier 用于交叉核对。宽泛的境外域名覆盖由 `NonCN.list` 负责，两者按推荐顺序一起订阅即可。
 
@@ -30,27 +30,25 @@ RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/XianYu.list,D
 
 两份规则都额外收录 iCloud 借用的 Google Cloud 存储传输端点 `content-storage-upload.googleapis.com` 与 `content-storage-download.googleapis.com`（如 `gcs-us-00003.content-storage-upload.googleapis.com`），iCloud 照片、iCloud 云盘、备份及 iMessage 附件的上传下载会走这些主机，证书由 Apple 签发。上游来源尚未收录，作为已复核补充项随每日更新保留。`Google.list` 与 `NonCN.list` 含 `DOMAIN-SUFFIX,googleapis.com`，需把 iCloud/Apple 规则放在它们之前，否则这部分流量会被 Google 或代理策略先匹配。
 
-`GlobalMedia.list` 生成时会去掉 AI 服务条目（`AIGC.list` 的全部规则，加上多厂商 AI 集合里 Copilot、Cursor、Perplexity 等其他服务及其依赖域名），上游媒体集合混入的 AI 服务不再随 GlobalMedia 走流媒体策略，两份规则的先后顺序不再影响 AI 分流。同时去掉 blackmatrix7 媒体集合里整片的公共云与 CDN 后缀（`amazonaws.com`、`cloudfront.net`、`akamaized.net`、`firebaseio.com`、`llnwd.net`、`bootstrapcdn.com`）以及整个 AWS 区域或服务级端点（如 `us-west-2.amazonaws.com`），否则所有托管在这些平台上的网站和 App 都会被当成流媒体；各流媒体自己的具体主机（如 `abematv.akamaized.net`、具体的 CloudFront 分发）保留。
+`GlobalMedia.list` 生成时使用 AIGC 白名单筛选前的候选规则及多厂商 AI 集合中的其他 AI 服务条目进行排除，尽量避免 AI 连接被媒体策略匹配；仍建议按专项优先的顺序引用。同时去掉 blackmatrix7 媒体集合里整片的公共云与 CDN 后缀（`amazonaws.com`、`cloudfront.net`、`akamaized.net`、`firebaseio.com`、`llnwd.net`、`bootstrapcdn.com`）以及整个 AWS 区域或服务级端点（如 `us-west-2.amazonaws.com`），否则所有托管在这些平台上的网站和 App 都会被当成流媒体；各流媒体自己的具体主机（如 `abematv.akamaized.net`、具体的 CloudFront 分发）保留。
 
 `WeChat.list` 把上游写成 `DOMAIN-KEYWORD,101.91.5` 这类 IP 前缀关键词转换为对应的 `/24` `IP-CIDR`，避免子串误匹配（如 101.91.50-59 段）并减少关键词扫描。`soulapp.list` 不再使用宽泛的 `soul` 关键词，改为 `soulapp` 关键词加明确域名，避免误匹配 `mahjongsoul.com`、`soul-plus.net` 等无关域名。
 
-`AIGC.list` 只覆盖三家：OpenAI（ChatGPT、Sora、API）、Google Gemini（含 AI Studio、Gemini API 与 Vertex AI、Gemini Code Assist、Gemini Enterprise，以及与 Gemini 共用端点的 NotebookLM、Jules、Flow、Opal、Antigravity 等 DeepMind 产品）和 Anthropic Claude。它已完整包含 `Claude.list` 与 `OpenAI.list`：每次生成都会把同一轮刚更新的这两份规则并入。上游如下：
+`AIGC.list` 是主要 AI 规则集，按严格白名单发布 OpenAI（ChatGPT、Sora、API、Prism）、Anthropic Claude 和 Google Gemini 本体（网页、App、Gemini API、AI Studio、NotebookLM）的核心域名、明确的专属主机及按现行边界筛选的 IP。每轮生成先将 `OpenAI.list` 和 `Claude.list` 并入候选，再由 `allow_aigc` 筛选，**并不完整包含这两份独立规则**。专属后缀保留；白名单中的精确主机即使来源写成后缀也按 DOMAIN 输出。
 
-- 厂商专项整份合并：Yuu518 openai、anthropic、google-gemini、google-deepmind；V2Fly openai、anthropic、google-deepmind 原始数据（递归展开 include，`@cn` 条目不收）；ConnersHua `GenAI/Google.list`。
-- SukkaW `ip/ai.conf`：OpenAI 公布的 ChatGPT Voice 网段和 Anthropic 的 AS399358。
-- 多厂商集合只取属于这三家的条目：SukkaW `non_ip/ai.conf`、Rabbit-Spec `AIGC.list` 最新版、ConnersHua `AI.list`、dler-io `AI Suite.list`、Yuu518 `category-ai-!cn`。`update_media_rules.py` 的 `AIGC_VENDOR_RE` 按域名判断归属（openai、chatgpt、oaistatic、sora.com、anthropic、claude、gemini、deepmind、generativelanguage、aistudio、aiplatform、discoveryengine 等），其余厂商（Copilot、Perplexity、Grok、Cursor、Midjourney 等）一律不收；这些集合的 IP 规则只保留 Anthropic 的 AS399358、160.79.104.0/21、2607:6bc0::/32。`AIGC_SHARED_HOSTS` 继续排除 Google 字体、地图、`storage.googleapis.com` 等共享基础设施。
+- 候选来源：Yuu518 openai、anthropic、google-gemini、google-deepmind；V2Fly openai、anthropic、google-deepmind（递归展开 include，排除 `@cn`）；ConnersHua `GenAI/Google.list`。
+- 多厂商候选来源：SukkaW `non_ip/ai.conf`、Rabbit-Spec、ConnersHua、Yuu518、dler-io 的 AI 分类，先经过厂商筛选，再执行最终白名单。
+- IP 来源：SukkaW `ip/ai.conf` 中的 CIDR 以及 Anthropic 的已核实 IP/ASN（AS399358、160.79.104.0/21、2607:6bc0::/32）。本次审核所取 SukkaW 网段标注来自 OpenAI Voice JSON；现行生成逻辑尚未直接核对官方 JSON，未来来源范围变化仍需审核。
 
-其他 AI 服务不再由 `AIGC.list` 分流，会落到后面的 `Proxy.list` 或 `FINAL`。
+Stripe、Intercom、Sentry、Auth0、Statsig 等共享 SaaS 的宽泛后缀及关键词不是 AIGC 的保证覆盖范围；Vertex AI、Gemini Code Assist、Gemini Enterprise、Jules、Flow、Opal、Antigravity 等其他 Google AI 产品有意不纳入该白名单，相关主机由后续的 Google 等规则承接。具体策略取决于实际域名、规则顺序及 IP 匹配，并非所有未被 AIGC 匹配的依赖都一定走代理或同一个出口。OpenAI [官方网络指南](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps) 是网络放行清单，不等于必须将每个共享服务分到 AI 策略。
 
-生成时先做父子域压缩和 CIDR 合并，再去掉已被关键词覆盖的规则：`DOMAIN-KEYWORD,openai` 已匹配所有含 openai 的主机，`openaiapi`、`openaicom` 关键词和 `openai.com`、`claude.ai`、`anthropic.com` 这类域名规则都不再单独列出，匹配范围不变。
+生成时保留白名单内的精确域名、专属后缀、指定通配规则及 IP，并进行父子域压缩与 CIDR 合并；`DOMAIN-KEYWORD`、`URL-REGEX` 和白名单外的域名不会发布。部分上游正则转成较宽的 DOMAIN-WILDCARD 候选，不能称为完全等价；AIGC 现有 Azure WebSocket 通配还有待实机复核。国内 AI 分类不并入。统一出口时优先使用 AIGC，需额外覆盖或独立分流时按具体服务和连接记录选择专项规则。
 
-另外核对过、没有接入的上游：szkane `AiDomain.list` 混入 google、youtube、gmail、bing 等宽泛关键词和后缀；blackmatrix7 Gemini/BardAI 带 `colab`、`developerprofiles` 关键词和整个 `apis.google.com`，范围过宽；ACL4SSR、Repcz、Coldvvater、blackmatrix7 OpenAI、ConnersHua GenAI OpenAI/Anthropic 的内容已全部被覆盖。Yuu518 的 `DOMAIN-REGEX` 规则 Surge 规则集不支持，简单的主机正则转换为等价或更宽的 `DOMAIN-WILDCARD`，无法安全转换的丢弃。国内 AI 分类（`category-ai-cn`、deepseek、trae 国内域名）不并入，避免国内服务被代理。这三家走同一策略时只订阅 `AIGC.list` 即可，不必再同时引用 Claude 与 OpenAI。
-
-`Claude.list` 与 `OpenAI.list` 继续每日更新，供需要给它们单独指定策略的配置使用，此时放在 `AIGC.list` 和 `Proxy.list` 前面。Claude 每日从 blackmatrix7、ConnersHua 和 Yuu518 的 Anthropic 分类合并：已核对的 Claude 域名和精确服务端点固定保留，上游新增的、域名标签含 claude 或 anthropic 的条目（如 `claude-code.mintlify.app`）自动并入；sentry.io、intercom.io 等共享 SaaS 依赖和宽泛关键词不进入 Claude 专项，由 AIGC 覆盖。blackmatrix7 GitHub 的 Anthropic 分类较薄，因此以它加上一份已发布规则作为基线。适用于 Surge iOS。
+`Claude.list` 与 `OpenAI.list` 保留独立订阅和每日更新；有独立策略需求时放在 AIGC 和 Proxy 前。Claude 专项每日合并 blackmatrix7、ConnersHua 和 Yuu518 的 Anthropic 分类，以 blackmatrix7 加已发布规则为基线。已核对的厂商域名和精确服务端点在候选规则中保留；上游新增的 DOMAIN 或 DOMAIN-SUFFIX 中，任一域名标签包含 claude 或 anthropic 的条目（如 `claude-code.mintlify.app`）也自动并入。未命中这些条件的共享 SaaS 后缀和宽泛关键词不并入 Claude；AIGC 另按自身白名单筛选，并非完整包含 Claude。OpenAI 专项的匹配范围与 AIGC 不同，不能将二者视为等价替代。适用于 Surge iOS。
 
 `AIGC.list`、`GlobalMedia.list` 和 `ChinaCIDR.list` 在分类相符时优先使用 SukkaW，再按分类补充 blackmatrix7、Rabbit-Spec、ConnersHua 和 Yuu518。YouTube、Netflix、ChinaMedia、China 等更细分类不使用 SukkaW 的宽泛集合硬凑，改由 blackmatrix7 建立分类边界，其他固定来源补充。China 以域名为主，ChinaCIDR 专门合并并压缩中国 IPv4、IPv6 网段。
 
-生成步骤保留 Surge 的规则类型语义。`DOMAIN-SUFFIX` 会移除它完整覆盖的精确域名和子级后缀，CIDR 会移除已被大网段完整覆盖的小网段；这些压缩不会放宽原有匹配范围。不同分类规则集之间允许保留相同规则，避免破坏独立订阅和策略顺序。每次更新都会检查来源数量、规则格式、CIDR、ASN、层级重复、逻辑规则内部覆盖、文件头计数以及输出数量变化，校验通过后才写入文件。
+生成时按输入格式保留 Surge 的规则类型语义；blackmatrix7 的 `China_Domain.list` 是 DOMAIN-SET，无前导点的主机保持精确匹配，有前导点才按后缀匹配。`DOMAIN-SUFFIX` 会移除它完整覆盖的精确域名和子级后缀，CIDR 会移除已被大网段完整覆盖的小网段；这些压缩不会放宽原有匹配范围。不同分类规则集之间允许保留相同规则，避免破坏独立订阅和策略顺序。每次更新都会检查来源数量、规则格式、CIDR、ASN、层级重复、逻辑规则内部覆盖、文件头计数以及输出数量变化，校验通过后才写入文件。
 
 ```ini
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/Google.list,Google,extended-matching,no-resolve
@@ -76,19 +74,19 @@ DOMAIN-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/CN-Addition
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/NoSingleIP/AIGC.list,AI,extended-matching,no-resolve
 ```
 
-取舍：这些单 IP 规则都带 `no-resolve`，只会命中直接用 IP 发起的连接，走域名的请求不受影响。AI、流媒体类副本基本无损；微信有大量写死 IP 的直连，`WeChat` 副本可能让这部分连接落到后面的规则或 FINAL；`ChinaCIDR` 副本少掉的国内 IP 会走 FINAL，FINAL 为代理时请留意。
+取舍：`no-resolve` 只是不主动触发未解析域名的 DNS 查询，目标为 IP 或已经解析的域名仍可能命中 IP 规则（见 [Surge 官方 IP 规则说明](https://manual.nssurge.com/rules/ip.html#no-resolve)）。删除单 IP 会真正减少 IP 覆盖，不保证无损。以 2026-12-27 审核的 SukkaW Voice 数据为例，AIGC 原版覆盖 859 个 IPv4 地址，NoSingleIP/AIGC 仅保留其中 12 个；语音可能受影响，需要语音时推荐原版。该数字为当日静态快照，并非通话成功率，随上游变化。WeChat 等含直接 IP 的连接和 ChinaCIDR 中少掉的 IP 可能由后续规则、GEOIP 或 FINAL 承接，实际结果由配置决定。
 
 ## DOMAIN-SET 副本（DomainSet）
 
-`Rule/DomainSet/` 提供 `NonCN.list`、`China.list` 的 DOMAIN-SET 格式副本：`DOMAIN-SUFFIX,x` 写成 `.x`，`DOMAIN,x` 写成 `x`，由 `build_domain_set.py` 每日从原文件重新生成，内容与原文件一致。
+`Rule/DomainSet/` 提供 `NonCN.list`、`China.list` 的 DOMAIN-SET 格式副本：`DOMAIN-SUFFIX,x` 写成 `.x`，`DOMAIN,x` 写成 `x`，由 `build_domain_set.py` 每日从原文件重新生成，仅保留 DOMAIN 与 DOMAIN-SUFFIX 的匹配语义。
 
-**两种格式任选，性能没有可测差异。** Surge 会把 RULE-SET 里的 `DOMAIN` / `DOMAIN-SUFFIX` 同样编译成域名索引（超过 1000 条时使用磁盘数据库），官方手册对两者的区别只说纯域名列表用 DOMAIN-SET 更易维护。2026-12-04 在 Surge iOS 4048 上用同样内容交替测试：DOMAIN-SET 中位 0.535 ms，RULE-SET 中位 0.526 ms，分流结果一致。推荐直接用原文件的 RULE-SET，副本仅为已在使用的配置保留。
+**相同纯域名内容的两种格式，在此前测试中没有可测性能差异。** 若原版含关键字或通配规则，副本并不等价。Surge 会把 RULE-SET 里的 `DOMAIN` / `DOMAIN-SUFFIX` 同样编译成域名索引（超过 1000 条时使用磁盘数据库），官方手册对两者的区别只说纯域名列表用 DOMAIN-SET 更易维护。2026-12-04 在 Surge iOS 4048 上用同样内容交替测试：DOMAIN-SET 中位 0.535 ms，RULE-SET 中位 0.526 ms，分流结果一致。推荐直接用原文件的 RULE-SET，副本仅为已在使用的配置保留。
 
 DOMAIN-SET 无法表达关键字与通配规则：China 里的 `DOMAIN-KEYWORD,sleep.pokemon` 和 `DOMAIN-WILDCARD,*-mihayo.akamaized.net` 不在副本中，文件头注明了被略去的规则。
 
 ## 推荐引用顺序
 
-Surge 自上而下匹配，命中即停止，规则集之间存在有意保留的交叉，顺序决定结果。原则是：越专项越靠前，域名规则先于 IP 规则，宽泛的代理总集与 IP 规则放最后。`DIRECT` 以外的策略名（`AI`、`Media`、`Proxy`）换成自己的策略组；其他专项规则（如 XiaoHongShu、douyin、XianYu、Alibaba、Crypto、PayPal）按其用途放进对应段落。
+Surge 自上而下匹配，命中即停止，规则集之间存在有意保留的交叉，顺序决定结果。GitHub 的 Azure Actions/Copilot 与部分阿里云主机可能被 China 或 Alibaba 的共享后缀先匹配；需要 GitHub 独立分流时，把 GitHub 放在 Alibaba、China、CN-Additional 之前。新增的六个 Copilot WebSocket 精确主机来自 [GitHub 官方清单](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)，不引入整个 Azure 后缀。原则是：越专项越靠前，域名规则先于 IP 规则，宽泛的代理总集与 IP 规则放最后。`DIRECT` 以外的策略名（`AI`、`Media`、`Proxy`）换成自己的策略组；其他专项规则（如 XiaoHongShu、douyin、XianYu、Alibaba、Crypto、PayPal）按其用途放进对应段落。
 
 ```ini
 # 1. Apple：下载与 iCloud 先于 Apple 总集，也先于含 googleapis.com 的 Google / NonCN
@@ -97,7 +95,7 @@ RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/AppleDownload
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/iCloud.list,DIRECT,extended-matching,no-resolve
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/AppleIntelligence.list,AI,extended-matching,no-resolve
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/Apple.list,DIRECT,extended-matching,no-resolve
-# 2. AI：AIGC 只含 OpenAI、Gemini、Claude，已包含 Claude.list 与 OpenAI.list；只有要给它们单独策略时才在 AIGC 前加 Claude.list / OpenAI.list
+# 2. AI：AIGC 按白名单发布核心 AI 服务；需要独立策略或额外覆盖时在 AIGC 前加 Claude.list / OpenAI.list
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/AIGC.list,AI,extended-matching,no-resolve
 # 3. 流媒体与海外服务：TikTok 先于 China，避免国际版 CDN 被国内规则直连
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/YouTube.list,Media,extended-matching,no-resolve
@@ -106,7 +104,8 @@ RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/TikTok.list,M
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/GlobalMedia.list,Media,extended-matching,no-resolve
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/Telegram/Telegram_All.list,Proxy,extended-matching,no-resolve
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/Google.list,Proxy,extended-matching,no-resolve
-# 4. 国内专项与国内总集
+RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/GitHub.list,Proxy,extended-matching,no-resolve
+# 4. 国内专项与国内总集（若订阅 Alibaba，将其放在 GitHub 及自身细分类之后、China 之前）
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/WeChat.list,DIRECT,extended-matching,no-resolve
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/China.list,DIRECT,extended-matching,no-resolve
 DOMAIN-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/CN-Additional.list,DIRECT,extended-matching,update-interval=86400
@@ -131,7 +130,7 @@ DOMAIN-SUFFIX,content-storage-download.googleapis.com,Proxy
 |---|---|---|
 | SukkaW | 每日更新 | 有同等分类时优先采用 |
 | Yuu518（基于 v2fly） | 每日更新 | 各分类交叉补充，NonCN 主来源 |
-| Rabbit-Spec | 2026-11-30 起每份文件按「来源分节」拼装（Matrix-io、手动维护、Loyalsoldier 转发等），多数分类条数变少 | 所有分类都跟随 Master 最新版，不钉版本，整份合并后统一去重、排序、压缩。China 和 Proxy 里转发的 Loyalsoldier 全量（约 11 万、2.7 万条）不并入，它们的覆盖已由 `CN-Additional.list`（DOMAIN-SET）和 `NonCN.list` 提供，避免在 RULE-SET 里重复一份 |
+| Rabbit-Spec | 2026-11-30 起每份文件按「来源分节」拼装（Matrix-io、手动维护、Loyalsoldier 转发等），多数分类条数变少 | 所有分类都跟随 Master 最新版，不钉版本，整份合并后统一去重、排序、压缩。China 和 Proxy 里转发的 Loyalsoldier 全量（约 11 万、2.7 万条）不并入，由独立的 `CN-Additional.list`（DOMAIN-SET）和 `NonCN.list` 承担宽泛分类，并与 Loyalsoldier 交叉核对；不宣称覆盖范围等价，也不直接全量并入 |
 | Loyalsoldier | 每日更新 | 补充与国内集合对照 |
 | ConnersHua | 正常维护 | 补充 |
 | blackmatrix7 GitHub | 2026-10-27 起停更，作者转向 MagicRule | 保留为停更基线，不再视为主力（取并集，停更不会减少覆盖）。仍从 `master` 分支读取，没有锁定提交 |
@@ -147,7 +146,7 @@ DOMAIN-SUFFIX,content-storage-download.googleapis.com,Proxy
 | AppStore、Novel、One、SafeW、soulapp、web3 | 人工或实机维护 | — |
 | CN-Additional | 单一来源 | static-file-global.353355.xyz |
 | NonCN | 单一来源 | Yuu518（另补 Proxy 中未覆盖的域名） |
-| AIGC | 取并集 | SukkaW、Rabbit-Spec、ConnersHua、Yuu518、V2Fly、dler-io |
+| AIGC | 合并候选并按白名单筛选 | SukkaW、Rabbit-Spec、ConnersHua、Yuu518、V2Fly、dler-io |
 | AppleMusic、AppleTV、Claude、Cryptocurrency、OpenAI、PayPal | 取并集 | blackmatrix7、ConnersHua、Yuu518 |
 | Binance、GitHub、Kingsoft、OKX | 取并集 | blackmatrix7、Yuu518 |
 | China、ChinaMedia、Facebook | 取并集 | blackmatrix7、Rabbit-Spec、Yuu518 |
@@ -172,7 +171,7 @@ MagicRule（bm7 的新入口）已无法自动拉取，相关代码已移除，�
 
 ## CN 与 NonCN
 
-`China.list` 是国内服务域名分类，`ChinaCIDR.list` 是中国 IP 网段；`CN-Additional.list` 保持 DOMAIN-SET 格式。三者都保留现有来源、独立订阅及每日更新。CN 补充来源若出现异常行会停止本次发布，缺少快照时仍检查相对已提交输出的数量变化。
+`China.list` 是国内服务域名分类，`ChinaCIDR.list` 是中国 IP 网段；`CN-Additional.list` 保持 DOMAIN-SET 格式。三者都保留现有来源、独立订阅及每日更新。2026-12-27 的已归档 Loyalsoldier 国内数据有 108,094 项；CN-Additional 单独未直接覆盖其中 97,238 项，China 与 CN-Additional 合并后未直接覆盖 94,412 项（按本次审核基准的域名规则语义比较）。差集只用于归属复核，不代表都应该直连，不自动导入，也不添加整个 .cn 后缀。CN 补充来源若出现异常行会停止本次发布，缺少快照时仍检查相对已提交输出的数量变化。
 
 新增 `NonCN.list`，来自 Yuu518 的 `geolocation-!cn` Surge 域名分类，接入同一每日更新流程。它不是 CN 列表或中国 IP 的数学补集，也不意味着名单中每个域名都只能在境外访问。与国内服务、Apple、iCloud 及共享云分类存在交叉；本次审阅的交叉数量与例子见 `.github/non-cn-overlap-review.json`，不自动删除交叉项，以便保持各集合可独立订阅。
 
@@ -182,7 +181,7 @@ MagicRule（bm7 的新入口）已无法自动拉取，相关代码已移除，�
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/NonCN.list,Proxy,extended-matching,no-resolve
 ```
 
-NonCN 还会并入 `Proxy.list` 中上游未覆盖的 `DOMAIN` / `DOMAIN-SUFFIX`（已被 `China.list` 覆盖的跳过，避免国内域名改走代理），因此单独订阅 NonCN 也不会漏掉 Proxy 里的境外域名；文件头 `# SUPPLEMENT` 注明并入数量。NonCN 拉取前校验旧文件，严格检查上游仅含 DOMAIN/DOMAIN-SUFFIX；生成后检查规则格式、条数、去重、父子域覆盖和异常增减。上游失败或验证异常时保留已提交文件，完整更新流程不发布部分结果。
+NonCN 还会并入 `Proxy.list` 中上游未覆盖的 `DOMAIN` / `DOMAIN-SUFFIX`（已被 `China.list` 完全覆盖的补充项跳过）；这不删除上游已有交叉，也不保证与独立订阅 Proxy 完全等价。文件头 `# SUPPLEMENT` 注明并入数量。NonCN 拉取前校验旧文件；上游的 DOMAIN-REGEX 仅对可安全展开的有限形式作展开，对已有后缀覆盖及未解决项记录审核结果，其余条目严格按 DOMAIN/DOMAIN-SUFFIX 校验。2026-12-27 审核发现还有 89 条正则待复核，本批不转换。生成后检查规则格式、条数、去重、父子域覆盖和异常增减。上游失败或验证异常时保留已提交文件，完整更新流程不发布部分结果。
 
 ## Apple 下载
 

@@ -13,6 +13,28 @@ SPEC.loader.exec_module(UPDATE_RULES)
 
 
 class SurgeRuleTests(unittest.TestCase):
+    def test_github_official_supplements_stay_exact_and_cite_correct_evidence(self):
+        supplements = UPDATE_RULES.VERIFIED_SUPPLEMENTS["GitHub"]
+        expected = {("DOMAIN", f"{name}.webpubsub.azure.com") for name in (
+            "production-copilot-host",
+            "production-copilot-host-centralus",
+            "production-copilot-host-centralus-02",
+            "production-copilot-host-eastasia",
+            "production-copilot-host-austriaeast",
+            "production-copilot-host-westus3",
+        )}
+        self.assertEqual(supplements, expected)
+        base = ["DOMAIN,production-copilot-host-westus.webpubsub.azure.com"]
+        additions = UPDATE_RULES.select_additions(
+            UPDATE_RULES.domain_rules_from_lines(base), supplements)
+        output = UPDATE_RULES.render("GitHub", base, additions, [], supplements)
+        for kind, host in expected:
+            self.assertIn(f"{kind},{host}\n", output)
+            self.assertIn(f"# VERIFIED SUPPLEMENT: {kind},{host} from GitHub Copilot official allowlist", output)
+        self.assertIn(base[0] + "\n", output)
+        self.assertNotIn("DOMAIN-SUFFIX,webpubsub.azure.com", output)
+        self.assertNotIn("iOS App Privacy Report", output)
+
     def test_claude_keeps_shared_infrastructure_scoped_to_exact_hosts(self):
         self.assertEqual(UPDATE_RULES.scope_claude_rules({
             ("DOMAIN-SUFFIX", "claude.ai"),

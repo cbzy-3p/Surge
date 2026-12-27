@@ -32,10 +32,9 @@ V2FLY = "https://raw.githubusercontent.com/v2fly/domain-list-community/master/da
 
 CONFIGS = {
     "AIGC": [
-        # Scoped to the three services in use: OpenAI (ChatGPT, Sora, API),
-        # Google Gemini (with AI Studio, NotebookLM and the other DeepMind
-        # products that share its endpoints) and Anthropic Claude.
-        # Vendor-dedicated lists are merged whole.
+        # Candidate inputs for OpenAI, Anthropic Claude and Google AI.
+        # The final allowlist narrows them to OpenAI, Claude and Gemini
+        # (including AI Studio and NotebookLM).
         *[(f"yuu-{vendor}", f"{YUU}/geosite/{vendor}.list", "surge", minimum) for vendor, minimum in (
             ("openai", 15), ("anthropic", 10), ("google-gemini", 30), ("google-deepmind", 30),
         )],
@@ -80,9 +79,10 @@ CONFIGS = {
     ],
     "China": [
         # Master China: manual rules plus a Loyalsoldier direct relay, which
-        # is stripped (see rabbit_spec_source and CN-Additional.list).
+        # is stripped (see rabbit_spec_source). Keep the narrower category.
         ("rabbit", f"{RABBIT}/China.list", "surge_or_domain_set", 5),
-        ("bm7", f"{BM7}/China/China_Domain.list", "domain", 3_500),
+        # BM7 publishes a Surge DOMAIN-SET: bare hosts are exact matches.
+        ("bm7", f"{BM7}/China/China_Domain.list", "domain_set", 3_500),
         ("yuu", f"{YUU}/geosite/geolocation-cn.list", "surge", 5_000),
     ],
     "ChinaCIDR": [
@@ -229,9 +229,9 @@ def filter_aigc_vendors(rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
     return {rule for rule in filter_aigc_aggregate(rules) if keep(rule)}
 
 
-# AIGC also absorbs the published Claude and OpenAI sets (rebuilt earlier in the
-# same run by update_rules.py), so one AIGC rule set never covers less than the
-# three subscriptions did together.
+# Claude and OpenAI sets (rebuilt earlier in the same run by update_rules.py)
+# contribute candidates. The final allowlist can deliberately drop or narrow
+# their rules; AIGC is not a semantic superset of the standalone sets.
 AIGC_INCLUDED_RULE_FILES = ("Claude.list", "OpenAI.list")
 
 # Final allowlist for the published AIGC set. Every source above (vendor-
@@ -316,8 +316,9 @@ def allow_aigc(rules: set[tuple[str, str]], voice_ips: set[tuple[str, str]]) -> 
 
     return {kept for kept in map(allowed, rules) if kept is not None}
 # Simple anchored host regexes (Yuu518 emits DOMAIN-REGEX, which Surge rule
-# sets do not accept) become DOMAIN-WILDCARD: each regex wildcard turns into *,
-# which matches the same hosts and never fewer.
+# sets do not accept) become DOMAIN-WILDCARD candidates: each supported regex
+# gap turns into *, an approximation that can match more hosts (including empty
+# gaps and dots). The final AIGC allowlist controls which candidates are emitted.
 REGEX_WILDCARD_RE = re.compile(r"\\S\+|\\d\+|\.\+|\.\*|\[\^\.\]\+|\[a-z0-9-\]\+")
 BLOCKED_EXACT_DOMAINS = {"7h15.rul353t.1s.m4d3.by.sukk4w.skk.moe"}
 # Whole shared clouds and CDNs that blackmatrix7 GlobalMedia lists as bare
@@ -562,6 +563,7 @@ def parse_cidrs(content: str) -> set[tuple[str, str]]:
 
 
 def parse_rabbit_domain_set(content: str) -> set[tuple[str, str]]:
+    """Parse Surge DOMAIN-SET entries; a leading dot alone denotes a suffix."""
     rules: set[tuple[str, str]] = set()
     for raw in content.splitlines():
         line = strip_comment(raw)
@@ -647,6 +649,7 @@ def parse_surge_or_domain_set(content: str) -> set[tuple[str, str]]:
 PARSERS = {
     "surge": parse_surge,
     "surge_or_domain_set": parse_surge_or_domain_set,
+    "domain_set": parse_rabbit_domain_set,
     "domain": parse_domains,
     "cidr": parse_cidrs,
     "v2fly": parse_v2fly,
@@ -806,6 +809,8 @@ def render(name: str, rules: set[tuple[str, str]], sources: list[str], updated: 
         *[f"# SOURCE: {url}" for url in sources],
         ("# NOTE: Reviewed foreign prefixes are excluded; see .github/SOURCE-REVIEW.md."
          if name == "ChinaCIDR" else
+         "# NOTE: Candidates are merged, filtered by the scoped AIGC allowlist and compacted; standalone and shared dependencies may be excluded."
+         if name == "AIGC" else
          "# NOTE: Sources are normalized, merged, deduplicated and compacted without reducing coverage."),
         "",
     ]

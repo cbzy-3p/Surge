@@ -13,10 +13,10 @@ TARGET = ROOT / 'Rule' / 'NonCN.list'
 SNAPSHOT = ROOT / '.github' / 'non-cn-source-snapshot.json'
 SOURCE = 'https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/geolocation-!cn.list'
 MINIMUM = 20_000
-# NonCN replaces Proxy.list in profiles, so it takes the domain rules of the
-# reviewed Proxy.list that the source misses. Domains that China.list claims
-# are skipped, so nothing domestic moves to Proxy. Both files are generated
-# earlier in the same workflow run.
+# Supplement NonCN with reviewed Proxy domain rules missing from its source.
+# Skip supplemental entries fully covered by China.list; this does not remove
+# overlaps already in the upstream NonCN classification or guarantee coverage
+# equivalence with Proxy. Both files are generated earlier in the same run.
 SUPPLEMENT = ROOT / 'Rule' / 'Proxy.list'
 SUPPLEMENT_EXCLUDE = ROOT / 'Rule' / 'China.list'
 

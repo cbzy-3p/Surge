@@ -83,6 +83,8 @@ jobs:
           python .github/scripts/test_build_no_single_ip.py
           python .github/scripts/test_build_domain_set.py
           python .github/scripts/test_rabbit_spec_source.py
+      - name: Validate README rule order
+        run: python .github/scripts/test_readme_rule_order.py
       - name: Validate generated rule files
         run: |
           python .github/scripts/validate_rule_files.py
