@@ -44,7 +44,7 @@ Stripe、Intercom、Sentry、Auth0、Statsig 等共享 SaaS 的宽泛后缀及�
 
 生成时保留白名单内的精确域名、专属后缀、指定通配规则及 IP，并进行父子域压缩与 CIDR 合并；`DOMAIN-KEYWORD`、`URL-REGEX` 和白名单外的域名不会发布。部分上游正则转成较宽的 DOMAIN-WILDCARD 候选，不能称为完全等价；AIGC 现有 Azure WebSocket 通配还有待实机复核。国内 AI 分类不并入。统一出口时优先使用 AIGC，需额外覆盖或独立分流时按具体服务和连接记录选择专项规则。
 
-`Claude.list` 与 `OpenAI.list` 保留独立订阅和每日更新；有独立策略需求时放在 AIGC 和 Proxy 前。Claude 专项仅保留已核对的厂商域名和精确服务端点，来源中的宽泛共享 SaaS 后缀不自动进入 Claude 或 AIGC。OpenAI 专项的匹配范围与 AIGC 不同，不能将二者视为等价替代。适用于 Surge iOS。
+`Claude.list` 与 `OpenAI.list` 保留独立订阅和每日更新；有独立策略需求时放在 AIGC 和 Proxy 前。Claude 专项每日合并 blackmatrix7、ConnersHua 和 Yuu518 的 Anthropic 分类，以 blackmatrix7 加已发布规则为基线。已核对的厂商域名和精确服务端点在候选规则中保留；上游新增的 DOMAIN 或 DOMAIN-SUFFIX 中，任一域名标签包含 claude 或 anthropic 的条目（如 `claude-code.mintlify.app`）也自动并入。未命中这些条件的共享 SaaS 后缀和宽泛关键词不并入 Claude；AIGC 另按自身白名单筛选，并非完整包含 Claude。OpenAI 专项的匹配范围与 AIGC 不同，不能将二者视为等价替代。适用于 Surge iOS。
 
 `AIGC.list`、`GlobalMedia.list` 和 `ChinaCIDR.list` 在分类相符时优先使用 SukkaW，再按分类补充 blackmatrix7、Rabbit-Spec、ConnersHua 和 Yuu518。YouTube、Netflix、ChinaMedia、China 等更细分类不使用 SukkaW 的宽泛集合硬凑，改由 blackmatrix7 建立分类边界，其他固定来源补充。China 以域名为主，ChinaCIDR 专门合并并压缩中国 IPv4、IPv6 网段。
 

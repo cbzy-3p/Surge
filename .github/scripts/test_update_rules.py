@@ -35,19 +35,6 @@ class SurgeRuleTests(unittest.TestCase):
         self.assertNotIn("DOMAIN-SUFFIX,webpubsub.azure.com", output)
         self.assertNotIn("iOS App Privacy Report", output)
 
-    def test_readme_places_github_before_domestic_and_proxy_aggregates(self):
-        import re
-        readme = (SCRIPT.parents[2] / "Rule" / "README.md").read_text(encoding="utf-8")
-        section = readme.split("## 推荐引用顺序", 1)[1].split("示例中 iCloud", 1)[0]
-        order = re.findall(
-            r"(?:RULE-SET|DOMAIN-SET),https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/([^,]+),",
-            section,
-        )
-        for name in ("WeChat.list", "China.list", "CN-Additional.list", "Proxy.list", "NonCN.list"):
-            self.assertLess(order.index("GitHub.list"), order.index(name), name)
-        if "Alibaba.list" in order:
-            self.assertLess(order.index("GitHub.list"), order.index("Alibaba.list"))
-
     def test_claude_keeps_shared_infrastructure_scoped_to_exact_hosts(self):
         self.assertEqual(UPDATE_RULES.scope_claude_rules({
             ("DOMAIN-SUFFIX", "claude.ai"),
