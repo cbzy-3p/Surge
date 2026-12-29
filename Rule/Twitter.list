@@ -1,12 +1,12 @@
 # > Twitter / X
-# UpdateTime: 2026-08-20
-# RuleCount: 34
+# UpdateTime: 2026-12-30 06:14:47
+# RuleCount: 35
 # Sources:
 # - blackmatrix7/ios_rule_script rule/Surge/Twitter/Twitter.list
-# - ACL4SSR/ACL4SSR Clash/Ruleset/Twitter.list
-# - v2fly/domain-list-community data/twitter
-# Merged and deduplicated for Surge
+# - Yuu518/Yuu-rules surge/geosite/twitter.list
+# AutoUpdate: daily at 00:17 Beijing time; rebuilt, normalized and compacted
 
+DOMAIN,o30969.ingest.us.sentry.io
 DOMAIN-SUFFIX,ads-twitter.com
 DOMAIN-SUFFIX,cms-twdigitalassets.com
 DOMAIN-SUFFIX,grok.com

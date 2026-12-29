@@ -1,7 +1,7 @@
 # NAME: NonCN (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/NonCN.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 27178
+# RULE COUNT: 27194
 
 .000webhost.com
 .01.org
@@ -22083,6 +22083,7 @@ stdtime.gov.hk
 .steemit.com
 .steezylist.com
 .steganos.com
+.stel.com
 .stellasora.global
 .stellasora.jp
 .stepdaughter.love
@@ -23993,6 +23994,7 @@ ubisoft.siteintercept.qualtrics.com
 .v2.hysteria.network
 .v2ex.co
 .v2ex.com
+.v2ex.pro
 .v2fly.org
 .v2ph.com
 .v2ray.com
@@ -26758,11 +26760,16 @@ yangzhi.app
 .youtube.co.id
 .youtube.co.il
 .youtube.co.in
+.youtube.co.it
 .youtube.co.jp
 .youtube.co.ke
 .youtube.co.kr
 .youtube.co.ma
+.youtube.co.me
+.youtube.co.ni
+.youtube.co.nl
 .youtube.co.nz
+.youtube.co.rs
 .youtube.co.th
 .youtube.co.tz
 .youtube.co.ug
@@ -26780,6 +26787,7 @@ yangzhi.app
 .youtube.com.br
 .youtube.com.by
 .youtube.com.co
+.youtube.com.cy
 .youtube.com.do
 .youtube.com.ec
 .youtube.com.ee
@@ -26793,6 +26801,7 @@ yangzhi.app
 .youtube.com.hr
 .youtube.com.jm
 .youtube.com.jo
+.youtube.com.kh
 .youtube.com.kw
 .youtube.com.lb
 .youtube.com.lv
@@ -26825,6 +26834,7 @@ yangzhi.app
 .youtube.cz
 .youtube.de
 .youtube.dk
+.youtube.ec
 .youtube.ee
 .youtube.es
 .youtube.fi
@@ -26833,8 +26843,10 @@ yangzhi.app
 .youtube.gr
 .youtube.gt
 .youtube.hk
+.youtube.hn
 .youtube.hr
 .youtube.hu
+.youtube.id
 .youtube.ie
 .youtube.in
 .youtube.iq
@@ -26845,6 +26857,7 @@ yangzhi.app
 .youtube.kr
 .youtube.kz
 .youtube.la
+.youtube.li
 .youtube.lk
 .youtube.lt
 .youtube.lu
@@ -26886,6 +26899,7 @@ yangzhi.app
 .youtube.ug
 .youtube.uy
 .youtube.vn
+.youtubebrandcast.com
 .youtubecisco.com
 .youtubeeducation.com
 .youtubefanfest.com
@@ -26898,6 +26912,8 @@ yangzhi.app
 .youtubego.in
 .youtubekids.com
 .youtubemobilesupport.com
+.youtubemusic.com
+.youtubetv.com
 .youversion.com
 .youversionapi.com
 .youwin.com
