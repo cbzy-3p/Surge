@@ -1,7 +1,7 @@
 # NAME: NonCN (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/NonCN.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 27140
+# RULE COUNT: 27178
 
 .000webhost.com
 .01.org
@@ -1868,6 +1868,7 @@ angle.com.tw
 .annas-archive.gl
 .annas-archive.org
 .annas-archive.pk
+.anntw.com
 .annualpelvicexam.com
 .annualreviews.org
 .anobii.com
@@ -2459,6 +2460,7 @@ api-p.videomarket.jp
 .asianxxxvideos.cc
 .asiaone.com
 .asiasociety.org
+.asiatimes.com
 .asjmapihost.cc
 .ask.com
 .askfacebook.net
@@ -4803,6 +4805,7 @@ browser-intake-datadoghq.com
 .bunny.net
 .bunnycdn.com
 .bunnylust.com
+.bunshun.jp
 .burningcamel.com
 .burstly.net
 .burstlyrewards.com
@@ -5307,6 +5310,7 @@ cdn.js7k.com
 .cdnmhws.cc
 .cdnmhwscc.vip
 .cdnpure.com
+.cdns.com.tw
 .cdnuc.vip
 .cdnvideo.ru
 .cdnvideohub.com
@@ -5503,9 +5507,11 @@ cdn.js7k.com
 .chess.com
 .chesscomfiles.com
 .chhongbi.org
+.chiangraitimes.com
 .chianxv.buzz
 .chibabank.co.jp
 .chibakogyo-bank.co.jp
+.chibanippo.co.jp
 .chicagolandbmw.com
 .chicksonblackdicks.com
 .chickstagram.com
@@ -5603,6 +5609,7 @@ cdn.js7k.com
 .chtf.org.tw
 .chuangb15.xyz
 .chubbypornonly.com
+.chugoku-np.co.jp
 .chugokubank.co.jp
 .chuneo.xyz
 .chunja19.net
@@ -5877,6 +5884,7 @@ clubhouse.pubnubapi.com
 .cnet.com
 .cnet.de
 .cnetfrance.fr
+.cnews.com.tw
 .cnivogue.com.au
 .cnix-gov-cn.com
 .cnn.com
@@ -6901,6 +6909,7 @@ deutschewelle.h-cdn.com
 .dialga.com
 .dialogflow.com
 .diamantewebcam.com
+.diamond.jp
 .diamondgirls.co.uk
 .diamondgirlstudio.com
 .dianapost.com
@@ -10308,6 +10317,7 @@ gitlab-assets.oss-cn-hongkong.aliyuncs.com
 .global-sci.org
 .globaledu.org
 .globaljihad.net
+.globalnewstv.com.tw
 .globalrescue.net
 .globalriskregulator.com
 .globalsecurity.org
@@ -10948,6 +10958,7 @@ gog-cdn-lumen.secure2.footprint.net
 .gumroad.com
 .gumtree.sg
 .gunmabank.co.jp
+.gunosy.com
 .gunsamerica.com
 .guo.media
 .guochantube.com
@@ -11588,6 +11599,7 @@ hb4bbbbb.pmhcjk.com
 .hoes.com
 .hoge.7jp.info
 .hojemacau.com.mo
+.hokkaido-np.co.jp
 .hokkoku.co.jp
 .hokuetsubank.co.jp
 .hokutobank.co.jp
@@ -12120,6 +12132,7 @@ hub.slarker.me
 .i-book.net
 .i-cable.com
 .i-cablecomm.com
+.i-meihua.com
 .i-mobile.co.jp
 .i-o-u.info
 .i-scmp.com
@@ -13300,6 +13313,7 @@ imperial.insendi.com
 .iza.ne.jp
 .izbank.ir
 .izmirautodeskegitimleri.com
+.j-cast.com
 .j.mp
 .j2objc.org
 .jabcomix.com
@@ -13503,6 +13517,7 @@ imperial.insendi.com
 .jb.gg
 .jb22.lol
 .jbe-platform.com
+.jbpress.ismedia.jp
 .jburl.top
 .jc11.tw
 .jcpenney.com
@@ -13815,6 +13830,7 @@ imperial.insendi.com
 .kamkombank.ru
 .kampalaexclusiveescorts.com
 .kanald.com.tr
+.kanaloco.jp
 .kanav.info
 .kannewyork.com
 .kanporno.com
@@ -14054,6 +14070,7 @@ imperial.insendi.com
 .knoxemm.com
 .koalaporn.com
 .kobbeatssbydredk.com
+.kobe-np.co.jp
 .kobe-pastel.com
 .kobo.com
 .kobobooks.com
@@ -14169,6 +14186,7 @@ imperial.insendi.com
 .kyodoimages.jp
 .kyodonews.jp
 .kyodonews.net
+.kyoto-np.co.jp
 .kyotobank.co.jp
 .kyurem.com
 .kzaobao.com
@@ -14662,6 +14680,7 @@ live-patreon-marketing.pantheonsite.io
 .lrfz.com
 .lrip.org
 .lrysgee.xyz
+.ls0tls0tls0tls0tls0tls0tls0k
 .lsawards.com
 .lsd.org.hk
 .lsj2.shop
@@ -16926,8 +16945,10 @@ nbbb1bb7.pmhcjk.com
 .newpppp.com
 .news.co.uk
 .news.com.au
+.news.livedoor.com
 .news.mt.co.kr
 .news.net.au
+.news.ntv.co.jp
 .news.seehua.com
 .news1.kr
 .news18.com
@@ -16942,6 +16963,7 @@ nbbb1bb7.pmhcjk.com
 .newsconcierge.com.au
 .newscorp.com
 .newscorpaustralia.com
+.newsdig.tbs.co.jp
 .newsensations.com
 .newsextv.com
 .newsexwap.com
@@ -16955,6 +16977,7 @@ nbbb1bb7.pmhcjk.com
 .newsmax.in
 .newsmaxtv.com
 .newsnowfox.com
+.newspicks.com
 .newsprestigenetwork.com.au
 .newsprinters.co.uk
 .newssyndication.com
@@ -17079,6 +17102,7 @@ nbbb1bb7.pmhcjk.com
 .niconico.com
 .nicoseiga.jp
 .nicovideo.jp
+.nifty.com
 .night.livedoor.biz
 .nightclub.eu
 .nights.fun
@@ -17295,6 +17319,7 @@ nbbb1bb7.pmhcjk.com
 .niosii.net
 .nipbank.ru
 .nirsoft.net
+.nishinippon.co.jp
 .nishinipponbank.co.jp
 .nist.gov
 .nitter.cc
@@ -17771,6 +17796,7 @@ ntppool2.time.nl
 .okcoin.com
 .okex.com
 .okinawabank.co.jp
+.okinawatimes.co.jp
 .okiwine.jp
 .okk.tw
 .okkisokuho.com
@@ -18707,6 +18733,7 @@ p16-tiktok-dm-sticker-sign-sg.ibyteimg.com
 .pinterest.vn
 .pinterestmail.com
 .pintool.com
+.pinview.com.tw
 .piratecams.com
 .pirates-forum.org
 .pirouvr.com
@@ -19336,6 +19363,7 @@ p16-tiktok-dm-sticker-sign-sg.ibyteimg.com
 .presentation.new
 .presentationzen.com
 .president.ir
+.president.jp
 .presidentlee.tw
 .press.vin
 .pressria.ru
@@ -21408,6 +21436,7 @@ search.arc.net
 .slinginternational.com
 .slobodnaevropa.mk
 .slotbitches.com
+.slownews.com
 .slutload.com
 .slutmoonbeam.com
 .sluts.xyz
@@ -21432,6 +21461,7 @@ search.arc.net
 .smartline.com.au
 .smartmailcloud.com
 .smartnastran.com
+.smartnews.com
 .smartone.com
 .smartoneholdings.com
 .smartonerobotics.com
@@ -22428,6 +22458,7 @@ supercell.helpshift.com
 .taiwanncf.org.tw
 .taiwannews.com.tw
 .taiwansex.tw
+.taiwantimes.com.tw
 .taiwantoday.tw
 .taiwantt.org.tw
 .tajimabank.co.jp
@@ -22474,6 +22505,7 @@ supercell.helpshift.com
 .target.com
 .targetimg1.com
 .tarkov.com
+.taronews.tw
 .tarr.uspto.gov
 .tasexy.com
 .tasexy.top
@@ -22671,8 +22703,11 @@ supercell.helpshift.com
 .thai69.com
 .thaichix.com
 .thaicuties.com
+.thaiexaminer.com
 .thaigirls.net
 .thaigirls100.net
+.thaipbsworld.com
+.thaipublica.org
 .thanksloyalty.com
 .thawte.com
 .thawte.de
@@ -23106,6 +23141,7 @@ time.ufe.cz
 .tokenlon.im
 .tokenplus.app
 .tokyo-hot.com
+.tokyo-np.co.jp
 .tokyo-porn-tube.com
 .tokyo-sports.co.jp
 .tokyo-tosho.net
@@ -23631,6 +23667,7 @@ time.ufe.cz
 .twvid.com
 .tx.me
 .tx5254.com
+.txbiz.tv-tokyo.co.jp
 .txcloud.net
 .txdirectv.com
 .txqzz34r.com
@@ -25174,6 +25211,7 @@ vsmarketplacebadge.apphb.com
 .weldberies.ru
 .weldberres.ru
 .weldberric.ru
+.welib.gl
 .wellberes.ru
 .wellberies.ru
 .wellfuckedwife.com
