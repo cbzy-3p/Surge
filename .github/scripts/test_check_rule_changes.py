@@ -136,6 +136,51 @@ class RuleChangeTests(unittest.TestCase):
                 self.assertIn("failure two", content)
 
 
+class GitHubSampleTests(unittest.TestCase):
+    path = "Rule/GitHub.list"
+    expected = {
+        "DOMAIN-SUFFIX,githubusercontent.com",
+        "DOMAIN,productionresultssa0.blob.core.windows.net",
+        "DOMAIN-KEYWORD,github",
+    }
+
+    def test_good_samples_and_label_boundary(self):
+        data = self.expected | {"DOMAIN-SUFFIX,notaliyuncs.com"}
+        lines = CHECK.github_sample_advisories({self.path: data})
+        self.assertIn("All four samples as expected", lines[-1])
+
+    def test_exact_parent_does_not_match_child_and_keyword_is_not_a_suffix(self):
+        data = {"DOMAIN,githubusercontent.com", "DOMAIN-KEYWORD,resultssa0",
+                "DOMAIN-KEYWORD,tenant.blob"}
+        text = "\n".join(CHECK.github_sample_advisories({self.path: data}))
+        self.assertIn("avatars.githubusercontent.com: missing expected match", text)
+        self.assertNotIn("productionresultssa0.blob.core.windows.net: missing", text)
+        self.assertIn("example-tenant.blob.core.windows.net: unexpected match", text)
+
+    def test_main_reads_generated_worktree_and_keeps_success_exit_status(self):
+        current = (self.expected - {"DOMAIN,productionresultssa0.blob.core.windows.net"}
+                   | {"DOMAIN-SUFFIX,aliyuncs.com"})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / self.path
+            target.parent.mkdir()
+            target.write_text("\n".join(sorted(current)) + "\n", encoding="utf-8")
+            previous = {self.path: self.expected}
+            summary = root / "summary.md"
+            stdout = io.StringIO()
+            with (patch.object(CHECK, "ROOT", root), patch.object(CHECK, "load_policy", return_value={"baseline_commit": "fixture"}),
+                  patch.object(CHECK, "resolve_commit", return_value="fixture"),
+                  patch.object(CHECK, "read_revision", return_value=(previous, [])),
+                  patch("sys.argv", ["check_rule_changes.py"]),
+                  patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}),
+                  contextlib.redirect_stdout(stdout)):
+                self.assertEqual(CHECK.main(), 0)
+            for text in (stdout.getvalue(), summary.read_text(encoding="utf-8")):
+                self.assertIn("Rule change review passed", text)
+                self.assertIn("productionresultssa0.blob.core.windows.net: missing expected match", text)
+                self.assertIn("foo.oss-cn-hongkong.aliyuncs.com: unexpected match", text)
+
+
 class GitIntegrationTests(unittest.TestCase):
     def test_revision_current_nested_rules_and_missing_baseline(self):
         with tempfile.TemporaryDirectory() as directory:
