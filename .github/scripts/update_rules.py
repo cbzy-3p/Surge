@@ -347,6 +347,31 @@ def parse_source_rules(content: str, plain: bool = False) -> set[Rule]:
     return rules
 
 
+# Yuu518 replaced 20 published GitHub Actions storage hosts by this regex.
+# Keep only the reviewed, previously published 0..19 exact hostnames.
+# Do not expand arbitrary digits, other regexes or the shared Azure suffix.
+GITHUB_ACTIONS_STORAGE_REGEX = r"^productionresultssa\d+\.blob\.core\.windows\.net$"
+GITHUB_ACTIONS_STORAGE_HOSTS = {
+    ("DOMAIN", f"productionresultssa{index}.blob.core.windows.net")
+    for index in range(20)
+}
+
+
+def parse_yuu_rules(entry: str, content: str) -> set[Rule]:
+    rules = parse_source_rules(content)
+    if entry != "github":
+        return rules
+    for raw in content.splitlines():
+        line = raw.split("#", 1)[0].split("//", 1)[0].strip()
+        parts = [part.strip() for part in line.split(",")]
+        if parts == ["DOMAIN-REGEX", GITHUB_ACTIONS_STORAGE_REGEX]:
+            for rule in GITHUB_ACTIONS_STORAGE_HOSTS:
+                merge_rule(rules, rule)
+            print("GitHub: retained 20 previously published exact Actions storage hosts (bounded upstream regex)")
+            break
+    return rules
+
+
 CLAUDE_LABEL_RE = re.compile(r"claude|anthropic")
 
 
@@ -551,7 +576,7 @@ def main() -> None:
             sources.append(f"{LOYAL_BASE}/{entry}")
         if mapping["yuu"]:
             entry = mapping["yuu"]
-            rules = parse_source_rules(fetch(f"{YUU_BASE}/{entry}.list"))
+            rules = parse_yuu_rules(entry, fetch(f"{YUU_BASE}/{entry}.list"))
             validate_source("yuu", entry, rules)
             source_counts[f"yuu/{entry}"] = len(rules)
             for rule in rules:

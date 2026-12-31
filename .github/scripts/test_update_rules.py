@@ -35,6 +35,34 @@ class SurgeRuleTests(unittest.TestCase):
         self.assertNotIn("DOMAIN-SUFFIX,webpubsub.azure.com", output)
         self.assertNotIn("iOS App Privacy Report", output)
 
+    def test_yuu_github_storage_regex_preserves_only_reviewed_exact_hosts(self):
+        source = (
+            "DOMAIN,copilotprodattachments.blob.core.windows.net\n"
+            r"DOMAIN-REGEX,^productionresultssa\d+\.blob\.core\.windows\.net$" "\n"
+        )
+        expected = {("DOMAIN", f"productionresultssa{i}.blob.core.windows.net")
+                    for i in range(20)}
+        expected.add(("DOMAIN", "copilotprodattachments.blob.core.windows.net"))
+        actual = UPDATE_RULES.parse_yuu_rules("github", source)
+        self.assertEqual(actual, expected)
+        for kind, domain in actual:
+            self.assertEqual(kind, "DOMAIN")
+            self.assertNotIn("*", domain)
+        self.assertNotIn(("DOMAIN", "productionresultssa20.blob.core.windows.net"), actual)
+        self.assertNotIn(("DOMAIN", "productionresultssa00.blob.core.windows.net"), actual)
+
+    def test_yuu_github_storage_conversion_is_source_and_pattern_specific(self):
+        known = r"DOMAIN-REGEX,^productionresultssa\d+\.blob\.core\.windows\.net$"
+        unrelated = r"DOMAIN-REGEX,^other\d+\.blob\.core\.windows\.net$"
+        broader = r"DOMAIN-REGEX,^productionresultssa.*\.blob\.core\.windows\.net$"
+        self.assertEqual(UPDATE_RULES.parse_yuu_rules("google", known), set())
+        for source in (unrelated, broader, "", "# " + known):
+            with self.subTest(source=source):
+                self.assertEqual(UPDATE_RULES.parse_yuu_rules("github", source), set())
+        old = "DOMAIN,productionresultssa7.blob.core.windows.net"
+        self.assertEqual(UPDATE_RULES.parse_yuu_rules("github", old),
+                         {("DOMAIN", "productionresultssa7.blob.core.windows.net")})
+
     def test_claude_keeps_shared_infrastructure_scoped_to_exact_hosts(self):
         self.assertEqual(UPDATE_RULES.scope_claude_rules({
             ("DOMAIN-SUFFIX", "claude.ai"),

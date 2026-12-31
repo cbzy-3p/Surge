@@ -638,3 +638,12 @@ AIGC 仍从原有专属来源、多厂商来源、`OpenAI.list`、`Claude.list` 
 - **AIGC / README**：明确白名单并不完整包含 OpenAI 或 Claude，现行 IP 来源范围和共享依赖的取舍仍需单独审核。来源记录中归并后的 Voice 地址为 859 个，NoSingleIP/AIGC 保留 12 个（不是实际连接成功率）。官方 Voice JSON 本次未直接取得；不改 IP 和通配正文。Loyalsoldier 国内集合 108,094 项，现有 China+CN-Additional 未直接覆盖 94,412 项，CN-Additional 单独未直接覆盖 97,238 项；不把差集直接导入。暂不扩大 .cn 后缀，不改变 NonCN 的 89 条待审正则。
 
 本次仅变更上述第一批内容，未调整 OpenAI/Claude、AIGC 或 NonCN 规则正文。实际 Surge 实机连接验证不在本批验收范围内。
+
+
+## 2026-12-31 GitHub Actions 存储规则兼容修复
+
+定时更新 [52850124092](https://github.com/cbzy-3p/Surge/actions/runs/52850124092) 被既有前一版本变动保护拦截（GitHub 71 → 51，删除 20，阈值 10）。基准 `fc81edee7755a88a14fdf92d7867067baedf93a0` 中已发布 `productionresultssa0` 至 `productionresultssa19.blob.core.windows.net` 共 20 个精确主机；Yuu518 的 [github.list](https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/github.list) 已改为 `DOMAIN-REGEX,^productionresultssa\d+\.blob\.core\.windows\.net$`。当前通用解析器忽略 DOMAIN-REGEX，导致全部 20 条消失。
+
+仅当 GitHub 的 Yuu518 来源出现这一条完全相同的正则，恢复原先发布的 0–19 共 20 个 DOMAIN；不自动扩大到任意数字、其他正则、子域或共享 `blob.core.windows.net` / `windows.net` 后缀，不改变其他来源解析。该有界转换并非与上游正则完全等价。[GitHub 官方 runner 网络文档](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) 确认 Azure Blob 用于日志、产物和缓存，但并未枚举这 20 个主机；精确范围依据既有发布记录与当前上游正则，不宣称官方逐项验证。
+
+现行上游重放 GitHub 71 → 71，规则正文零增删。保留固定基准、变动阈值和其他发布保护，不登记例外哈希。
