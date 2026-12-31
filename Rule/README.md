@@ -117,6 +117,8 @@ GEOIP,CN,DIRECT
 FINAL,Proxy,dns-failed
 ```
 
+示例将 `iCloud.list` 放在 `AppleIntelligence.list` 之前，因此 `gateway.icloud.com`、`mask.icloud.com`、`mask-h2.icloud.com`、`mask-api.icloud.com` 和 `mask.apple-dns.net` 这五个交叉主机会优先走 iCloud 的策略。若希望它们走 AI 出口，可以把 `AppleIntelligence.list` 提前到 `iCloud.list` 之前；这些主机也服务于 iCloud，调序会一并改变它们的出口。
+
 示例中 iCloud 走 `DIRECT`。国区 iCloud 由云上贵州运营，不经过 Google；但在中国大陆使用非国区 Apple ID 时，iCloud 照片、云盘、备份与 iMessage 图片会经由 `content-storage-upload/download.googleapis.com` 传输，直连可能失败。遇到上传卡住或 iMessage 发图失败，把 `iCloud.list` 的策略改为代理，或在它前面单独为这两个域名指定代理：
 
 ```ini
@@ -175,7 +177,7 @@ MagicRule（bm7 的新入口）已无法自动拉取，相关代码已移除，�
 
 新增 `NonCN.list`，来自 Yuu518 的 `geolocation-!cn` Surge 域名分类，接入同一每日更新流程。它不是 CN 列表或中国 IP 的数学补集，也不意味着名单中每个域名都只能在境外访问。与国内服务、Apple、iCloud 及共享云分类存在交叉；本次审阅的交叉数量与例子见 `.github/non-cn-overlap-review.json`，不自动删除交叉项，以便保持各集合可独立订阅。
 
-配置顺序应先放局域网、用户自定义与服务专项策略（包括 iCloud 直连），再放国内直连规则，随后使用 Proxy、NonCN 等代理集合，最后才是 FINAL。已有不同用途的规则应保留明确的优先级。NonCN 可选订阅如下，Proxy 替换为自己的策略组名：
+上面的示例先放局域网、自定义例外和服务专项，再让国内直连规则优先于 `Proxy`、`NonCN` 等宽泛的代理规则。这是示例的出口取舍，不是所有配置都应采用的顺序。例如 `windows.net` 同时在 `China.list` 和 `NonCN.list` 中：若没有更早的专项规则命中，普通 Azure Blob 主机会按两份列表中排在前面的一份选出口。已有配置应按实际流量和期望出口处理交叉域名，不必整组换序。NonCN 可选订阅如下，Proxy 替换为自己的策略组名：
 
 ```ini
 RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/NonCN.list,Proxy,extended-matching,no-resolve
