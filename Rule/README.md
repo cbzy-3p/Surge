@@ -156,7 +156,7 @@ DOMAIN-SUFFIX,content-storage-download.googleapis.com,Proxy
 | Crypto、GoogleVoice | 取并集 | blackmatrix7、ConnersHua |
 | Google | 取并集 | blackmatrix7、Rabbit-Spec、ConnersHua、Loyalsoldier、Yuu518 |
 | Instagram、Netflix、TikTok、YouTube | 取并集 | blackmatrix7、Rabbit-Spec、ConnersHua、Yuu518 |
-| Telegram_All | 取并集 | SukkaW、blackmatrix7、Rabbit-Spec、ConnersHua、Loyalsoldier、Yuu518 |
+| Telegram_All | 取并集，排除多家网络共用的 `91.108.0.0/16`（原始镜像不变） | SukkaW、blackmatrix7、Rabbit-Spec、ConnersHua、Loyalsoldier、Yuu518 |
 | AppleIntelligence | 取并集＋保留实机证据 | SukkaW、blackmatrix7、ConnersHua、Yuu518 |
 | douyin、Twitter | 取并集＋保留实机证据 | blackmatrix7、Yuu518 |
 | WeChat | 取并集＋保留实机证据 | blackmatrix7、ConnersHua |
