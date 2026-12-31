@@ -1,7 +1,7 @@
 # NAME: China (DOMAIN-SET)
 # NOTE: DOMAIN-SET copy of Rule/China.list, rebuilt daily; reference it with DOMAIN-SET, not RULE-SET.
 # NOTE: A leading dot matches the domain and all its subdomains.
-# RULE COUNT: 8717
+# RULE COUNT: 8750
 # NOTE: 2 rules a DOMAIN-SET cannot express are left out: DOMAIN-KEYWORD,sleep.pokemon; DOMAIN-WILDCARD,*-mihayo.akamaized.net
 
 .0033.cn
@@ -606,6 +606,7 @@
 .aiketour.com
 .aiops.com
 .aip.org
+.aipage.cn
 .aipage.com
 .aipai.com
 .aiqicha.cn
@@ -782,6 +783,12 @@
 .allflow.cn
 .allhistory.com
 .alloyteam.com
+.allsaints.group
+.allsaints.site
+.allsaints.tv
+.allsaintsapp.cn
+.allsaintsm.com
+.allsaintsmusic.com
 .allwinnertech.com
 .allyes.com
 .alookweb.com
@@ -912,6 +919,11 @@ app.moegirl.org.cn
 .asm.org
 .asme.org
 .asmlink.cn
+.asofme.cn
+.asofme.com
+.asofone.cn
+.asofone.com
+.asofone.xyz
 .astm.org
 .astral-vector.com
 .asus.com
@@ -995,6 +1007,7 @@ app.moegirl.org.cn
 .baidupan.com
 .baidupcs.com
 .baidustatic.com
+.baiduyijian.com
 .baiduyuncdn.cn
 .baiduyuncdn.com
 .baiduyuncdn.net
@@ -1060,6 +1073,7 @@ app.moegirl.org.cn
 .bce-cdn.com
 .bce-cdn.net
 .bcebos.com
+.bcehost.com
 .bcelive.com
 .bcfmglobal.com
 .bcvbw.com
@@ -1490,13 +1504,16 @@ bytedance.map.fastly.net
 .caoliao.net
 .capcut.cn
 .capcut.com
+.capcutapi.com
 .capcutcdn-us.com
+.capcutstatic.com
 .capitalonline.net
 .cardbaobao.com
 .carnoc.com
 .cas.cn
 .cas.org
 .casarte.com
+.cass.cn
 .cbern.com.cn
 .cbinews.com
 .cbjq.com
@@ -1546,6 +1563,7 @@ bytedance.map.fastly.net
 .cczq.net
 .cd120.com
 .cd120.info
+.cddyjy.com
 .cdkeynogap.com
 .cdn-go.cn
 cdn.angruo.com
@@ -1726,6 +1744,7 @@ cdp.cloud.unity3d.com
 .cgames.com
 .cgbchina.com.cn
 .cgigc.com.cn
+.cgsan.com
 .cgws.com
 .cgyouxi.com
 .ch.com
@@ -2363,6 +2382,7 @@ ctdsb.clouddiffuse.xyz
 .cydiabc.top
 .cyol.com
 .cyol.net
+.cysuo.com
 .cyts.com
 .cytxl.com.cn
 .cyzone.cn
@@ -2648,6 +2668,7 @@ ctdsb.clouddiffuse.xyz
 .doubanio.com
 .doubao-dev.com
 .doubao.com
+.doubao.link
 .doubaoapps.com
 .doubaocdn.com
 .doubo03.com
@@ -2839,6 +2860,7 @@ download.microsoft.com
 .eefocus.com
 .eeo.com.cn
 .eeyy.com
+.effirst.com
 .eflycloud.com
 .efunds.com.cn
 .egsea.com
@@ -4589,6 +4611,7 @@ izattime.qcomgeo2.com
 .kcdnvip.com
 .kcttpa.com
 .kd100.com
+.kdgalaxy.com
 .kdocs.cn
 .kdslife.com
 .ke.com
@@ -5298,6 +5321,7 @@ izattime.qcomgeo2.com
 .mingyuanfund.com
 .mingyuanyun.com
 .minhangshi.com
+.minimax.cn
 .minimaxi.com
 .minitiao.com
 .mioffice.cn
@@ -5344,6 +5368,7 @@ izattime.qcomgeo2.com
 .modelarts-maas.cn
 .modelarts-maas.com
 .modelers.cn
+.modelscope.cn
 .modernjs.cn
 .modex.com.cn
 .moedu.com
@@ -5568,6 +5593,7 @@ izattime.qcomgeo2.com
 .nga.cn
 .ngabbs.com
 .ngacn.cc
+.ngarihealth.com
 .nia-teams.com
 .nic.xin
 .nicaifu.com
@@ -5733,6 +5759,7 @@ origin-a.akamaihd.net
 .originalvod.com
 .osapublishing.org
 .osbdf.com
+.oschina.cn
 .oschina.net
 .oshwhub.com
 .ottcn.com
@@ -6003,6 +6030,7 @@ p16-tiktokcdn-com.akamaized.net
 .qianuni.com
 .qianwen.com
 .qianwenai.com
+.qianwenaiapi.com
 .qianxin.com
 .qianxincdn.com
 .qianxuecloud.com
@@ -6468,6 +6496,7 @@ roovza.skadsdk.appsflyersdk.com
 .siam.org
 .sichuanair.com
 .sifou.com
+.siliconflow.cn
 .simei8.com
 .simuwang.com
 .sina
@@ -6911,6 +6940,7 @@ storage.moegirl.org.cn
 .tencentcloudapi.com
 .tencentcloudclub.com
 .tencentcloudcr.com
+.tencentcloudmaas.com
 .tencentcloudmarket.com
 .tencentcloudns.com
 .tencentcloudsec.com
@@ -6930,6 +6960,7 @@ storage.moegirl.org.cn
 .tencentgames.com
 .tencentid.com
 .tencentidentity.com
+.tencentmaas.com
 .tencentmiying.com
 .tencentmusic.com
 .tencentproxy.com
@@ -8247,6 +8278,7 @@ xtratime.qcomgeo2.com
 .yinxiang.com
 .yinyuetai.com
 .yinzhaowang.com
+.yiqiaigc.com
 .yiqianbao.com
 .yiqifa.com
 .yiqifa.org
@@ -8630,6 +8662,7 @@ xtratime.qcomgeo2.com
 .zjshulong.com
 .zjstv.com
 .zjxhedu.com
+.zjxingyun.xin
 .zjytxd.cn
 .zjytxp.cn
 .zjzs.net
