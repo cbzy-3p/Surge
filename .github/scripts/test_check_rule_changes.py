@@ -211,5 +211,103 @@ class GitIntegrationTests(unittest.TestCase):
             self.assertIn("missing from working tree", CHECK.compare_rules(baseline, baseline, current, {})[1][0])
 
 
+class RouteDeltaTests(unittest.TestCase):
+    def setUp(self):
+        import route_advisories as route
+        self.route = route
+        self.p = route.PROXY
+        self.c, self.a, self.b = route.DIRECT
+        self.old = {key: set() for key in (self.p, *route.DIRECT)}
+
+    def report(self, changes):
+        return '\n'.join(self.route.route_advisories(self.old, {**self.old, **changes}))
+
+    def test_both_suffix_directions_and_exact_boundaries(self):
+        self.old[self.p] = {'DOMAIN-SUFFIX,foo.example', 'DOMAIN,a.bar.example', 'DOMAIN-SUFFIX,sub.z.example'}
+        text = self.report({self.c: {'DOMAIN-SUFFIX,x.foo.example', 'DOMAIN,bar.example'},
+                            self.a: CHECK.canonical_rules(Path(self.a), '.z.example\n.badfoo.example\n'),
+                            self.b: {'DOMAIN,foo.example'}})
+        for value in ('suffix x.foo.example', 'suffix sub.z.example', 'exact foo.example'):
+            self.assertIn(value, text)
+        self.assertNotIn('bar.example', text)
+        self.assertNotIn('badfoo', text)
+        self.assertIn('expanded: DIRECT', text)
+
+    def test_existing_narrower_or_removed_intersections_are_quiet(self):
+        self.old[self.p] = self.old[self.c] = {'DOMAIN-SUFFIX,service.example'}
+        for changes in ({}, {self.p: set()}, {self.c: {'DOMAIN,a.service.example'}},
+                        {self.p: {'DOMAIN-SUFFIX,example'}}):
+            self.assertNotIn('NonCN vs', self.report(changes))
+
+    def test_exact_to_suffix_and_simultaneous_expansion(self):
+        self.old[self.p] = {'DOMAIN,app.example'}
+        self.old[self.a] = {'DOMAIN-SUFFIX,app.example'}
+        text = self.report({self.p: {'DOMAIN-SUFFIX,app.example', 'DOMAIN,b.example'},
+                            self.b: {'DOMAIN,b.example'}})
+        self.assertIn('expanded: NonCN)', text)
+        self.assertIn('expanded: NonCN+DIRECT', text)
+        self.assertIn('suffix app.example', text)
+
+    def test_scope_and_thresholds(self):
+        text = self.report({'Rule/Media.list': set(), self.c: {
+            'DOMAIN-SUFFIX,amazonaws.com', 'DOMAIN-SUFFIX,site.amazonaws.com', 'DOMAIN-SUFFIX,cn',
+            'IP-CIDR,10.0.0.0/17,no-resolve', 'IP-CIDR,10.1.0.0/18',
+            'IP-CIDR6,2001:db8::/32', 'IP-CIDR6,2001:db9::/33', 'IP-ASN,20473',
+            'DOMAIN-KEYWORD,gmail', 'DOMAIN-WILDCARD,*.cdn.example'}})
+        for expected in ('amazonaws.com', 'shared/TLD suffix: 2', 'large prefix: 2', '20473', 'gmail', '*.cdn.example'):
+            self.assertIn(expected, text)
+        for excluded in ('site.amazonaws.com', '/18', '/33'):
+            self.assertNotIn(excluded, text)
+
+    def test_missing_inputs_and_bounded_output(self):
+        self.assertIn('Incomplete', str(self.route.route_advisories({}, {})))
+        paths = {f'Rule/Test{i}.list': set() for i in range(45)}
+        changes = {p: {f'DOMAIN-KEYWORD,{n}unsafe\n#tag' for n in range(8)} for p in paths}
+        self.old.update(paths)
+        text = self.report(changes)
+        self.assertIn('5 additional groups omitted', text)
+        self.assertNotIn('#tag', text)
+        self.assertNotIn('5unsafe', text)
+        self.assertEqual(text, self.report(changes))
+
+    def test_successful_delta_reaches_actions_summary(self):
+        old = {**self.old, self.c: {'DOMAIN-SUFFIX,shop.example'}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            summary = root / 'summary.md'
+            for path in old:
+                target = root / path
+                target.parent.mkdir(exist_ok=True)
+                line = '.other.example' if path == self.a else 'DOMAIN,other.example'
+                target.write_text({self.p: 'DOMAIN,api.shop.example', self.c: 'DOMAIN-SUFFIX,shop.example'}
+                                  .get(path, line), encoding='utf-8')
+            with (patch.object(CHECK, 'ROOT', root),
+                  patch.object(CHECK, 'load_policy', return_value={'baseline_commit': 'fixture'}),
+                  patch.object(CHECK, 'resolve_commit', return_value='fixture'),
+                  patch.object(CHECK, 'read_revision', return_value=(old, [])),
+                  patch.dict(os.environ, {'GITHUB_STEP_SUMMARY': str(summary)}),
+                  contextlib.redirect_stdout(io.StringIO()), patch('sys.argv', ['check'])):
+                self.assertEqual(CHECK.main(), 0)
+            text = summary.read_text(encoding='utf-8')
+            self.assertIn('NonCN vs Rule/China.list (expanded: NonCN)', text)
+            self.assertIn('exact api.shop.example', text)
+
+    def test_diagnostics_cannot_override_the_gate(self):
+        for fail in (False, True):
+            messages = ['fixed failure'] if fail else []
+            with (patch.object(CHECK, 'load_policy', return_value={'baseline_commit': 'fixture'}),
+                  patch.object(CHECK, 'resolve_commit', return_value='fixture'),
+                  patch.object(CHECK, 'read_revision', return_value=(self.old, [])),
+                  patch.object(CHECK, 'read_worktree', return_value=(self.old, [])),
+                  patch.object(CHECK, 'compare_rules', return_value=([], messages)),
+                  patch.object(self.route, 'route_advisories', side_effect=RuntimeError('not printed')),
+                  patch.object(CHECK, 'write_report') as write, patch('sys.argv', ['check'])):
+                self.assertEqual(CHECK.main(), int(fail))
+                lines, errors = write.call_args.args
+                self.assertIn('route delta unavailable', str(lines))
+                self.assertNotIn('not printed', str(lines))
+                self.assertEqual(errors, messages)
+
+
 if __name__ == "__main__":
     unittest.main()
