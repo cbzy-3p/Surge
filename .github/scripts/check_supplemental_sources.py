@@ -19,7 +19,7 @@ LOYAL_PROXY = "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/releas
 
 REVIEW_INPUTS = {
     "AIGC": ("https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/AIGC.list", 100, parse_surge),
-    "Proxy": ("https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/Proxy.list", 6000, parse_proxy),
+    "Proxy": (PROXY_SOURCES["rabbit"], 6000, parse_proxy),
     "ChinaMedia": (f"{CONNERS}/Streaming/CN.list", 10, parse_surge),
     "GlobalMedia": (f"{CONNERS}/Streaming/!CN.list", 100, parse_surge),
     "China": (f"{SKK}/non_ip/domestic.conf", 500, parse_surge),
@@ -132,11 +132,6 @@ def review_upstream(name: str, url: str, minimum: int, parse) -> dict:
         report = cidr_comparison(current, candidate)
     else:
         report = summarize_comparison(current, candidate)
-    if name == "Proxy":
-        pinned = parse(fetch(PROXY_SOURCES["rabbit"]))
-        report["pinned_revision"] = PROXY_SOURCES["rabbit"]
-        report["raw_added_since_pin"] = len(parsed - pinned)
-        report["raw_removed_since_pin"] = len(pinned - parsed)
     return {"status": "review_only", "url": url, **report}
 
 
@@ -175,8 +170,6 @@ def main() -> None:
             detail += f"; current-only {result.get('only_current_count', len(result['only_current']))}"
         if "only_comparison" in result:
             detail += f"; comparison-only {result.get('only_comparison_count', len(result['only_comparison']))}"
-        if "raw_added_since_pin" in result:
-            detail += f"; moving feed vs pin +{result['raw_added_since_pin']}/-{result['raw_removed_since_pin']}"
         lines.append(f"- {name}: {detail}")
     text = "\n".join(lines) + "\n"
     (directory / "supplemental-comparisons.md").write_text(text, encoding="utf-8")
