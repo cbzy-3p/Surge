@@ -2,14 +2,14 @@
 # NAME: Multi-source-GlobalMedia
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-12-03 11:14:11 UTC
-# RULE COUNT: 2738
+# UPDATED: 2026-12-31 17:33:37 UTC
+# RULE COUNT: 2702
 # SOURCE: https://ruleset.skk.moe/List/non_ip/stream.conf
 # SOURCE: https://ruleset.skk.moe/List/ip/stream.conf
 # SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/GlobalMedia.list
 # SOURCE: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/GlobalMedia/GlobalMedia_All_No_Resolve.list
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/category-media.list
-# NOTE: Sources are normalized, merged, deduplicated and compacted without reducing coverage.
+# NOTE: Sources are normalized, merged and compacted; reviewed shared hosts and networks are excluded.
 
 DOMAIN,44wilhpljf.execute-api.ap-southeast-1.amazonaws.com
 DOMAIN,akmcdnoversea-tw.inter.ptqy.gitv.tv
@@ -329,7 +329,6 @@ DOMAIN-SUFFIX,bookclubgirl.com
 DOMAIN-SUFFIX,bowenpress.com
 DOMAIN-SUFFIX,boxun.com
 DOMAIN-SUFFIX,bravotv.com
-DOMAIN-SUFFIX,braze.com
 DOMAIN-SUFFIX,breitbart.com
 DOMAIN-SUFFIX,bridge-studio.co.uk
 DOMAIN-SUFFIX,broadpressinc.com
@@ -432,7 +431,6 @@ DOMAIN-SUFFIX,collins.in
 DOMAIN-SUFFIX,content.jwplatform.com
 DOMAIN-SUFFIX,control.kochava.com
 DOMAIN-SUFFIX,conviva.com
-DOMAIN-SUFFIX,cookielaw.org
 DOMAIN-SUFFIX,cool18.com
 DOMAIN-SUFFIX,cool3c.com
 DOMAIN-SUFFIX,coolloud.org.tw
@@ -519,6 +517,7 @@ DOMAIN-SUFFIX,discoveryplus.in
 DOMAIN-SUFFIX,disney-asia.com
 DOMAIN-SUFFIX,disney-discount.com
 DOMAIN-SUFFIX,disney-plus.net
+DOMAIN-SUFFIX,disney-portal.my.onetrust.com
 DOMAIN-SUFFIX,disney-studio.com
 DOMAIN-SUFFIX,disney-studio.net
 DOMAIN-SUFFIX,disney.asia
@@ -1612,7 +1611,6 @@ DOMAIN-SUFFIX,omghk.com
 DOMAIN-SUFFIX,omoplanet.com
 DOMAIN-SUFFIX,on.cc
 DOMAIN-SUFFIX,oncars.in
-DOMAIN-SUFFIX,onetrust.com
 DOMAIN-SUFFIX,onmanorama.com
 DOMAIN-SUFFIX,opinionjournal.com
 DOMAIN-SUFFIX,originalhulu.com
@@ -2672,7 +2670,6 @@ IP-CIDR,198.38.96.0/19,no-resolve
 IP-CIDR,198.45.48.0/20,no-resolve
 IP-CIDR,199.200.48.0/22,no-resolve
 IP-CIDR,199.60.116.0/24,no-resolve
-IP-CIDR,203.116.0.0/16,no-resolve
 IP-CIDR,203.198.0.0/20,no-resolve
 IP-CIDR,203.198.80.0/21,no-resolve
 IP-CIDR,203.75.84.0/24,no-resolve
@@ -2682,51 +2679,18 @@ IP-CIDR,208.75.76.0/22,no-resolve
 IP-CIDR,208.91.156.0/22,no-resolve
 IP-CIDR,216.73.80.0/20,no-resolve
 IP-CIDR,218.102.32.0/19,no-resolve
-IP-CIDR,219.76.0.0/17,no-resolve
 IP-CIDR,23.211.15.0/24,no-resolve
 IP-CIDR,23.219.172.0/24,no-resolve
 IP-CIDR,23.246.0.0/18,no-resolve
 IP-CIDR,23.59.252.0/24,no-resolve
-IP-CIDR,23.78.0.0/16,no-resolve
 IP-CIDR,24.220.183.136/30,no-resolve
 IP-CIDR,24.220.183.140/31,no-resolve
 IP-CIDR,24.220.183.152/30,no-resolve
 IP-CIDR,24.220.183.156/31,no-resolve
 IP-CIDR,27.0.236.0/22,no-resolve
-IP-CIDR,34.192.0.0/16,no-resolve
-IP-CIDR,34.208.0.0/12,no-resolve
-IP-CIDR,34.248.0.0/13,no-resolve
-IP-CIDR,35.160.0.0/13,no-resolve
 IP-CIDR,37.77.184.0/21,no-resolve
 IP-CIDR,38.72.126.0/24,no-resolve
-IP-CIDR,44.224.0.0/16,no-resolve
-IP-CIDR,44.230.0.0/16,no-resolve
 IP-CIDR,45.57.0.0/17,no-resolve
-IP-CIDR,52.0.0.0/15,no-resolve
-IP-CIDR,52.10.0.0/15,no-resolve
-IP-CIDR,52.12.0.0/15,no-resolve
-IP-CIDR,52.22.0.0/16,no-resolve
-IP-CIDR,52.24.0.0/14,no-resolve
-IP-CIDR,52.32.0.0/14,no-resolve
-IP-CIDR,52.40.0.0/14,no-resolve
-IP-CIDR,52.48.0.0/14,no-resolve
-IP-CIDR,52.5.0.0/16,no-resolve
-IP-CIDR,52.54.0.0/16,no-resolve
-IP-CIDR,52.7.0.0/16,no-resolve
-IP-CIDR,52.72.0.0/16,no-resolve
-IP-CIDR,52.88.0.0/15,no-resolve
-IP-CIDR,54.0.0.0/16,no-resolve
-IP-CIDR,54.148.0.0/15,no-resolve
-IP-CIDR,54.175.0.0/16,no-resolve
-IP-CIDR,54.186.0.0/15,no-resolve
-IP-CIDR,54.188.0.0/15,no-resolve
-IP-CIDR,54.213.0.0/16,no-resolve
-IP-CIDR,54.214.128.0/17,no-resolve
-IP-CIDR,54.68.0.0/15,no-resolve
-IP-CIDR,54.74.0.0/15,no-resolve
-IP-CIDR,54.76.0.0/15,no-resolve
-IP-CIDR,54.85.0.0/16,no-resolve
-IP-CIDR,54.86.0.0/16,no-resolve
 IP-CIDR,62.75.21.18/31,no-resolve
 IP-CIDR,64.120.128.0/17,no-resolve
 IP-CIDR,64.53.14.6/31,no-resolve

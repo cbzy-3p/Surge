@@ -544,6 +544,44 @@ class SharedInfrastructureTests(unittest.TestCase):
             with self.subTest(suffix=suffix), self.assertRaisesRegex(RuntimeError, f"{name} covers"):
                 self.build(f"DOMAIN-SUFFIX,{suffix}", "DOMAIN-SUFFIX,nflxvideo.net")
 
+    def test_reviewed_ec2_blocks_are_dropped_but_smaller_prefixes_stay(self):
+        media, netflix, youtube = self.build(
+            "IP-CIDR,34.208.0.0/12", "IP-CIDR,52.24.0.0/15", "IP-CIDR,52.26.0.0/15",
+            "IP-CIDR,52.24.8.0/24", "IP-CIDR,45.57.0.0/17", "DOMAIN-SUFFIX,nflxvideo.net")
+        for rules in (media, netflix):
+            self.assertEqual({v for k, v in rules if k == "IP-CIDR"}, {"52.24.8.0/24", "45.57.0.0/17"})
+        self.assertIn(("IP-CIDR", "34.208.0.0/12"), youtube)
+
+    def test_wider_network_over_reviewed_ec2_block_stops_publication(self):
+        with self.assertRaisesRegex(RuntimeError, "covers reviewed shared network"):
+            self.build("IP-CIDR,34.192.0.0/10", "DOMAIN-SUFFIX,nflxvideo.net")
+
+    def test_consent_marketing_and_carrier_ranges_are_dropped(self):
+        media, netflix, youtube = self.build(
+            "DOMAIN-SUFFIX,onetrust.com", "DOMAIN-SUFFIX,cookielaw.org", "DOMAIN-SUFFIX,braze.com",
+            "DOMAIN-SUFFIX,disney-portal.my.onetrust.com", "IP-CIDR,203.116.0.0/16",
+            "IP-CIDR,219.76.0.0/17", "IP-CIDR,23.78.0.0/16", "IP-CIDR,54.0.0.0/16",
+            "IP-CIDR,45.57.0.0/17", "DOMAIN-SUFFIX,nflxvideo.net")
+        for rules in (media, netflix):
+            values = {value for _, value in rules}
+            self.assertFalse(values & {"onetrust.com", "cookielaw.org"})
+            self.assertIn("disney-portal.my.onetrust.com", values)
+            self.assertEqual({v for k, v in rules if k == "IP-CIDR"}, {"45.57.0.0/17"})
+        self.assertNotIn(("DOMAIN-SUFFIX", "braze.com"), media)
+        self.assertIn(("DOMAIN-SUFFIX", "braze.com"), netflix)
+        self.assertIn(("DOMAIN-SUFFIX", "onetrust.com"), youtube)
+        self.assertTrue({"203.116.0.0/16", "219.76.0.0/17", "23.78.0.0/16", "54.0.0.0/16"}
+                        <= {v for k, v in youtube if k == "IP-CIDR"})
+
+    def test_smaller_prefixes_may_not_add_up_to_a_reviewed_block(self):
+        # Fail closed: an upstream splitting a block also stops publication.
+        halves = ("IP-CIDR,54.214.128.0/18", "IP-CIDR,54.214.192.0/18")
+        with self.assertRaisesRegex(RuntimeError, "covers reviewed shared network"):
+            self.build(*halves, "DOMAIN-SUFFIX,nflxvideo.net")
+        media, netflix, _ = self.build(halves[0], "DOMAIN-SUFFIX,nflxvideo.net")
+        for rules in (media, netflix):
+            self.assertIn(("IP-CIDR", "54.214.128.0/18"), rules)
+
 
 if __name__ == "__main__":
     unittest.main()
