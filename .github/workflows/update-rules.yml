@@ -87,6 +87,7 @@ jobs:
         run: python .github/scripts/test_readme_rule_order.py
       - name: Validate generated rule files
         run: |
+          python .github/scripts/check_telegram_ranges.py
           python .github/scripts/validate_rule_files.py
           python .github/scripts/build_no_single_ip.py --check
           python .github/scripts/build_domain_set.py --check
@@ -261,6 +262,9 @@ jobs:
             test "$count" -ge 2 || { echo "Telegram source unexpectedly small: $source ($count)"; exit 1; }
           done
 
+          # blackmatrix7 lists all of 91.108.0.0/16, but most of it is announced by
+          # unrelated networks. Drop only that rule; the other sources list the
+          # Telegram ranges inside it (core.telegram.org/resources/cidr.txt).
           cat "$OUT_DIR/SukkaW-Telegram.list" \
               "$OUT_DIR/SukkaW-TelegramCIDR.list" \
               "$OUT_DIR/RabbitSpec-TelegramASN.list" \
@@ -273,6 +277,7 @@ jobs:
             | awk '{$1=$1; print}' \
             | sed -E '/^IP-(CIDR6?|ASN),/{/no-resolve/!s/$/,no-resolve/}' \
             | awk 'NF && $0 !~ /^#/ && $0 !~ /^OR,/' \
+            | awk -F, '{ v = $2; sub(/^[ \t]+/, "", v); sub(/[ \t].*$/, "", v) } !($1 ~ /^IP-CIDR[ \t]*$/ && v == "91.108.0.0/16")' \
             | grep -Ev '^DOMAIN,7h15\.[a-z0-9]+\.1s\.m4d3\.by\.[a-z0-9]+\.skk\.moe$' \
             | awk '!seen[$0]++' > "$RAW_FILE"
 
@@ -320,6 +325,8 @@ jobs:
           for url, name in pairs:
               write_event(url, "success", (Path("Rule/Telegram") / name).read_text())
           PYTHON
+      - name: Check generated Telegram ranges
+        run: python .github/scripts/check_telegram_ranges.py
       - name: Build copies without single-IP rules
         run: python .github/scripts/build_no_single_ip.py
       - name: Build DOMAIN-SET copies
