@@ -30,6 +30,9 @@ SOURCES = {
 # Cross-checked 2026-10-31 against BM7 OpenAI and Yuu518 openai.
 VERIFIED_SUPPLEMENTS = {("DOMAIN-SUFFIX", "oaistatic.com"),
                         ("DOMAIN-SUFFIX", "oaiusercontent.com")}
+# blackmatrix7 lists this whole /16, but most of it is announced by networks
+# other than Telegram. The Telegram ranges inside it come from other sources.
+SHARED_NETWORKS = {("IP-CIDR", "91.108.0.0/16")}
 
 MINIMUMS = {"bm7": 100, "rabbit": 10, "conners": 400, "loyal": 10_000, "yuu": 10}
 DOMAIN_TYPES = {"DOMAIN", "DOMAIN-SUFFIX"}
@@ -167,6 +170,15 @@ def merge(rules: set[tuple[str, str]], additions: set[tuple[str, str]]) -> set[t
     return compact(rules | additions)
 
 
+def check_shared_networks(rules: set[tuple[str, str]]) -> None:
+    """Stop publication when split or wider ranges add up to a shared network."""
+    for kind, value in SHARED_NETWORKS:
+        shared = ipaddress.ip_network(value)
+        for rule_kind, candidate in rules:
+            if rule_kind == kind and shared.subnet_of(ipaddress.ip_network(candidate)):
+                raise RuntimeError(f"Proxy covers shared network {value}: {candidate}")
+
+
 def load_snapshot() -> dict[str, int]:
     if not SNAPSHOT.exists():
         return {}
@@ -231,12 +243,13 @@ def main() -> None:
             raise RuntimeError(f"{name} source unexpectedly small: {counts[name]} < {minimum}")
     rules: set[tuple[str, str]] = set()
     for name in ("bm7", "rabbit", "conners", "yuu"):
-        source = fetched[name]
+        source = fetched[name] - SHARED_NETWORKS
         rules = merge(rules, source)
     rules = merge(rules, VERIFIED_SUPPLEMENTS)
     for name in ("bm7", "rabbit", "conners", "yuu"):
         others = set().union(*(fetched[key] for key in ("bm7", "rabbit", "conners", "yuu") if key != name))
         print(f"{name}: normalized entries={len(fetched[name])}; exact-only entries={len(fetched[name] - others)} (not semantic coverage)")
+    check_shared_networks(rules)
     counts["loyal-covered"] = sum(1 for rule in fetched["loyal"] if rule in rules)
     counts["output"] = len(rules)
     validate_snapshot(load_snapshot(), counts)

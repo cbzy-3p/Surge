@@ -340,6 +340,12 @@ REVIEWED_REJECT_EXCLUSIONS = {
         ("DOMAIN-SUFFIX", "d2wy8f7a9ursnm.cloudfront.net"),
     },
 }
+# Hosts shared by unrelated sites, dropped only from the named list: a whole AWS
+# region in blackmatrix7 Netflix, and Optimizely's A/B testing scripts and logs.
+REVIEWED_SHARED_HOSTS = {
+    "GlobalMedia": {"cdn.optimizely.com", "logx.optimizely.com"},
+    "Netflix": {"us-west-2.amazonaws.com"},
+}
 # Regional or service-wide AWS endpoints (a whole region, all of S3 or API
 # Gateway in a region) are just as shared; bucket- or app-specific hosts stay.
 SHARED_AWS_ENDPOINT_RE = re.compile(
@@ -355,8 +361,30 @@ def is_shared_infrastructure(name: str, rule: tuple[str, str]) -> bool:
     if SHARED_AWS_ENDPOINT_RE.fullmatch(value):
         return True
     return kind == "DOMAIN-SUFFIX" and value in SHARED_INFRASTRUCTURE_SUFFIXES[name]
+
+
+def drop_reviewed_shared_hosts(name: str, rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
+    hosts = REVIEWED_SHARED_HOSTS.get(name, set())
+    return {rule for rule in rules
+            if not (rule[0] in {"DOMAIN", "DOMAIN-SUFFIX"} and rule[1] in hosts)}
+
+
+def check_reviewed_shared_hosts(name: str, rules: set[tuple[str, str]]) -> None:
+    """Stop publication when a wider suffix brings a reviewed shared host back."""
+    for host in sorted(REVIEWED_SHARED_HOSTS.get(name, set())):
+        labels = host.split(".")
+        covering = {("DOMAIN", host)} | {
+            ("DOMAIN-SUFFIX", ".".join(labels[index:])) for index in range(len(labels))}
+        if found := sorted(covering & rules):
+            raise RuntimeError(f"{name} covers reviewed shared host {host}: {found}")
+
+
 # Reviewed service domains with corroboration in the dedicated sources.
 REVIEWED_SUPPLEMENTS = {
+    "Netflix": {
+        # Yuu518 geosite/netflix.list lists these hosts as an unconvertible regex.
+        ("DOMAIN-KEYWORD", "apiproxy-website-nlb-prod-"),
+    },
     "AIGC": {
         # Rabbit-Spec AIGC and Yuu518 geosite/google-gemini.list
         ("DOMAIN", "antigravity-pa.googleapis.com"),
@@ -878,6 +906,7 @@ def main() -> None:
                 combined.update(included)
         combined = {rule for rule in combined if not is_shared_infrastructure(name, rule)}
         combined -= REVIEWED_REJECT_EXCLUSIONS.get(name, set())
+        combined = drop_reviewed_shared_hosts(name, combined)
         combined.update(REVIEWED_SUPPLEMENTS.get(name, set()))
         output = compact(combined)
         if name == "AIGC":
@@ -895,6 +924,7 @@ def main() -> None:
         ai_services.update(aigc_candidates)
         outputs["GlobalMedia"] = exclude_ai_services(media, ai_services), media_urls
     for name, (output, _urls) in outputs.items():
+        check_reviewed_shared_hosts(name, output)
         record_count(snapshot, f"{name}/output", output)
     validate_snapshot(load_snapshot(), snapshot)
     for name, (rules, urls) in outputs.items():

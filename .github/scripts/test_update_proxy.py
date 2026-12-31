@@ -49,6 +49,29 @@ class ProxyRuleTests(unittest.TestCase):
                         PROXY.main()
                 self.assertEqual(before, (target.read_bytes(), snapshot.read_bytes()))
 
+    def test_shared_telegram_range_is_dropped_and_equivalents_stop_publication(self):
+        narrow = {"91.108.4.0/22", "91.108.8.0/21", "91.108.16.0/21", "91.108.56.0/22"}
+        lines = "".join(f"IP-CIDR,{value},no-resolve\n" for value in sorted(narrow))
+        cases = ((" 91.108.0.0/16", "", True), ("91.108.0.0/17", "91.108.128.0/17", False),
+                 ("91.108.0.0/15", "", False))
+        for first, second, publishes in cases:
+            with self.subTest(first=first), tempfile.TemporaryDirectory() as directory:
+                target, snapshot = Path(directory) / "rules.list", Path(directory) / "snapshot.json"
+                feeds = {"blackmatrix7": f"IP-CIDR,{first},no-resolve\n",
+                         "ConnersHua": f"IP-CIDR,{second},no-resolve\n" if second else ""}
+                fetch = lambda url: next((v for k, v in feeds.items() if k in url), "") + lines
+                with (patch.object(PROXY, "TARGET", target), patch.object(PROXY, "MINIMUMS", {}),
+                      patch.object(PROXY, "SNAPSHOT", snapshot), patch.object(PROXY, "fetch", fetch),
+                      patch("builtins.print")):
+                    if publishes:
+                        PROXY.main()
+                        rules = PROXY.parse_surge(target.read_text())
+                        self.assertEqual({v for k, v in rules if k == "IP-CIDR"}, narrow)
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, "covers shared network"):
+                            PROXY.main()
+                        self.assertFalse(target.exists() or snapshot.exists())
+
     def test_suffix_removes_covered_exact_domain(self):
         result = PROXY.merge({("DOMAIN", "api.example.com")}, {("DOMAIN-SUFFIX", "example.com")})
         self.assertEqual(result, {("DOMAIN-SUFFIX", "example.com")})

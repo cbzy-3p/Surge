@@ -508,6 +508,42 @@ class SharedInfrastructureTests(unittest.TestCase):
         self.assertFalse(MEDIA.is_shared_infrastructure("Netflix", ("DOMAIN-SUFFIX", "amazonaws.com")))
         self.assertTrue(MEDIA.is_shared_infrastructure("GlobalMedia", ("DOMAIN", "s3-ap-southeast-1.amazonaws.com")))
 
+    def build(self, *lines):
+        names = ("GlobalMedia", "Netflix", "YouTube")
+        configs = {name: [("a", f"https://{name}.example/a", "surge", 1),
+                          ("b", f"https://{name}.example/b", "surge", 1)] for name in names}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with (patch.object(MEDIA, "CONFIGS", configs), patch.object(MEDIA, "RULE_DIR", root),
+                  patch.object(MEDIA, "SNAPSHOT", root / "snapshot.json"), patch("builtins.print"),
+                  patch.object(MEDIA, "read_source", return_value="\n".join(lines))):
+                try:
+                    MEDIA.main()
+                except RuntimeError:
+                    self.assertEqual(list(root.iterdir()), [])
+                    raise
+            return [MEDIA.parse_surge((root / f"{name}.list").read_text()) for name in names]
+
+    def test_reviewed_shared_hosts_leave_only_the_named_list(self):
+        region = "us-west-2.amazonaws.com"
+        for kind in ("DOMAIN", "DOMAIN-SUFFIX"):
+            with self.subTest(kind=kind):
+                media, netflix, youtube = self.build(
+                    f"{kind},{region}", f"{kind},cdn.optimizely.com", f"{kind},logx.optimizely.com",
+                    f"DOMAIN,title.{region}", "DOMAIN-SUFFIX,nflxvideo.net")
+                self.assertFalse({v for _, v in media} & {"cdn.optimizely.com", "logx.optimizely.com"})
+                self.assertIn(("DOMAIN-SUFFIX", "nflxvideo.net"), media)
+                self.assertNotIn((kind, region), netflix)
+                self.assertIn((kind, "cdn.optimizely.com"), netflix)
+                self.assertTrue({("DOMAIN", f"title.{region}"), ("DOMAIN-SUFFIX", "nflxvideo.net"),
+                                 ("DOMAIN-KEYWORD", "apiproxy-website-nlb-prod-")} <= netflix)
+                self.assertIn((kind, region), youtube)
+
+    def test_wider_suffix_over_reviewed_shared_host_stops_publication(self):
+        for name, suffix in (("GlobalMedia", "optimizely.com"), ("Netflix", "amazonaws.com")):
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(RuntimeError, f"{name} covers"):
+                self.build(f"DOMAIN-SUFFIX,{suffix}", "DOMAIN-SUFFIX,nflxvideo.net")
+
 
 if __name__ == "__main__":
     unittest.main()

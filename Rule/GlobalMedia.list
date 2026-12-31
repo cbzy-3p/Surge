@@ -2,7 +2,7 @@
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
 # UPDATED: 2026-12-03 11:14:11 UTC
-# RULE COUNT: 3560
+# RULE COUNT: 3558
 # SOURCE: https://ruleset.skk.moe/List/non_ip/stream.conf
 # SOURCE: https://ruleset.skk.moe/List/ip/stream.conf
 # SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/GlobalMedia.list
@@ -389,7 +389,6 @@ DOMAIN-SUFFIX,cbsstatic.com
 DOMAIN-SUFFIX,cbsstore.com
 DOMAIN-SUFFIX,cbssvideo.com
 DOMAIN-SUFFIX,cbstelevisioncity.com
-DOMAIN-SUFFIX,cdn.optimizely.com
 DOMAIN-SUFFIX,cf-images.ap-southeast-1.prod.boltdns.net
 DOMAIN-SUFFIX,channel4.com
 DOMAIN-SUFFIX,channel5.com
@@ -1285,7 +1284,6 @@ DOMAIN-SUFFIX,litv.tv
 DOMAIN-SUFFIX,livestream.com
 DOMAIN-SUFFIX,livrariart.com.br
 DOMAIN-SUFFIX,localpresshk.com
-DOMAIN-SUFFIX,logx.optimizely.com
 DOMAIN-SUFFIX,londonmithraeum.com
 DOMAIN-SUFFIX,londonreal.tv
 DOMAIN-SUFFIX,loveparents.org
