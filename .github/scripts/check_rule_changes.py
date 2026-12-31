@@ -182,6 +182,40 @@ def compare_rules(
     return lines, errors
 
 
+def github_sample_advisories(current: dict[str, set[str]]) -> list[str]:
+    path = "Rule/GitHub.list"
+    if path not in current:
+        return []  # The existing file/validation checks handle a missing file.
+
+    exact, suffixes, keywords = set(), set(), set()
+    by_kind = {"DOMAIN": exact, "DOMAIN-SUFFIX": suffixes, "DOMAIN-KEYWORD": keywords}
+    for rule in current[path]:
+        kind, _, rest = rule.partition(",")
+        if kind in by_kind:
+            by_kind[kind].add(rest.split(",", 1)[0])
+
+    def matches(host: str) -> bool:
+        labels = host.split(".")
+        return (host in exact
+                or any(".".join(labels[i:]) in suffixes for i in range(len(labels)))
+                or any(keyword in host for keyword in keywords))
+
+    lines = ["GitHub domain samples (advisory only; exact, suffix and keyword; not a Surge runtime test)"]
+    samples = (
+        ("avatars.githubusercontent.com", True),
+        ("productionresultssa0.blob.core.windows.net", True),
+        ("example-tenant.blob.core.windows.net", False),
+        ("foo.oss-cn-hongkong.aliyuncs.com", False),
+    )
+    for host, expected in samples:
+        if matches(host) != expected:
+            condition = "missing expected match" if expected else "unexpected match"
+            lines.append(f"  Advisory: {path}: {host}: {condition}")
+    if len(lines) == 1:
+        lines.append("  All four samples as expected; not a coverage guarantee")
+    return lines
+
+
 def write_report(lines: list[str], errors: list[str]) -> None:
     heading = "Rule change review FAILED" if errors else "Rule change review passed"
     report = "\n".join([heading, *lines, *[f"ERROR: {error}" for error in errors]])
@@ -207,6 +241,7 @@ def main() -> int:
         previous, previous_errors = read_revision(ROOT, previous_commit)
         current, current_errors = read_worktree(ROOT)
         lines, change_errors = compare_rules(baseline, previous, current, policy)
+        lines.extend(github_sample_advisories(current))
         errors += previous_errors + current_errors + change_errors
         lines.insert(0, f"Fixed baseline {baseline_commit}; previous {previous_commit}")
     except (RuntimeError, ValueError, OSError, TypeError) as error:
