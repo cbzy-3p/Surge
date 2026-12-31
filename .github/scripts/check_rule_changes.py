@@ -242,6 +242,12 @@ def main() -> int:
         current, current_errors = read_worktree(ROOT)
         lines, change_errors = compare_rules(baseline, previous, current, policy)
         lines.extend(github_sample_advisories(current))
+        try:
+            from route_advisories import route_advisories
+            lines.extend(route_advisories(previous, current))
+        except Exception:
+            # A diagnostic failure must neither stop publishing nor clear existing errors.
+            lines.append('  Advisory: route delta unavailable; see rule validation separately')
         errors += previous_errors + current_errors + change_errors
         lines.insert(0, f"Fixed baseline {baseline_commit}; previous {previous_commit}")
     except (RuntimeError, ValueError, OSError, TypeError) as error:
