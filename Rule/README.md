@@ -30,7 +30,7 @@ RULE-SET,https://raw.githubusercontent.com/cbzy-3p/Surge/main/Rule/XianYu.list,D
 
 两份规则都额外收录 iCloud 借用的 Google Cloud 存储传输端点 `content-storage-upload.googleapis.com` 与 `content-storage-download.googleapis.com`（如 `gcs-us-00003.content-storage-upload.googleapis.com`），iCloud 照片、iCloud 云盘、备份及 iMessage 附件的上传下载会走这些主机，证书由 Apple 签发。上游来源尚未收录，作为已复核补充项随每日更新保留。`Google.list` 与 `NonCN.list` 含 `DOMAIN-SUFFIX,googleapis.com`，需把 iCloud/Apple 规则放在它们之前，否则这部分流量会被 Google 或代理策略先匹配。
 
-`GlobalMedia.list` 生成时使用 AIGC 白名单筛选前的候选规则及多厂商 AI 集合中的其他 AI 服务条目进行排除，尽量避免 AI 连接被媒体策略匹配；仍建议按专项优先的顺序引用。同时去掉 blackmatrix7 媒体集合里整片的公共云与 CDN 后缀（`amazonaws.com`、`cloudfront.net`、`akamaized.net`、`firebaseio.com`、`llnwd.net`、`bootstrapcdn.com`）以及整个 AWS 区域或服务级端点（如 `us-west-2.amazonaws.com`），否则所有托管在这些平台上的网站和 App 都会被当成流媒体；各流媒体自己的具体主机（如 `abematv.akamaized.net`、具体的 CloudFront 分发）保留。`Netflix.list` 同样不收整个 `us-west-2.amazonaws.com`；`GlobalMedia.list` 不收各类网站共用的 Optimizely 测试脚本与日志主机；`Proxy.list` 与 `Telegram_All.list` 一样，不收多家网络共用的 `91.108.0.0/16`，只保留其中的 Telegram 网段。
+`GlobalMedia.list` 生成时使用 AIGC 白名单筛选前的候选规则及多厂商 AI 集合中的其他 AI 服务条目进行排除，尽量避免 AI 连接被媒体策略匹配；仍建议按专项优先的顺序引用。同时去掉 blackmatrix7 媒体集合里整片的公共云与 CDN 后缀（`amazonaws.com`、`cloudfront.net`、`akamaized.net`、`firebaseio.com`、`llnwd.net`、`bootstrapcdn.com`）以及整个 AWS 区域或服务级端点（如 `us-west-2.amazonaws.com`），否则所有托管在这些平台上的网站和 App 都会被当成流媒体；各流媒体自己的具体主机（如 `abematv.akamaized.net`、具体的 CloudFront 分发）保留。`Netflix.list` 同样不收整个 `us-west-2.amazonaws.com`；`GlobalMedia.list` 不收各类网站共用的 Optimizely 测试脚本与日志主机和 Braze 营销推送后缀；两份都不收通用的 Cookie 同意弹窗后缀（`onetrust.com`、`cookielaw.org`）；`Proxy.list` 与 `Telegram_All.list` 一样，不收多家网络共用的 `91.108.0.0/16`，只保留其中的 Telegram 网段。`Netflix.list` 与 `GlobalMedia.list` 还去掉仅由 blackmatrix7 收录的 30 段亚马逊 EC2 大网段，以及 Akamai、亚马逊、新加坡 StarHub、香港 HKT 的 4 段整片网络（均为 /12 至 /17），范围内 /18 及更细的网段仍保留。Netflix 等服务的接口也可能使用这些地址，域名可识别且被保留规则覆盖的连接仍由域名规则匹配，识别不出域名的纯 IP 连接会落到后面的规则。
 
 `WeChat.list` 把上游写成 `DOMAIN-KEYWORD,101.91.5` 这类 IP 前缀关键词转换为对应的 `/24` `IP-CIDR`，避免子串误匹配（如 101.91.50-59 段）并减少关键词扫描。`soulapp.list` 不再使用宽泛的 `soul` 关键词，改为 `soulapp` 关键词加明确域名，避免误匹配 `mahjongsoul.com`、`soul-plus.net` 等无关域名。
 
@@ -44,7 +44,7 @@ Stripe、Intercom、Sentry、Auth0、Statsig 等共享 SaaS 的宽泛后缀及�
 
 生成时保留白名单内的精确域名、专属后缀、指定通配规则及 IP，并进行父子域压缩与 CIDR 合并；`DOMAIN-KEYWORD`、`URL-REGEX` 和白名单外的域名不会发布。部分上游正则转成较宽的 DOMAIN-WILDCARD 候选，不能称为完全等价；AIGC 现有 Azure WebSocket 通配还有待实机复核。国内 AI 分类不并入。统一出口时优先使用 AIGC，需额外覆盖或独立分流时按具体服务和连接记录选择专项规则。
 
-`Claude.list` 与 `OpenAI.list` 保留独立订阅和每日更新；有独立策略需求时放在 AIGC 和 Proxy 前。Claude 专项每日合并 blackmatrix7、ConnersHua 和 Yuu518 的 Anthropic 分类，以 blackmatrix7 加已发布规则为基线。已核对的厂商域名和精确服务端点在候选规则中保留；上游新增的 DOMAIN 或 DOMAIN-SUFFIX 中，任一域名标签包含 claude 或 anthropic 的条目（如 `claude-code.mintlify.app`）也自动并入。未命中这些条件的共享 SaaS 后缀和宽泛关键词不并入 Claude；AIGC 另按自身白名单筛选，并非完整包含 Claude。OpenAI 专项的匹配范围与 AIGC 不同，不能将二者视为等价替代。适用于 Surge iOS。
+`Claude.list` 与 `OpenAI.list` 保留独立订阅和每日更新；有独立策略需求时放在 AIGC 和 Proxy 前。Claude 专项每日合并 blackmatrix7、ConnersHua 和 Yuu518 的 Anthropic 分类，以 blackmatrix7 加已发布规则为基线。已核对的厂商域名和精确服务端点在候选规则中保留；上游新增的 DOMAIN 或 DOMAIN-SUFFIX 中，任一域名标签包含 claude 或 anthropic 的条目（如 `claude-code.mintlify.app`）也自动并入。未命中这些条件的共享 SaaS 后缀和宽泛关键词不并入 Claude；AIGC 另按自身白名单筛选，并非完整包含 Claude。OpenAI 专项的匹配范围与 AIGC 不同，不能将二者视为等价替代。适用于 Surge iOS。`OpenAI.list` 不收录 AS20473（Vultr 整网）。
 
 `AIGC.list`、`GlobalMedia.list` 和 `ChinaCIDR.list` 在分类相符时优先使用 SukkaW，再按分类补充 blackmatrix7、Rabbit-Spec、ConnersHua 和 Yuu518。YouTube、Netflix、ChinaMedia、China 等更细分类不使用 SukkaW 的宽泛集合硬凑，改由 blackmatrix7 建立分类边界，其他固定来源补充。China 以域名为主，ChinaCIDR 专门合并并压缩中国 IPv4、IPv6 网段。
 
@@ -138,7 +138,7 @@ DOMAIN-SUFFIX,content-storage-download.googleapis.com,Proxy
 | blackmatrix7 GitHub | 2026-10-27 起停更，作者转向 MagicRule | 保留为停更基线，不再视为主力（取并集，停更不会减少覆盖）。仍从 `master` 分支读取，没有锁定提交 |
 | MagicRule | 2026-12-04 起目录地址返回 404，此前已改为网页验证并限流 | 不再使用；Kingsoft、GoogleVoice、OKX、Claude 直接读取 blackmatrix7 GitHub |
 
-合并方式是取并集，停更的上游不会删减已有覆盖，只是不再带来新增。每次更新的 Actions 摘要会列出声明更新日期超过 30 天的上游文件，用来尽早发现整库停更。
+合并方式是取并集，再去掉上文说明的共享主机、网段和 ASN；停更的上游不会删减已有覆盖，只是不再带来新增。每次更新的 Actions 摘要会列出声明更新日期超过 30 天的上游文件，用来尽早发现整库停更。
 
 各分类实际接入的来源（由 `audit_source_inventory.py` 的配置清单整理，2026-12-12）：
 

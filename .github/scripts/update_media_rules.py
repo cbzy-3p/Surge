@@ -343,9 +343,29 @@ REVIEWED_REJECT_EXCLUSIONS = {
 # Hosts shared by unrelated sites, dropped only from the named list: a whole AWS
 # region in blackmatrix7 Netflix, and Optimizely's A/B testing scripts and logs.
 REVIEWED_SHARED_HOSTS = {
-    "GlobalMedia": {"cdn.optimizely.com", "logx.optimizely.com"},
-    "Netflix": {"us-west-2.amazonaws.com"},
+    # OneTrust/CookieLaw (consent banners) and Braze (push marketing) serve
+    # sites of every kind; tenant hosts listed by a source stay.
+    "GlobalMedia": {"cdn.optimizely.com", "logx.optimizely.com",
+                    "braze.com", "cookielaw.org", "onetrust.com"},
+    "Netflix": {"us-west-2.amazonaws.com", "cookielaw.org", "onetrust.com"},
 }
+# Shared blocks only blackmatrix7 lists. The first 30 are whole EC2 blocks
+# (checked against AWS ip-ranges.json, 2026-12-31); the last four are announced
+# by Akamai, Amazon, StarHub and HKT (RIPEstat, 2027-01-01), so they hold
+# unrelated customers. Smaller prefixes the sources list inside them are kept.
+REVIEWED_SHARED_NETWORKS = tuple(ipaddress.ip_network(value) for value in (
+    "34.192.0.0/16", "34.208.0.0/12", "34.248.0.0/13", "35.160.0.0/13",
+    "44.224.0.0/16", "44.230.0.0/16", "52.0.0.0/15", "52.5.0.0/16",
+    "52.7.0.0/16", "52.10.0.0/15", "52.12.0.0/15", "52.22.0.0/16",
+    "52.24.0.0/14", "52.32.0.0/14", "52.40.0.0/14", "52.48.0.0/14",
+    "52.54.0.0/16", "52.72.0.0/16", "52.88.0.0/15", "54.68.0.0/15",
+    "54.74.0.0/15", "54.76.0.0/15", "54.85.0.0/16", "54.86.0.0/16",
+    "54.148.0.0/15", "54.175.0.0/16", "54.186.0.0/15", "54.188.0.0/15",
+    "54.213.0.0/16", "54.214.128.0/17",
+    "23.78.0.0/16", "54.0.0.0/16", "203.116.0.0/16", "219.76.0.0/17",
+))
+SHARED_NETWORK_LISTS = {"GlobalMedia", "Netflix"}
+SHARED_NETWORK_MAX_PREFIX = 17
 # Regional or service-wide AWS endpoints (a whole region, all of S3 or API
 # Gateway in a region) are just as shared; bucket- or app-specific hosts stay.
 SHARED_AWS_ENDPOINT_RE = re.compile(
@@ -377,6 +397,32 @@ def check_reviewed_shared_hosts(name: str, rules: set[tuple[str, str]]) -> None:
             ("DOMAIN-SUFFIX", ".".join(labels[index:])) for index in range(len(labels))}
         if found := sorted(covering & rules):
             raise RuntimeError(f"{name} covers reviewed shared host {host}: {found}")
+
+
+def drop_reviewed_shared_networks(name: str, rules: set[tuple[str, str]]) -> set[tuple[str, str]]:
+    """Drop cloud-sized prefixes that lie inside a reviewed shared block."""
+    if name not in SHARED_NETWORK_LISTS:
+        return rules
+    kept = set()
+    for kind, value in rules:
+        if kind == "IP-CIDR":
+            network = ipaddress.ip_network(value)
+            if (network.prefixlen <= SHARED_NETWORK_MAX_PREFIX
+                    and any(network.subnet_of(shared) for shared in REVIEWED_SHARED_NETWORKS)):
+                continue
+        kept.add((kind, value))
+    return kept
+
+
+def check_reviewed_shared_networks(name: str, rules: set[tuple[str, str]]) -> None:
+    """Stop publication when the final prefixes cover a whole reviewed block."""
+    if name not in SHARED_NETWORK_LISTS:
+        return
+    networks = list(ipaddress.collapse_addresses(
+        ipaddress.ip_network(value) for kind, value in rules if kind == "IP-CIDR"))
+    for shared in REVIEWED_SHARED_NETWORKS:
+        if any(shared.subnet_of(network) for network in networks):
+            raise RuntimeError(f"{name} covers reviewed shared network {shared}")
 
 
 # Reviewed service domains with corroboration in the dedicated sources.
@@ -839,6 +885,8 @@ def render(name: str, rules: set[tuple[str, str]], sources: list[str], updated: 
          if name == "ChinaCIDR" else
          "# NOTE: Candidates are merged, filtered by the scoped AIGC allowlist and compacted; standalone and shared dependencies may be excluded."
          if name == "AIGC" else
+         "# NOTE: Sources are normalized, merged and compacted; reviewed shared hosts and networks are excluded."
+         if name in SHARED_NETWORK_LISTS else
          "# NOTE: Sources are normalized, merged, deduplicated and compacted without reducing coverage."),
         "",
     ]
@@ -907,6 +955,7 @@ def main() -> None:
         combined = {rule for rule in combined if not is_shared_infrastructure(name, rule)}
         combined -= REVIEWED_REJECT_EXCLUSIONS.get(name, set())
         combined = drop_reviewed_shared_hosts(name, combined)
+        combined = drop_reviewed_shared_networks(name, combined)
         combined.update(REVIEWED_SUPPLEMENTS.get(name, set()))
         output = compact(combined)
         if name == "AIGC":
@@ -925,6 +974,7 @@ def main() -> None:
         outputs["GlobalMedia"] = exclude_ai_services(media, ai_services), media_urls
     for name, (output, _urls) in outputs.items():
         check_reviewed_shared_hosts(name, output)
+        check_reviewed_shared_networks(name, output)
         record_count(snapshot, f"{name}/output", output)
     validate_snapshot(load_snapshot(), snapshot)
     for name, (rules, urls) in outputs.items():

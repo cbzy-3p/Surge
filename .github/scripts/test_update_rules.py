@@ -63,6 +63,42 @@ class SurgeRuleTests(unittest.TestCase):
         self.assertEqual(UPDATE_RULES.parse_yuu_rules("github", old),
                          {("DOMAIN", "productionresultssa7.blob.core.windows.net")})
 
+    def test_openai_drops_only_the_shared_vultr_asn(self):
+        lines = ["IP-ASN,20473,no-resolve", "IP-ASN, 020473", "IP-ASN,204730,no-resolve",
+                 "DOMAIN-SUFFIX,openai.com"]
+        self.assertEqual(UPDATE_RULES.drop_reviewed_shared_asns("OpenAI", lines), lines[2:])
+        self.assertEqual(UPDATE_RULES.drop_reviewed_shared_asns("GitHub", lines), lines)
+
+    def build_openai(self, *asns):
+        mapping = {key: None for key in ("rabbit", "conners", "loyal", "yuu")}
+        lines = ["DOMAIN-SUFFIX,openai.com", *(f"IP-ASN,{asn},no-resolve" for asn in asns)]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with (patch.object(UPDATE_RULES, "TARGETS", {"OpenAI": mapping}),
+                  patch.object(UPDATE_RULES, "OUT", root),
+                  patch.object(UPDATE_RULES, "SNAPSHOT", root / "snapshot.json"),
+                  patch.dict(UPDATE_RULES.MIN_BM7_LINES, {"OpenAI": 1}),
+                  patch.object(UPDATE_RULES, "VERIFIED_SUPPLEMENTS", {}),
+                  patch.object(UPDATE_RULES, "fetch_bm7_baseline", return_value=("", "https://bm7.example")),
+                  patch.object(UPDATE_RULES, "parse_bm7", return_value=(lines, None)),
+                  patch.object(UPDATE_RULES, "load_snapshot", return_value={}),
+                  patch.object(UPDATE_RULES, "validate_snapshot_change"), patch("builtins.print")):
+                try:
+                    UPDATE_RULES.main()
+                except RuntimeError:
+                    self.assertEqual(list(root.iterdir()), [])
+                    raise
+            return [line for line in (root / "OpenAI.list").read_text().splitlines()
+                    if line and not line.startswith("#")]
+
+    def test_generated_openai_list_omits_the_shared_vultr_asn(self):
+        self.assertEqual(set(self.build_openai("20473", "020473", "204730")),
+                         {"DOMAIN-SUFFIX,openai.com", "IP-ASN,204730,no-resolve"})
+
+    def test_malformed_asn_still_stops_publication(self):
+        with self.assertRaisesRegex(RuntimeError, "invalid ASN"):
+            self.build_openai("AS20473")
+
     def test_claude_keeps_shared_infrastructure_scoped_to_exact_hosts(self):
         self.assertEqual(UPDATE_RULES.scope_claude_rules({
             ("DOMAIN-SUFFIX", "claude.ai"),

@@ -1,14 +1,14 @@
 # NAME: Multi-source-GlobalMedia
 # AUTHOR: cbzy-3p
 # FORMAT: Surge Rule Set
-# UPDATED: 2026-12-03 11:14:11 UTC
-# RULE COUNT: 3558
+# UPDATED: 2026-12-31 17:33:37 UTC
+# RULE COUNT: 3522
 # SOURCE: https://ruleset.skk.moe/List/non_ip/stream.conf
 # SOURCE: https://ruleset.skk.moe/List/ip/stream.conf
 # SOURCE: https://raw.githubusercontent.com/Rabbit-Spec/Surge/Master/Rules/GlobalMedia.list
 # SOURCE: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/GlobalMedia/GlobalMedia_All_No_Resolve.list
 # SOURCE: https://raw.githubusercontent.com/Yuu518/Yuu-rules/rule-set/surge/geosite/category-media.list
-# NOTE: Sources are normalized, merged, deduplicated and compacted without reducing coverage.
+# NOTE: Sources are normalized, merged and compacted; reviewed shared hosts and networks are excluded.
 
 DOMAIN,44wilhpljf.execute-api.ap-southeast-1.amazonaws.com
 DOMAIN,akmcdnoversea-tw.inter.ptqy.gitv.tv
@@ -328,7 +328,6 @@ DOMAIN-SUFFIX,bookclubgirl.com
 DOMAIN-SUFFIX,bowenpress.com
 DOMAIN-SUFFIX,boxun.com
 DOMAIN-SUFFIX,bravotv.com
-DOMAIN-SUFFIX,braze.com
 DOMAIN-SUFFIX,breitbart.com
 DOMAIN-SUFFIX,bridge-studio.co.uk
 DOMAIN-SUFFIX,broadpressinc.com
@@ -431,7 +430,6 @@ DOMAIN-SUFFIX,collins.in
 DOMAIN-SUFFIX,content.jwplatform.com
 DOMAIN-SUFFIX,control.kochava.com
 DOMAIN-SUFFIX,conviva.com
-DOMAIN-SUFFIX,cookielaw.org
 DOMAIN-SUFFIX,cool18.com
 DOMAIN-SUFFIX,cool3c.com
 DOMAIN-SUFFIX,coolloud.org.tw
@@ -518,6 +516,7 @@ DOMAIN-SUFFIX,discoveryplus.in
 DOMAIN-SUFFIX,disney-asia.com
 DOMAIN-SUFFIX,disney-discount.com
 DOMAIN-SUFFIX,disney-plus.net
+DOMAIN-SUFFIX,disney-portal.my.onetrust.com
 DOMAIN-SUFFIX,disney-studio.com
 DOMAIN-SUFFIX,disney-studio.net
 DOMAIN-SUFFIX,disney.asia
@@ -1611,7 +1610,6 @@ DOMAIN-SUFFIX,omghk.com
 DOMAIN-SUFFIX,omoplanet.com
 DOMAIN-SUFFIX,on.cc
 DOMAIN-SUFFIX,oncars.in
-DOMAIN-SUFFIX,onetrust.com
 DOMAIN-SUFFIX,onmanorama.com
 DOMAIN-SUFFIX,opinionjournal.com
 DOMAIN-SUFFIX,originalhulu.com
@@ -3020,7 +3018,6 @@ IP-CIDR,201.174.249.34/32,no-resolve
 IP-CIDR,201.174.48.130/32,no-resolve
 IP-CIDR,202.188.117.43/32,no-resolve
 IP-CIDR,202.188.117.45/32,no-resolve
-IP-CIDR,203.116.0.0/16,no-resolve
 IP-CIDR,203.177.54.2/32,no-resolve
 IP-CIDR,203.198.0.0/20,no-resolve
 IP-CIDR,203.198.80.0/21,no-resolve
@@ -3123,7 +3120,6 @@ IP-CIDR,216.68.248.190/32,no-resolve
 IP-CIDR,216.70.1.54/32,no-resolve
 IP-CIDR,216.73.80.0/20,no-resolve
 IP-CIDR,218.102.32.0/19,no-resolve
-IP-CIDR,219.76.0.0/17,no-resolve
 IP-CIDR,23.200.145.146/32,no-resolve
 IP-CIDR,23.210.215.186/32,no-resolve
 IP-CIDR,23.211.15.0/24,no-resolve
@@ -3144,7 +3140,6 @@ IP-CIDR,23.246.0.0/18,no-resolve
 IP-CIDR,23.40.242.10/32,no-resolve
 IP-CIDR,23.53.32.88/32,no-resolve
 IP-CIDR,23.59.252.0/24,no-resolve
-IP-CIDR,23.78.0.0/16,no-resolve
 IP-CIDR,24.101.22.50/32,no-resolve
 IP-CIDR,24.101.22.54/32,no-resolve
 IP-CIDR,24.101.91.13/32,no-resolve
@@ -3165,10 +3160,6 @@ IP-CIDR,24.220.183.156/31,no-resolve
 IP-CIDR,24.220.183.158/32,no-resolve
 IP-CIDR,24.222.87.162/32,no-resolve
 IP-CIDR,27.0.236.0/22,no-resolve
-IP-CIDR,34.192.0.0/16,no-resolve
-IP-CIDR,34.208.0.0/12,no-resolve
-IP-CIDR,34.248.0.0/13,no-resolve
-IP-CIDR,35.160.0.0/13,no-resolve
 IP-CIDR,35.186.224.47/32,no-resolve
 IP-CIDR,37.143.80.10/32,no-resolve
 IP-CIDR,37.143.80.14/32,no-resolve
@@ -3189,8 +3180,6 @@ IP-CIDR,43.245.105.11/32,no-resolve
 IP-CIDR,43.245.105.129/32,no-resolve
 IP-CIDR,43.245.105.13/32,no-resolve
 IP-CIDR,43.245.105.9/32,no-resolve
-IP-CIDR,44.224.0.0/16,no-resolve
-IP-CIDR,44.230.0.0/16,no-resolve
 IP-CIDR,45.121.219.34/32,no-resolve
 IP-CIDR,45.57.0.0/17,no-resolve
 IP-CIDR,49.231.114.6/32,no-resolve
@@ -3204,32 +3193,7 @@ IP-CIDR,51.148.80.10/32,no-resolve
 IP-CIDR,51.148.80.18/32,no-resolve
 IP-CIDR,51.148.80.22/32,no-resolve
 IP-CIDR,51.148.80.6/32,no-resolve
-IP-CIDR,52.0.0.0/15,no-resolve
-IP-CIDR,52.10.0.0/15,no-resolve
-IP-CIDR,52.12.0.0/15,no-resolve
 IP-CIDR,52.211.1.180/32,no-resolve
-IP-CIDR,52.22.0.0/16,no-resolve
-IP-CIDR,52.24.0.0/14,no-resolve
-IP-CIDR,52.32.0.0/14,no-resolve
-IP-CIDR,52.40.0.0/14,no-resolve
-IP-CIDR,52.48.0.0/14,no-resolve
-IP-CIDR,52.5.0.0/16,no-resolve
-IP-CIDR,52.54.0.0/16,no-resolve
-IP-CIDR,52.7.0.0/16,no-resolve
-IP-CIDR,52.72.0.0/16,no-resolve
-IP-CIDR,52.88.0.0/15,no-resolve
-IP-CIDR,54.0.0.0/16,no-resolve
-IP-CIDR,54.148.0.0/15,no-resolve
-IP-CIDR,54.175.0.0/16,no-resolve
-IP-CIDR,54.186.0.0/15,no-resolve
-IP-CIDR,54.188.0.0/15,no-resolve
-IP-CIDR,54.213.0.0/16,no-resolve
-IP-CIDR,54.214.128.0/17,no-resolve
-IP-CIDR,54.68.0.0/15,no-resolve
-IP-CIDR,54.74.0.0/15,no-resolve
-IP-CIDR,54.76.0.0/15,no-resolve
-IP-CIDR,54.85.0.0/16,no-resolve
-IP-CIDR,54.86.0.0/16,no-resolve
 IP-CIDR,58.27.11.201/32,no-resolve
 IP-CIDR,58.27.38.199/32,no-resolve
 IP-CIDR,62.127.102.10/32,no-resolve

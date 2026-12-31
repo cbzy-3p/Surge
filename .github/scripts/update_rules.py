@@ -427,6 +427,22 @@ def render_snapshot(counts: dict[str, int]) -> str:
     return json.dumps({"version": 1, "counts": counts}, indent=2, sort_keys=True) + "\n"
 
 
+# AS20473 is all of Vultr, a public hosting provider; AIGC.list already omits it.
+REVIEWED_SHARED_ASNS = {"OpenAI": {20473}}
+
+
+def drop_reviewed_shared_asns(name: str, lines: list[str]) -> list[str]:
+    blocked = REVIEWED_SHARED_ASNS.get(name, set())
+    kept = []
+    for line in lines:
+        parts = [part.strip() for part in line.split(",")]
+        if (parts[0] == "IP-ASN" and len(parts) > 1 and parts[1].isdecimal()
+                and int(parts[1]) in blocked):
+            continue
+        kept.append(line)
+    return kept
+
+
 def covered_by_suffix(domain: str, suffixes: set[str]) -> bool:
     return any(domain == suffix or domain.endswith(f".{suffix}") for suffix in suffixes)
 
@@ -481,6 +497,7 @@ def render(
         *[f"# VERIFIED SUPPLEMENT: {rule_type},{value} from {VERIFIED_SUPPLEMENT_EVIDENCE.get(name, 'reviewed source')}"
           for rule_type, value in sorted(verified_supplements)],
         ("# NOTE: Scoped to reviewed Claude domains and exact service endpoints." if name == "Claude"
+         else "# NOTE: BM7 coverage is preserved except the shared Vultr ASN; supplemental DOMAIN and DOMAIN-SUFFIX semantics are retained and compacted." if name == "OpenAI"
          else "# NOTE: BM7 coverage is preserved; supplemental DOMAIN and DOMAIN-SUFFIX semantics are retained and compacted."),
         "",
     ]
@@ -545,7 +562,7 @@ def main() -> None:
             )]
         validate_bm7(name, lines)
         source_counts[f"bm7/{name}"] = len(lines)
-        lines = compact_rule_lines(lines)
+        lines = compact_rule_lines(drop_reviewed_shared_asns(name, lines))
         base_rules = domain_rules_from_lines(lines)
         source_rules: set[Rule] = set()
         sources: list[str] = []
